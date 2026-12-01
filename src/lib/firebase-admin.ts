@@ -11,6 +11,11 @@ export function adminConfigured() {
 
 function adminApp(): App {
   if (_app) return _app;
+  const projectId = process.env.FIREBASE_PROJECT_ID;
+  const clientProjectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+  if (projectId && clientProjectId && projectId !== clientProjectId) {
+    throw new Error("FIREBASE_PROJECT_ID must match NEXT_PUBLIC_FIREBASE_PROJECT_ID.");
+  }
   if (getApps().length) {
     _app = getApps()[0]!;
     return _app;

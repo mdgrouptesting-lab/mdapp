@@ -13,9 +13,11 @@ export async function requireUser(req: Request): Promise<DecodedIdToken> {
   const header = req.headers.get("authorization") || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : null;
   if (!token) throw new HttpError(401, "Not logged in");
+  const auth = adminAuth();
   try {
-    return await adminAuth().verifyIdToken(token);
-  } catch {
+    return await auth.verifyIdToken(token);
+  } catch (error) {
+    console.error("Firebase ID token verification failed", error);
     throw new HttpError(401, "Session expired, please log in again");
   }
 }
