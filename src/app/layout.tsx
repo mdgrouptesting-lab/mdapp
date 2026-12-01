@@ -1,12 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Sora } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { PwaRegister } from "@/components/PwaRegister";
 import { siteConfig } from "@/lib/config";
 
-const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const display = Sora({ subsets: ["latin"], variable: "--font-display", display: "swap", weight: ["500", "600", "700", "800"] });
+const sans = localFont({
+  src: "./fonts/plus-jakarta-sans-latin.woff2",
+  variable: "--font-sans",
+  display: "swap",
+  weight: "200 800",
+});
+const display = localFont({
+  src: "./fonts/sora-latin.woff2",
+  variable: "--font-display",
+  display: "swap",
+  weight: "500 800",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
