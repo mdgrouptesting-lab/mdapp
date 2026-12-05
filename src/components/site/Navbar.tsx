@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Menu, X, Phone, LayoutDashboard, ChevronDown } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { services } from "@/lib/services";
+import { serviceCategories } from "@/lib/services";
 import { siteConfig } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +22,8 @@ const links = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState(serviceCategories[0]?.slug ?? "");
+  const [mobileCategory, setMobileCategory] = useState<string | null>(null);
   const pathname = usePathname();
   const { user, profile } = useAuth();
 
@@ -31,10 +33,14 @@ export function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    setOpen(false);
+    setMobileCategory(null);
+  }, [pathname]);
 
   const solid = scrolled || open;
   const dashHref = profile?.role === "admin" ? "/admin" : "/dashboard";
+  const currentCategory = serviceCategories.find((category) => category.slug === activeCategory) ?? serviceCategories[0];
 
   return (
     <header className={cn("fixed inset-x-0 top-0 z-50 transition-all duration-300", solid ? "bg-white/90 shadow-card backdrop-blur-xl" : "bg-transparent")}>
@@ -60,14 +66,46 @@ export function Navbar() {
                 <Link href={l.href} className={base}>
                   {l.label} <ChevronDown className="h-4 w-4 transition group-hover:rotate-180" />
                 </Link>
-                <div className="invisible absolute left-1/2 top-full w-[520px] -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100">
-                  <div className="grid grid-cols-2 gap-1 rounded-2xl border border-navy-100 bg-white p-3 shadow-card">
-                    {services.map((s) => (
-                      <Link key={s.slug} href={`/services/${s.slug}`} className="rounded-xl p-3 transition hover:bg-navy-50">
-                        <p className="text-sm font-semibold text-navy-900">{s.title}</p>
-                        <p className="mt-0.5 line-clamp-1 text-xs text-navy-500">{s.short}</p>
+                <div className="invisible absolute left-1/2 top-full w-[min(760px,calc(100vw-2rem))] -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                  <div className="grid max-h-[calc(100vh-6rem)] grid-cols-[190px_minmax(0,1fr)] overflow-y-auto rounded-2xl border border-navy-100 bg-white p-3 shadow-card">
+                    <div className="border-r border-navy-100 pr-3">
+                      <Link href="/services" className="mb-2 block rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-wide text-brand-600 transition hover:bg-navy-50">
+                        All services
                       </Link>
-                    ))}
+                      {serviceCategories.map((category) => (
+                        <button
+                          key={category.slug}
+                          type="button"
+                          onMouseEnter={() => setActiveCategory(category.slug)}
+                          onFocus={() => setActiveCategory(category.slug)}
+                          onClick={() => setActiveCategory(category.slug)}
+                          aria-expanded={activeCategory === category.slug}
+                          className={cn(
+                            "flex w-full items-center rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition",
+                            activeCategory === category.slug ? "bg-navy-50 text-brand-600" : "text-navy-700 hover:bg-navy-50",
+                          )}
+                        >
+                          {category.title}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="min-w-0 p-2 pl-4">
+                      {currentCategory && (
+                        <>
+                          <div className="mb-3">
+                            <p className="font-display text-lg font-bold text-navy-900">{currentCategory.title}</p>
+                            <p className="mt-0.5 text-xs text-navy-500">{currentCategory.short}</p>
+                          </div>
+                          <div className="grid grid-cols-2 gap-1">
+                            {currentCategory.subsections.map((subsection) => (
+                              <Link key={subsection.slug} href={`/services/${subsection.slug}`} className="rounded-lg p-2.5 text-sm font-medium text-navy-700 transition hover:bg-navy-50 hover:text-brand-600">
+                                {subsection.title}
+                              </Link>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -108,6 +146,31 @@ export function Navbar() {
                 {l.label}
               </Link>
             ))}
+            <div className="border-t border-navy-100 pt-2">
+              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-navy-400">Service categories</p>
+              {serviceCategories.map((category) => (
+                <div key={category.slug}>
+                  <button
+                    type="button"
+                    onClick={() => setMobileCategory((current) => current === category.slug ? null : category.slug)}
+                    aria-expanded={mobileCategory === category.slug}
+                    className="flex w-full items-center justify-between rounded-lg px-3 py-3 text-left font-semibold text-navy-800 hover:bg-navy-50"
+                  >
+                    {category.title}
+                    <ChevronDown className={cn("h-4 w-4 transition", mobileCategory === category.slug && "rotate-180")} />
+                  </button>
+                  {mobileCategory === category.slug && (
+                    <div className="grid gap-1 pb-2 pl-4">
+                      {category.subsections.map((subsection) => (
+                        <Link key={subsection.slug} href={`/services/${subsection.slug}`} className="rounded-lg px-3 py-2 text-sm text-navy-600 hover:bg-navy-50 hover:text-brand-600">
+                          {subsection.title}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {user ? (
                 <Link href={dashHref} className="btn-primary col-span-2">

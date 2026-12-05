@@ -8,6 +8,17 @@ export type Service = {
   accent: string; // tailwind gradient classes
 };
 
+export type ServiceSubsection = Omit<Service, "icon" | "accent">;
+
+export type ServiceCategory = {
+  slug: string;
+  title: string;
+  short: string;
+  icon: Service["icon"];
+  accent: string;
+  subsections: ServiceSubsection[];
+};
+
 export const services: Service[] = [
   {
     slug: "construction",
@@ -81,4 +92,306 @@ export const services: Service[] = [
   },
 ];
 
-export const getService = (slug: string) => services.find((s) => s.slug === slug);
+export const serviceCategories: ServiceCategory[] = [
+  {
+    slug: "surveying",
+    title: "Surveying",
+    short: "Accurate land measurements and site data to guide your project.",
+    icon: "map",
+    accent: "from-emerald-400 to-teal-600",
+    subsections: [
+      {
+        slug: "land-surveying",
+        title: "Land Surveying",
+        short: "Reliable boundary, contour and topographic surveys for your site.",
+        description:
+          "Get an accurate picture of your land before planning or construction begins. Our team measures site boundaries and levels, records important features and prepares clear survey data that helps architects and engineers make informed decisions.",
+        features: ["Plot boundary measurement", "Contour and level survey", "Topographic site mapping", "Total Station survey", "Site data for design and planning"],
+      },
+    ],
+  },
+  {
+    slug: "planning",
+    title: "Planning",
+    short: "Practical building plans shaped around your site and project needs.",
+    icon: "ruler",
+    accent: "from-sky-400 to-blue-600",
+    subsections: [
+      {
+        slug: "ground-floor-plan",
+        title: "Ground Floor",
+        short: "Thoughtful ground-floor layouts for new homes and buildings.",
+        description:
+          "Plan a comfortable and practical ground floor around the dimensions of your plot, how you use each space and the requirements of your project. We help coordinate rooms, circulation, light and ventilation in a clear architectural layout.",
+        features: ["Plot-specific room layout", "Space and circulation planning", "Natural light and ventilation", "Architectural floor plan", "Coordination with structural needs"],
+      },
+      {
+        slug: "g-plus-1-floor-plan",
+        title: "G+1 Planning",
+        short: "A coordinated ground and first-floor plan for your building.",
+        description:
+          "Our G+1 planning service brings the ground and first floors together as one functional design. We consider access, room placement, stair location and structural coordination so the completed plan works as a whole.",
+        features: ["Ground and first-floor layouts", "Staircase and access planning", "Room-by-room space planning", "Structural coordination", "Project-specific drawings"],
+      },
+      {
+        slug: "g-plus-2-floor-plan",
+        title: "G+2 Planning",
+        short: "Multi-level planning for ground plus two-floor buildings.",
+        description:
+          "Get a coordinated plan for a ground plus two-floor building, with layouts that make good use of the site and support comfortable movement between floors. Design decisions are coordinated across levels and with structural requirements.",
+        features: ["Layouts for all three levels", "Vertical circulation planning", "Space use across floors", "Structural coordination", "Clear architectural drawings"],
+      },
+      {
+        slug: "g-plus-3-floor-plan",
+        title: "G+3 Planning",
+        short: "Coordinated architectural layouts for ground plus three floors.",
+        description:
+          "We prepare connected layouts for ground plus three-floor projects, considering how each level functions individually and how the building works as a whole. Plans are developed to suit your site, intended use and engineering requirements.",
+        features: ["Layouts for all four levels", "Floor-to-floor access planning", "Functional room arrangements", "Structural coordination", "Project-specific drawings"],
+      },
+      {
+        slug: "g-plus-4-floor-plan",
+        title: "G+4 Planning",
+        short: "Building plans coordinated across ground plus four floors.",
+        description:
+          "Plan a ground plus four-floor building with layouts that balance the needs of each level, circulation and the overall use of the site. Architectural decisions are developed in coordination with structural and project requirements.",
+        features: ["Layouts for all five levels", "Staircase and circulation planning", "Use-specific floor arrangements", "Structural coordination", "Clear architectural drawings"],
+      },
+      {
+        slug: "g-plus-5-floor-plan",
+        title: "G+5 Planning",
+        short: "Integrated planning for ground plus five-floor developments.",
+        description:
+          "Our G+5 planning service coordinates the layout of a multi-storey building across all levels. We consider access, floor use and the relationship between architectural and structural needs when preparing project-specific plans.",
+        features: ["Layouts for all six levels", "Vertical circulation planning", "Coordinated floor use", "Structural coordination", "Project-specific architectural drawings"],
+      },
+      {
+        slug: "hospital-planning",
+        title: "Hospital Planning",
+        short: "Healthcare layouts planned around patient, staff and service flows.",
+        description:
+          "Hospital planning focuses on clear movement between patient areas, staff spaces and essential services. We develop layouts around the facility's requirements, site conditions and coordination needs for a functional healthcare environment.",
+        features: ["Functional zoning and layouts", "Patient and staff circulation", "Space planning for departments", "Service-area coordination", "Project-specific drawings"],
+      },
+      {
+        slug: "industrial-planning",
+        title: "Industrial Planning",
+        short: "Site and building layouts for operational industrial facilities.",
+        description:
+          "We plan industrial facilities to support the intended workflow, space requirements and site access. Layouts consider production areas, storage, circulation and coordination with the project's engineering needs.",
+        features: ["Operational area planning", "Production and storage layouts", "Site access and circulation", "Engineering coordination", "Project-specific drawings"],
+      },
+      {
+        slug: "school-planning",
+        title: "School Planning",
+        short: "Organised learning spaces designed for students and staff.",
+        description:
+          "School planning brings classrooms, shared learning areas and supporting spaces into a clear, practical layout. We consider circulation, age-appropriate use and the requirements of the site and institution.",
+        features: ["Classroom and learning-area layouts", "Student and staff circulation", "Shared-space planning", "Site-specific design", "Project coordination"],
+      },
+      {
+        slug: "commercial-planning",
+        title: "Commercial Planning",
+        short: "Efficient building layouts for offices, shops and commercial use.",
+        description:
+          "Plan commercial spaces around how customers, staff and services will use the building. We develop layouts to suit your business needs, available site and project requirements, with clear coordination for implementation.",
+        features: ["Use-specific space planning", "Customer and staff circulation", "Office or retail layouts", "Site and project coordination", "Architectural drawings"],
+      },
+    ],
+  },
+  {
+    slug: "construction",
+    title: "Construction",
+    short: "Construction materials selected to support dependable building work.",
+    icon: "building",
+    accent: "from-brand-400 to-brand-600",
+    subsections: [
+      {
+        slug: "sand",
+        title: "Sand",
+        short: "Sand supply for concrete, masonry and other construction work.",
+        description:
+          "Choose the appropriate sand for your construction requirements. We help with sourcing suitable material for the intended application and coordinate supply to support consistent, reliable work on site.",
+        features: ["Sand for construction applications", "Guidance on material selection", "Supply coordination", "Suitable for project requirements", "Enquiry-based quantity planning"],
+      },
+      {
+        slug: "stone",
+        title: "Stone",
+        short: "Stone and aggregate supply coordinated for your project.",
+        description:
+          "Arrange construction stone and aggregate for the needs of your project. We help identify material requirements and coordinate supply for foundations, concrete and other building applications.",
+        features: ["Construction stone and aggregate", "Application-based selection", "Supply coordination", "Quantity planning support", "Material requirements review"],
+      },
+    ],
+  },
+  {
+    slug: "soil-testing",
+    title: "Soil Testing",
+    short: "Soil and construction-material tests to support quality and safety.",
+    icon: "flask",
+    accent: "from-amber-500 to-orange-700",
+    subsections: [
+      {
+        slug: "soil-test",
+        title: "Soil Test",
+        short: "Understand soil properties and bearing capacity before building.",
+        description:
+          "A soil investigation helps engineers understand ground conditions before designing foundations. We collect and assess site soil information and provide findings to support foundation planning for your project.",
+        features: ["Site soil investigation", "Soil sampling and assessment", "Bearing-capacity information", "Ground-condition findings", "Engineering report for planning"],
+      },
+      {
+        slug: "cube-test",
+        title: "Cube Test",
+        short: "Check concrete compressive strength using cube specimens.",
+        description:
+          "Concrete cube testing measures the compressive strength of cast concrete specimens after curing. The results help assess whether the concrete meets the specified strength requirements for the work.",
+        features: ["Concrete specimen testing", "Compressive strength assessment", "Curing-age test reporting", "Results for quality records", "Support for site quality checks"],
+      },
+      {
+        slug: "sand-test",
+        title: "Sand Test",
+        short: "Assess construction sand for key material properties.",
+        description:
+          "Sand testing checks relevant properties of fine aggregate used in construction. Test results help teams assess material suitability and maintain consistent quality in concrete and masonry work.",
+        features: ["Fine aggregate assessment", "Material property checks", "Suitability review", "Test report for records", "Support for quality control"],
+      },
+      {
+        slug: "cement-test",
+        title: "Cement Test",
+        short: "Evaluate cement properties for construction quality control.",
+        description:
+          "Cement testing assesses material properties that affect construction performance. Testing helps verify supplied cement against applicable project requirements and provides useful quality information before use.",
+        features: ["Cement sample assessment", "Relevant property checks", "Quality verification support", "Test report for project records", "Construction quality control"],
+      },
+      {
+        slug: "aggregate-test",
+        title: "Aggregate Test",
+        short: "Check coarse aggregates used in concrete and construction.",
+        description:
+          "Aggregate testing provides information about the properties of coarse aggregates used in concrete and other construction work. The results support material selection and consistent site quality checks.",
+        features: ["Coarse aggregate assessment", "Material quality checks", "Suitability review", "Test report for records", "Support for concrete quality control"],
+      },
+      {
+        slug: "tmt-bar-test",
+        title: "TMT Bar Test",
+        short: "Test reinforcement bars for important mechanical properties.",
+        description:
+          "TMT bar testing assesses reinforcement steel properties relevant to structural construction. Test findings help verify the supplied bars against project specifications and maintain material quality records.",
+        features: ["Reinforcement sample testing", "Mechanical property assessment", "Specification verification support", "Test report for records", "Structural material quality control"],
+      },
+      {
+        slug: "brick-test",
+        title: "Brick Test",
+        short: "Assess brick quality and properties for masonry work.",
+        description:
+          "Brick testing checks relevant physical and strength properties of masonry units. Results help project teams review material suitability and keep quality documentation for construction.",
+        features: ["Brick sample assessment", "Strength and quality checks", "Material suitability review", "Test report for records", "Support for masonry quality control"],
+      },
+      {
+        slug: "structural-stability-test",
+        title: "Structural Stability Test",
+        short: "Get an engineering assessment of a building's structural condition.",
+        description:
+          "A structural stability assessment reviews the condition and performance of a building based on its age, observed condition and intended use. An engineering report can help owners understand concerns and plan appropriate next steps.",
+        features: ["Building condition review", "Structural observations", "Engineering assessment", "Findings and recommendations", "Report for maintenance or approval needs"],
+      },
+      {
+        slug: "bitumen-test",
+        title: "Bitumen Test",
+        short: "Evaluate bitumen properties for road and paving applications.",
+        description:
+          "Bitumen testing evaluates material properties important to paving and road construction. Test findings support quality checks and help confirm material suitability for the specified application.",
+        features: ["Bitumen sample assessment", "Application-relevant property checks", "Material suitability review", "Test report for records", "Support for paving quality control"],
+      },
+    ],
+  },
+  {
+    slug: "interior",
+    title: "Interior",
+    short: "Custom interior elements designed for comfortable, functional spaces.",
+    icon: "sofa",
+    accent: "from-fuchsia-400 to-pink-600",
+    subsections: [
+      {
+        slug: "turnkey-interior-projects",
+        title: "Turnkey-Based Projects",
+        short: "A coordinated interior project from planning through installation.",
+        description:
+          "Turnkey interior projects bring design coordination, material selection and execution together under one team. We work with you to understand the space, agree on the scope and coordinate the work through completion.",
+        features: ["Project scope and planning", "Design and finish coordination", "Material selection support", "Work scheduling and execution", "Completion review and handover"],
+      },
+      {
+        slug: "modular-kitchen",
+        title: "Modular Kitchen",
+        short: "A kitchen layout and cabinetry tailored to your space and routine.",
+        description:
+          "A modular kitchen is planned around your available space, storage needs and daily cooking routine. Select a practical layout, cabinet configuration and finishes that work together for an organised kitchen.",
+        features: ["Space-based kitchen layout", "Cabinet and storage planning", "Finish and hardware selection", "Worktop coordination", "Installation planning"],
+      },
+      {
+        slug: "wardrobe",
+        title: "Wardrobe",
+        short: "Made-to-fit wardrobe storage planned around your room.",
+        description:
+          "Wardrobe solutions are designed to fit your room dimensions and storage requirements. Choose an interior arrangement and finish that makes everyday storage practical while complementing your space.",
+        features: ["Room-specific measurements", "Storage and shelving layout", "Door and finish choices", "Space-efficient configurations", "Installation coordination"],
+      },
+      {
+        slug: "false-ceiling",
+        title: "False Ceiling",
+        short: "Ceiling finishes coordinated with lighting and room design.",
+        description:
+          "False ceiling work can give a room a clean, finished look while coordinating lighting and services. We plan the design and installation to suit the room, ceiling height and the intended finish.",
+        features: ["Room-specific ceiling layout", "Lighting coordination", "Finish and design selection", "Service access planning", "Installation coordination"],
+      },
+      {
+        slug: "tv-cabinet",
+        title: "TV Cabinet",
+        short: "A custom TV unit combining display, storage and cable planning.",
+        description:
+          "A TV cabinet is designed around the screen, room layout and storage you need. We coordinate proportions, shelves, finishes and cable access to create a practical focal point for your living space.",
+        features: ["Wall and screen measurements", "Storage and display planning", "Cable management consideration", "Finish coordination", "Made-to-fit installation"],
+      },
+      {
+        slug: "bed",
+        title: "Bed",
+        short: "Bedroom bed and storage solutions made to suit your space.",
+        description:
+          "Plan a bed solution that fits your bedroom dimensions and preferred style. Options can include a made-to-fit frame, coordinated finishes and practical storage designed around the room.",
+        features: ["Bedroom space planning", "Bed size and layout coordination", "Storage options", "Material and finish selection", "Installation coordination"],
+      },
+      {
+        slug: "wall-panelling",
+        title: "All Types of Wall Panelling",
+        short: "Decorative wall panelling to add texture and character to a room.",
+        description:
+          "Wall panelling can introduce texture, visual interest and a finished feature to living spaces, bedrooms and other interiors. We help choose a style and layout that complements the room and coordinate its installation.",
+        features: ["Feature-wall design options", "Material and finish selection", "Room-specific layout", "Coordination with existing interiors", "Installation planning"],
+      },
+    ],
+  },
+];
+
+const subsectionServices: Service[] = serviceCategories.flatMap((category) =>
+  category.subsections.map((subsection) => ({
+    ...subsection,
+    icon: category.icon,
+    accent: category.accent,
+  })),
+);
+
+export const allServices = [...services, ...subsectionServices];
+
+export const getService = (slug: string) => allServices.find((s) => s.slug === slug);
+
+export function getRelatedServices(slug: string): Service[] {
+  const category = serviceCategories.find((item) => item.subsections.some((subsection) => subsection.slug === slug));
+  if (category) {
+    return category.subsections
+      .filter((subsection) => subsection.slug !== slug)
+      .map((subsection) => subsectionServices.find((service) => service.slug === subsection.slug))
+      .filter((service): service is Service => Boolean(service))
+      .slice(0, 4);
+  }
+  return services.filter((service) => service.slug !== slug).slice(0, 4);
+}

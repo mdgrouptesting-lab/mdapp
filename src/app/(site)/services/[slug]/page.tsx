@@ -5,12 +5,12 @@ import { ArrowRight, Check } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { ServiceIcon } from "@/components/site/ServiceIcon";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
-import { getService, services } from "@/lib/services";
+import { allServices, getRelatedServices, getService } from "@/lib/services";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return services.map((s) => ({ slug: s.slug }));
+  return allServices.map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -23,7 +23,7 @@ export default async function ServiceDetail({ params }: Props) {
   const { slug } = await params;
   const s = getService(slug);
   if (!s) notFound();
-  const others = services.filter((x) => x.slug !== s.slug).slice(0, 4);
+  const others = getRelatedServices(s.slug);
 
   return (
     <>
