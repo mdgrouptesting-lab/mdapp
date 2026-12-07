@@ -49,7 +49,7 @@ export default async function ServiceDetail({ params }: Props) {
             <h2 className="mt-12 text-2xl font-bold">Other services</h2>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {others.map((o) => (
-                <Link key={o.slug} href={`/services/${o.slug}`} className="group flex items-center justify-between rounded-2xl bg-navy-50 p-4 font-semibold transition hover:bg-navy-900 hover:text-white">
+                <Link key={o.slug} href={`/booking?service=${o.slug}`} className="group flex items-center justify-between rounded-2xl bg-navy-50 p-4 font-semibold transition hover:bg-navy-900 hover:text-white">
                   {o.title} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                 </Link>
               ))}

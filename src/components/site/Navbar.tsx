@@ -98,7 +98,7 @@ export function Navbar() {
                           </div>
                           <div className="grid grid-cols-2 gap-1">
                             {currentCategory.subsections.map((subsection) => (
-                              <Link key={subsection.slug} href={`/services/${subsection.slug}`} className="rounded-lg p-2.5 text-sm font-medium text-navy-700 transition hover:bg-navy-50 hover:text-brand-600">
+                              <Link key={subsection.slug} href={`/booking?service=${subsection.slug}`} className="rounded-lg p-2.5 text-sm font-medium text-navy-700 transition hover:bg-navy-50 hover:text-brand-600">
                                 {subsection.title}
                               </Link>
                             ))}
@@ -162,7 +162,7 @@ export function Navbar() {
                   {mobileCategory === category.slug && (
                     <div className="grid gap-1 pb-2 pl-4">
                       {category.subsections.map((subsection) => (
-                        <Link key={subsection.slug} href={`/services/${subsection.slug}`} className="rounded-lg px-3 py-2 text-sm text-navy-600 hover:bg-navy-50 hover:text-brand-600">
+                        <Link key={subsection.slug} href={`/booking?service=${subsection.slug}`} className="rounded-lg px-3 py-2 text-sm text-navy-600 hover:bg-navy-50 hover:text-brand-600">
                           {subsection.title}
                         </Link>
                       ))}

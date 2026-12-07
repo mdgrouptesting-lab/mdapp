@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
-import { services } from "@/lib/services";
+import { serviceCategories, services } from "@/lib/services";
 import { isValidIndianPhone } from "@/lib/utils";
 import { Spinner } from "@/components/ui/Spinner";
 import { Alert } from "@/components/ui/Alert";
@@ -76,6 +76,16 @@ export function EnquiryForm({ compact = false, defaultService = "" }: { compact?
               {s.title}
             </option>
           ))}
+          {serviceCategories.map((category) =>
+            category.subsections.map((subsection) => {
+              const label = `${category.title} — ${subsection.title}`;
+              return (
+                <option key={subsection.slug} value={label}>
+                  {label}
+                </option>
+              );
+            }),
+          )}
           <option value="Repair / Maintenance">Repair / Maintenance</option>
           <option value="Other">Other</option>
         </select>

@@ -1,14 +1,13 @@
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, Award, CalendarCheck, CheckCircle2, ClipboardList, Clock, FileSearch, HardHat, Hammer,
-  IndianRupee, Mail, MapPin, Phone, ShieldCheck, Smartphone, Sparkles, Upload, Wrench,
+  ArrowRight, Award, CalendarCheck, CheckCircle2, ClipboardList, Clock, FileSearch, HardHat, Hammer,
+  IndianRupee, Mail, MapPin, Phone, ShieldCheck, Smartphone, Upload, Wrench,
 } from "lucide-react";
 import { Counter } from "./Counter";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
-import { ServiceIcon } from "./ServiceIcon";
+import { ServiceCategoryCards } from "./ServiceCategoryCards";
 import { EnquiryForm } from "./EnquiryForm";
-import { services } from "@/lib/services";
 import { pricing, siteConfig } from "@/lib/config";
 import { defaultWorkTypes } from "@/lib/workTypes";
 import type { Post } from "@/lib/types";
@@ -37,35 +36,10 @@ export function ServicesGrid() {
   return (
     <section className="section bg-white" id="services">
       <div className="container">
-        <SectionHeading eyebrow="What we do" title={<>Every stage of your project, <span className="text-brand-500">under one roof</span></>} subtitle="From testing the ground to the last coat of paint — engineers, labs and skilled workers working as one team." />
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((s, i) => (
-            <Reveal key={s.slug} delay={(i % 3) * 100}>
-              <Link href={`/services/${s.slug}`} className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-navy-100 bg-white p-7 transition duration-300 hover:-translate-y-1.5 hover:border-transparent hover:shadow-card">
-                <div className={`absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br ${s.accent} opacity-10 blur-2xl transition duration-500 group-hover:scale-150 group-hover:opacity-30`} />
-                <span className={`grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br ${s.accent} text-white shadow-lg`}>
-                  <ServiceIcon name={s.icon} className="h-7 w-7" />
-                </span>
-                <h3 className="mt-6 text-xl font-bold">{s.title}</h3>
-                <p className="mt-2 flex-1 text-navy-500">{s.short}</p>
-                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600">
-                  Learn more <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </span>
-              </Link>
-            </Reveal>
-          ))}
-          <Reveal delay={100}>
-            <Link href="/contact#enquiry" className="group flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-brand-400 to-brand-600 p-7 text-white shadow-glow transition hover:-translate-y-1.5">
-              <Sparkles className="h-10 w-10" />
-              <div>
-                <h3 className="mt-6 text-2xl font-bold">Not sure what you need?</h3>
-                <p className="mt-2 text-white/85">Tell us about your plot or problem — our engineer will guide you for free.</p>
-                <span className="mt-6 inline-flex items-center gap-2 font-semibold">
-                  Talk to an expert <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-                </span>
-              </div>
-            </Link>
-          </Reveal>
+        <SectionHeading eyebrow="What we do" title={<>Find the right service for <span className="text-brand-500">your project</span></>} subtitle="Explore our main services and choose a specialist service to request a booking." />
+        <ServiceCategoryCards />
+        <div className="mt-10 text-center">
+          <Link href="/services" className="btn-outline">View all services <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </div>
     </section>
