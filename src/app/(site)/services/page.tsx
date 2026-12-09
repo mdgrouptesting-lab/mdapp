@@ -6,14 +6,18 @@ import { ServiceIcon } from "@/components/site/ServiceIcon";
 import { Reveal } from "@/components/site/Reveal";
 import { CtaBanner } from "@/components/site/HomeSections";
 import { services } from "@/lib/services";
+import { AppServices } from "@/components/app/AppServices";
 
 export const metadata: Metadata = { title: "Services" };
 
 export default function ServicesPage() {
   return (
     <>
+      <div className="hidden app:block">
+        <AppServices />
+      </div>
       <PageHeader eyebrow="Our services" title="Complete construction solutions" subtitle="Construction · Planning · Soil Testing · Survey · Material Testing · G+1 Houses · Interiors" />
-      <section className="section">
+      <section className="section app:hidden">
         <div className="container space-y-8">
           {services.map((s, i) => (
             <Reveal key={s.slug}>

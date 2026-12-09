@@ -1,6 +1,6 @@
 export function PageHeader({ eyebrow, title, subtitle }: { eyebrow?: string; title: string; subtitle?: string }) {
   return (
-    <section className="relative overflow-hidden bg-navy-950 pb-20 pt-36 text-white">
+    <section className="relative overflow-hidden bg-navy-950 pb-20 pt-36 text-white app:hidden">
       <div className="blueprint-grid absolute inset-0 opacity-60" />
       <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brand-500/25 blur-3xl" />
       <div className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-navy-500/30 blur-3xl" />

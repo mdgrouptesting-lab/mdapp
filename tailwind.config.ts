@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
@@ -63,7 +64,12 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // `app:` = installed PWA (standalone) or forced app mode (`html.app-mode`, set by the boot script in layout.tsx)
+    plugin(({ addVariant }) => {
+      addVariant("app", [".app-mode &", "@media (display-mode: standalone)"]);
+    }),
+  ],
 };
 
 export default config;

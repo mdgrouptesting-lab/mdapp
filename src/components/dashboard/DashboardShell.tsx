@@ -7,6 +7,7 @@ import { Logo } from "@/components/Logo";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
+import { AppChrome, AppFrame } from "@/components/app/AppChrome";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { profile, logout } = useAuth();
@@ -26,8 +27,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         ];
 
   return (
-    <div className="min-h-screen bg-navy-50/60">
-      <header className="sticky top-0 z-40 border-b border-navy-100 bg-white/90 backdrop-blur-xl">
+    <div className="min-h-screen bg-navy-50/60 app:bg-transparent">
+      <AppChrome />
+      <header className="sticky top-0 z-40 border-b border-navy-100 bg-white/90 backdrop-blur-xl app:hidden">
         <div className="container flex h-16 items-center justify-between gap-4">
           <Logo />
           <nav className="hidden items-center gap-1 md:flex">
@@ -60,9 +62,39 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="container py-8 pb-28 md:pb-10">{children}</main>
+      <AppFrame>
+        {/* app mode: Material 3 primary tabs under the top app bar */}
+        <nav className="sticky top-[calc(var(--app-bar-h)+var(--safe-top))] z-30 hidden overflow-x-auto border-b border-navy-100 bg-white app:flex">
+          {links.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              data-ripple
+              className={cn(
+                "relative flex h-12 min-w-[6rem] flex-1 shrink-0 items-center justify-center px-4 text-sm font-medium",
+                pathname === href ? "text-brand-700" : "text-navy-600",
+              )}
+            >
+              <span className="relative">{label}</span>
+              {pathname === href && <span className="absolute inset-x-4 bottom-0 h-[3px] rounded-t-full bg-brand-600" />}
+            </Link>
+          ))}
+          <button
+            type="button"
+            data-ripple
+            onClick={async () => {
+              await logout();
+              router.replace("/login");
+            }}
+            className="relative flex h-12 shrink-0 items-center justify-center gap-1.5 px-4 text-sm font-medium text-rose-600"
+          >
+            <LogOut className="relative h-4 w-4" /> <span className="relative">Log out</span>
+          </button>
+        </nav>
+        <main className="container py-8 pb-28 md:pb-10 app:py-4">{children}</main>
+      </AppFrame>
       {/* mobile bottom nav — app feel */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid border-t border-navy-100 bg-white md:hidden" style={{ gridTemplateColumns: `repeat(${links.length}, 1fr)` }}>
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid border-t border-navy-100 bg-white md:hidden app:hidden" style={{ gridTemplateColumns: `repeat(${links.length}, 1fr)` }}>
         {links.map(({ href, label, Icon }) => (
           <Link key={href} href={href} className={cn("flex flex-col items-center gap-1 py-3 text-[11px] font-semibold", pathname === href ? "text-brand-600" : "text-navy-500")}>
             <Icon className="h-5 w-5" /> {label}
