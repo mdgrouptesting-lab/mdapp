@@ -1,5 +1,5 @@
 // Minimal service worker: makes MD Group installable as an app and caches static assets.
-const CACHE = "mdgroup-v1";
+const CACHE = "mdgroup-v2";
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/logo.svg", "/icons/icon-192.png"])).catch(() => {}));
   self.skipWaiting();

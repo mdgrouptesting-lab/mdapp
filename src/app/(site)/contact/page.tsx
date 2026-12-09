@@ -21,7 +21,7 @@ export default async function ContactPage({ searchParams }: Props) {
       <PageHeader eyebrow="Contact" title="Talk to MD Group" subtitle="Call, WhatsApp or send an enquiry with your phone number, address and requirement." />
       <section className="section">
         <div className="container">
-          <div className="-mt-36 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="-mt-36 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 app:mt-0">
             {items.map(({ Icon, label, value, href }) => {
               const inner = (
                 <>
@@ -44,7 +44,7 @@ export default async function ContactPage({ searchParams }: Props) {
             })}
           </div>
 
-          <div id="enquiry" className="mt-16 grid scroll-mt-28 gap-10 lg:grid-cols-[1.3fr_1fr]">
+          <div id="enquiry" className="mt-16 grid scroll-mt-28 app:mt-6 app:scroll-mt-20 gap-10 lg:grid-cols-[1.3fr_1fr]">
             <div className="card p-6 md:p-10">
               <h2 className="text-3xl font-bold">Add an enquiry</h2>
               <p className="mb-8 mt-2 text-navy-500">Fill in your details — the enquiry goes straight to the MD Group team.</p>

@@ -21,13 +21,13 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound();
   return (
     <article>
-      <header className="relative overflow-hidden bg-navy-950 pb-16 pt-36 text-white">
+      <header className="relative overflow-hidden bg-navy-950 pb-16 pt-36 text-white app:pt-6">
         <div className="blueprint-grid absolute inset-0 opacity-50" />
         <div className="container relative max-w-3xl">
           <Link href="/blog" className="inline-flex items-center gap-2 text-sm text-navy-300 hover:text-white">
             <ArrowLeft className="h-4 w-4" /> All posts
           </Link>
-          <h1 className="mt-6 text-4xl font-extrabold leading-tight md:text-5xl">{post.title}</h1>
+          <h1 className="mt-6 text-4xl font-extrabold leading-tight md:text-5xl app:text-2xl app:font-medium">{post.title}</h1>
           <div className="mt-6 flex flex-wrap gap-5 text-sm text-navy-300">
             <span className="flex items-center gap-2">
               <Calendar className="h-4 w-4 text-brand-400" /> {formatDate(post.createdAt)}

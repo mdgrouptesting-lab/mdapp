@@ -381,7 +381,7 @@ export function EnquirySection() {
 
 export function CtaBanner() {
   return (
-    <section className="pb-20 md:pb-28">
+    <section className="pb-20 md:pb-28 app:hidden">
       <div className="container">
         <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-r from-brand-500 to-brand-700 px-8 py-14 text-white md:px-14">
           <div className="absolute inset-0 opacity-20 [background-image:repeating-linear-gradient(45deg,#000_0_14px,transparent_14px_28px)]" />
