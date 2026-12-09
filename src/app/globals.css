@@ -43,6 +43,55 @@
     background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
   }
   .glass { @apply border border-white/15 bg-white/10 backdrop-blur-xl; }
+
+  /* ---- Mechanical / industrial plate kit ---- */
+  /* steel plate with chamfered (cut) corners */
+  .chamfer {
+    clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+  }
+  .chamfer-sm {
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  }
+  /* brushed-metal grain */
+  .brushed {
+    background-image:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.05) 0 1px, transparent 1px 4px);
+  }
+  /* light engineering graph paper */
+  .graph-paper {
+    background-image:
+      linear-gradient(rgba(47,87,166,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(47,87,166,.07) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  /* hex nut */
+  .hex { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+  /* black & safety-orange hazard tape */
+  .hazard { background-image: repeating-linear-gradient(135deg, #ffa220 0 10px, #0d1b38 10px 20px); }
+  /* measuring-tape ticks: short every 6px, long every 30px */
+  .ruler-ticks {
+    background-image:
+      linear-gradient(90deg, rgba(255,255,255,.55) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.3) 1px, transparent 1px);
+    background-size: 30px 100%, 6px 45%;
+    background-repeat: repeat-x;
+    background-position: 0 0, 0 0;
+  }
+  /* rivet / slotted screw head */
+  .rivet {
+    @apply pointer-events-none absolute h-2.5 w-2.5 rounded-full;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0, #d6e2f5 22%, #7a9dd9 55%, #142851 100%);
+    box-shadow: 0 1px 1.5px rgba(0,0,0,.55), inset 0 -1px 1px rgba(0,0,0,.35);
+  }
+  .rivet::after {
+    content: "";
+    position: absolute;
+    left: 2px; right: 2px; top: 50%;
+    height: 1px;
+    background: rgba(7,16,38,.6);
+    transform: translateY(-50%) rotate(45deg);
+  }
 }
 
 /* Reveal-on-scroll */

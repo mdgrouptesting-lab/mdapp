@@ -12,9 +12,19 @@ export function Hero() {
       <div className="blueprint-grid absolute inset-0 -z-10 opacity-70" />
       <div className="absolute -left-40 top-20 -z-10 h-[520px] w-[520px] rounded-full bg-navy-500/30 blur-[120px]" />
       <div className="absolute -right-20 -top-20 -z-10 h-[460px] w-[460px] rounded-full bg-brand-500/25 blur-[120px]" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-navy-950 to-transparent" />
+      {/* service marquee — sits right under the fixed navbar */}
+      <div className="relative mt-20 border-y border-white/10 bg-white/[.03] py-3 backdrop-blur">
+        <div className="flex w-max animate-marquee gap-10 whitespace-nowrap">
+          {[...services, ...services].map((s, i) => (
+            <span key={i} className="flex items-center gap-10 font-display text-base font-semibold text-navy-200">
+              {s.title}
+              <span className="text-brand-400">✦</span>
+            </span>
+          ))}
+        </div>
+      </div>
 
-      <div className="container grid items-center gap-12 pb-16 pt-32 lg:min-h-[100svh] lg:grid-cols-[1.05fr_1fr] lg:pb-24 lg:pt-28">
+      <div className="container grid items-center gap-10 pb-8 pt-10 lg:grid-cols-[1.05fr_1fr] lg:pb-10 lg:pt-12">
         {/* copy */}
         <div>
           <div className="inline-flex animate-fade-up items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1.5 pl-1.5 pr-4 text-xs font-semibold text-navy-100 backdrop-blur">
@@ -51,7 +61,7 @@ export function Hero() {
             </span>
           </a>
 
-          <div className="mt-10 flex animate-fade-up flex-wrap gap-x-6 gap-y-3 text-sm text-navy-200 [animation-delay:500ms]">
+          <div className="mt-8 flex animate-fade-up flex-wrap gap-x-6 gap-y-3 text-sm text-navy-200 [animation-delay:500ms]">
             {["Verified skilled workers", "Lab-tested materials", "On-time delivery"].map((t) => (
               <span key={t} className="flex items-center gap-2">
                 <BadgeCheck className="h-5 w-5 text-brand-400" /> {t}
@@ -61,7 +71,7 @@ export function Hero() {
         </div>
 
         {/* visual */}
-        <div className="relative mx-auto aspect-[52/50] w-full max-w-[600px] animate-fade-up [animation-delay:200ms]">
+        <div className="relative mx-auto aspect-[52/50] w-full max-w-[520px] animate-fade-up [animation-delay:200ms]">
           <HeroIllustration />
 
           <div className="glass absolute left-0 top-[12%] hidden animate-float rounded-2xl p-4 shadow-2xl sm:block">
@@ -102,18 +112,6 @@ export function Hero() {
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* service marquee */}
-      <div className="relative border-y border-white/10 bg-white/[.03] py-5 backdrop-blur">
-        <div className="flex w-max animate-marquee gap-12 whitespace-nowrap">
-          {[...services, ...services].map((s, i) => (
-            <span key={i} className="flex items-center gap-12 font-display text-lg font-semibold text-navy-200">
-              {s.title}
-              <span className="text-brand-400">✦</span>
-            </span>
-          ))}
         </div>
       </div>
     </section>

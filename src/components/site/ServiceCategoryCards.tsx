@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, HardHat } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Cog } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
 import { ServiceIcon } from "@/components/site/ServiceIcon";
 import { serviceCategories } from "@/lib/services";
@@ -10,34 +10,47 @@ import { cn } from "@/lib/utils";
 
 const DESKTOP = "(min-width: 1024px)";
 const isDesktop = () => window.matchMedia(DESKTOP).matches;
+const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Alternating theme tones: deep blueprint navy and safety orange. */
+/** Short "drawing type" code shown in each card's title block. */
+const typeCode: Record<string, string> = {
+  surveying: "SURVEY",
+  planning: "DESIGN",
+  construction: "BUILD",
+  "soil-testing": "LAB TEST",
+  interior: "FIT-OUT",
+};
+
+/** Alternating machine-paint finishes: blueprint-navy steel and safety-orange steel. */
 const tones = {
   navy: {
-    face: "from-navy-500 via-navy-700 to-navy-900 shadow-[0_24px_50px_-22px_rgba(47,87,166,.85)]",
-    chip: "bg-brand-100 text-brand-800",
+    plate: "from-navy-600 via-navy-800 to-navy-950",
+    nut: "from-brand-300 via-brand-500 to-brand-700",
+    index: "text-brand-300",
+    cta: "bg-brand-500 text-white",
   },
   brand: {
-    face: "from-brand-600 via-brand-700 to-brand-800 shadow-[0_24px_50px_-22px_rgba(249,130,7,.75)]",
-    chip: "bg-white text-brand-700",
+    plate: "from-brand-600 via-brand-700 to-brand-800",
+    nut: "from-navy-500 via-navy-700 to-navy-950",
+    index: "text-brand-100",
+    cta: "bg-navy-950 text-brand-300",
   },
 } as const;
 
-const hazardStripe = "bg-[repeating-linear-gradient(135deg,#ffa220_0_10px,#0d1b38_10px_20px)]";
-const pad = (n: number) => String(n).padStart(2, "0");
+const PREVIEW_COUNT = 3;
 
 export function ServiceCategoryCards() {
   const [openCategory, setOpenCategory] = useState<string | null>(null);
 
   return (
-    <div className="mt-14 grid items-start gap-5 lg:items-stretch sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <div className="mt-8 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:items-stretch xl:grid-cols-5">
       {serviceCategories.map((category, i) => {
         const tone = i % 2 === 0 ? tones.navy : tones.brand;
         const isOpen = openCategory === category.slug;
         const triggerId = `service-category-${category.slug}`;
         const panelId = `service-subsections-${category.slug}`;
         const count = category.subsections.length;
-        const preview = category.subsections.slice(0, 2);
+        const preview = category.subsections.slice(0, PREVIEW_COUNT);
         const remaining = count - preview.length;
 
         return (
@@ -61,70 +74,109 @@ export function ServiceCategoryCards() {
                 }
               }}
             >
-              {/* card face */}
-              <button
-                id={triggerId}
-                type="button"
-                aria-controls={panelId}
-                aria-expanded={isOpen}
-                onClick={() =>
-                  setOpenCategory((current) => {
-                    if (isDesktop()) return category.slug;
-                    return current === category.slug ? null : category.slug;
-                  })
-                }
-                className={cn(
-                  "relative isolate flex min-h-[21rem] w-full flex-col lg:h-full overflow-hidden rounded-[1.75rem] bg-gradient-to-br p-5 pt-6 text-left text-white ring-1 ring-white/10 transition duration-300 group-hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300",
-                  tone.face,
-                )}
-              >
-                {/* construction details: hazard tape, blueprint grid, glow, watermark */}
-                <span aria-hidden="true" className={cn("absolute inset-x-0 top-0 h-1.5", hazardStripe)} />
-                <span aria-hidden="true" className="blueprint-grid absolute inset-0 -z-10 opacity-60 [mask-image:linear-gradient(160deg,transparent_25%,black_100%)]" />
-                <span aria-hidden="true" className="absolute -left-10 -top-10 -z-10 h-40 w-40 rounded-full bg-white/15 blur-3xl" />
-                <ServiceIcon
-                  aria-hidden="true"
-                  strokeWidth={1.25}
-                  name={category.icon}
-                  className="absolute -bottom-8 -right-8 -z-10 h-44 w-44 -rotate-12 text-white/10 transition duration-500 group-hover:rotate-0 group-hover:scale-110"
-                />
+              {/* ---------- machine plate ---------- */}
+              <div className="relative transition duration-300 [filter:drop-shadow(0_18px_24px_rgba(0,0,0,.45))] group-hover:-translate-y-1.5 lg:h-full">
+                {/* 1px metal edge — turns orange on hover/focus */}
+                <div className="chamfer bg-gradient-to-b from-white/35 via-white/10 to-white/5 p-px transition-colors duration-300 group-focus-within:from-brand-300 group-focus-within:via-brand-500/70 group-hover:from-brand-300 group-hover:via-brand-500/70 lg:h-full">
+                  <button
+                    id={triggerId}
+                    type="button"
+                    aria-controls={panelId}
+                    aria-expanded={isOpen}
+                    onClick={() =>
+                      setOpenCategory((current) => {
+                        if (isDesktop()) return category.slug;
+                        return current === category.slug ? null : category.slug;
+                      })
+                    }
+                    className={cn(
+                      "chamfer relative isolate flex w-full flex-col overflow-hidden bg-gradient-to-br px-6 pb-6 pt-7 text-left text-white focus-visible:outline-none lg:h-full",
+                      tone.plate,
+                    )}
+                  >
+                    {/* surface: brushed steel, blueprint grid, sheen */}
+                    <span aria-hidden="true" className="brushed absolute inset-0 -z-10" />
+                    <span aria-hidden="true" className="blueprint-grid absolute inset-0 -z-10 opacity-40 [mask-image:linear-gradient(170deg,transparent_30%,black)]" />
+                    <span aria-hidden="true" className="absolute -left-12 -top-12 -z-10 h-40 w-40 rounded-full bg-white/15 blur-3xl" />
 
-                <span className="flex items-start justify-between gap-3">
-                  <span className="grid h-14 w-14 place-items-center rounded-2xl border border-white/25 bg-white/15 shadow-lg backdrop-blur">
-                    <ServiceIcon name={category.icon} className="h-7 w-7" />
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-2.5 py-1 text-[11px] font-bold backdrop-blur">
-                    <HardHat aria-hidden="true" className="h-3.5 w-3.5" />
-                    {count} {count === 1 ? "service" : "services"}
-                  </span>
-                </span>
+                    {/* meshing gears — spin on hover */}
+                    <Cog
+                      aria-hidden="true"
+                      strokeWidth={1.1}
+                      className="absolute -bottom-14 -right-14 -z-10 h-48 w-48 text-white/[.08] group-hover:animate-[spin_14s_linear_infinite] motion-reduce:!animate-none"
+                    />
+                    <Cog
+                      aria-hidden="true"
+                      strokeWidth={1.3}
+                      className="absolute bottom-[6.5rem] right-[3.2rem] -z-10 h-20 w-20 text-white/[.07] group-hover:animate-[spin_7s_linear_infinite_reverse] motion-reduce:!animate-none"
+                    />
 
-                <span className="mt-5 font-display text-[1.65rem] font-extrabold leading-tight">{category.title}</span>
-                <span className="mt-1.5 line-clamp-2 text-sm font-medium leading-snug text-white/85">{category.short}</span>
-                <span className="mt-2 font-mono text-[11px] uppercase tracking-wider text-white/60">
-                  MD/{pad(i + 1)} · {category.slug.replace(/-/g, " ")}
-                </span>
+                    {/* hazard tape + corner rivets */}
+                    <span aria-hidden="true" className="hazard absolute inset-x-0 top-0 h-2" />
+                    <span aria-hidden="true" className="rivet left-2.5 top-3.5" />
+                    <span aria-hidden="true" className="rivet right-2.5 top-3.5" />
+                    <span aria-hidden="true" className="rivet bottom-2.5 left-2.5" />
+                    <span aria-hidden="true" className="rivet bottom-2.5 right-2.5" />
 
-                <span className="mb-4 mt-4 grid gap-2">
-                  {preview.map((sub, j) => (
-                    <span key={sub.slug} className="flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-2 backdrop-blur-sm">
-                      <span className="truncate text-[13px] font-semibold">{sub.title}</span>
-                      <span className={cn("shrink-0 rounded-md px-2 py-0.5 font-mono text-[11px] font-bold", tone.chip)}>{pad(j + 1)}</span>
+                    {/* header: hex-nut icon + plate number */}
+                    <span className="flex items-start justify-between gap-3">
+                      <span
+                        className={cn(
+                          "hex grid h-[52px] w-[60px] shrink-0 place-items-center bg-gradient-to-br shadow-lg transition-transform duration-500 group-hover:rotate-[60deg] motion-reduce:!rotate-0",
+                          tone.nut,
+                        )}
+                      >
+                        <span className="grid h-9 w-9 place-items-center rounded-full bg-navy-950/45 ring-2 ring-white/30 transition-transform duration-500 group-hover:-rotate-[60deg] motion-reduce:!rotate-0">
+                          <ServiceIcon name={category.icon} className="h-[18px] w-[18px]" />
+                        </span>
+                      </span>
+                      <span className="text-right font-mono leading-tight">
+                        <span className="block text-[10px] tracking-widest text-white/55">PLATE NO.</span>
+                        <span className="block text-sm font-bold">MD/{pad(i + 1)}</span>
+                      </span>
                     </span>
-                  ))}
-                </span>
 
-                <span className="mt-auto flex items-center justify-between gap-2 border-t border-white/15 pt-4">
-                  <span className="text-sm font-semibold">
-                    {remaining > 0 ? `+${remaining} more · View all` : "View service"}
-                  </span>
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/30 bg-white/15 transition group-hover:bg-white group-hover:text-navy-900">
-                    <ArrowRight aria-hidden="true" className={cn("h-4 w-4 transition duration-300 lg:group-hover:rotate-90", isOpen && "rotate-90")} />
-                  </span>
-                </span>
-              </button>
+                    {/* title + measuring tape */}
+                    <span className="mt-4 font-display text-xl font-extrabold uppercase leading-tight tracking-wide">{category.title}</span>
+                    <span aria-hidden="true" className="ruler-ticks mt-2 h-2.5 border-t border-white/40 opacity-80" />
+                    <span className="mt-2 line-clamp-2 text-[13px] leading-snug text-white/80">{category.short}</span>
 
-              {/* sub-services dropdown: hover on desktop, tap on mobile */}
+                    {/* parts list */}
+                    <span className="chamfer-sm mb-4 mt-4 block bg-navy-950/40 py-1 shadow-[inset_0_2px_6px_rgba(0,0,0,.45)]">
+                      {preview.map((sub, j) => (
+                        <span key={sub.slug} className="flex items-center gap-2.5 border-b border-dashed border-white/10 px-3 py-1.5 last:border-b-0">
+                          <span className={cn("shrink-0 font-mono text-[11px] font-bold", tone.index)}>{pad(j + 1)}</span>
+                          <span className="truncate text-[13px] font-semibold">{sub.title}</span>
+                        </span>
+                      ))}
+                      {remaining > 0 && (
+                        <span className="flex items-center justify-between gap-2 px-3 py-1.5 font-mono text-[11px] font-bold text-white/65">
+                          +{remaining} MORE
+                          <ChevronDown aria-hidden="true" className={cn("h-3.5 w-3.5 transition lg:group-hover:rotate-180", isOpen && "rotate-180")} />
+                        </span>
+                      )}
+                    </span>
+
+                    {/* engineering title block */}
+                    <span className="mt-auto grid grid-cols-[1fr_1fr_auto] border border-white/25 font-mono">
+                      <span className="px-2.5 py-1.5">
+                        <span className="block text-[9px] tracking-widest text-white/55">TYPE</span>
+                        <span className="block truncate text-xs font-bold">{typeCode[category.slug] ?? category.slug.toUpperCase()}</span>
+                      </span>
+                      <span className="border-l border-white/25 px-2.5 py-1.5">
+                        <span className="block text-[9px] tracking-widest text-white/55">ITEMS</span>
+                        <span className="block text-xs font-bold">{pad(count)}</span>
+                      </span>
+                      <span className={cn("grid place-items-center border-l border-white/25 px-3", tone.cta)}>
+                        <Cog aria-hidden="true" className="h-5 w-5 transition-transform duration-700 group-hover:rotate-180 motion-reduce:!rotate-0" />
+                        <span className="sr-only">Show {category.title} services</span>
+                      </span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {/* ---------- spec-sheet dropdown: hover on desktop, tap on mobile ---------- */}
               <div
                 id={panelId}
                 role="region"
@@ -136,33 +188,35 @@ export function ServiceCategoryCards() {
                   isOpen ? "lg:visible lg:translate-y-0 lg:opacity-100" : "max-lg:hidden",
                 )}
               >
-                <div className="overflow-hidden rounded-2xl bg-white text-navy-900 shadow-2xl ring-1 ring-navy-100 lg:min-w-[15rem]">
-                  <div aria-hidden="true" className={cn("h-1.5", hazardStripe)} />
-                  <div className="flex items-center gap-3 border-b border-navy-100 px-4 py-3">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 text-white">
-                      <ServiceIcon name={category.icon} className="h-4 w-4" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block font-display text-sm font-bold">{category.title} services</span>
-                      <span className="block text-xs text-navy-500">Pick one to book a site visit</span>
-                    </span>
+                <div className="[filter:drop-shadow(0_22px_28px_rgba(0,0,0,.5))] lg:min-w-[15rem]">
+                  <div className="chamfer bg-white text-navy-900">
+                    <div aria-hidden="true" className="hazard h-2" />
+                    <div className="brushed flex items-center gap-3 bg-navy-900 px-4 py-3 text-white">
+                      <span className="hex grid h-8 w-9 shrink-0 place-items-center bg-gradient-to-br from-brand-300 to-brand-600">
+                        <ServiceIcon name={category.icon} className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-mono text-[10px] tracking-widest text-brand-300">SPEC SHEET · MD/{pad(i + 1)}</span>
+                        <span className="block truncate font-display text-sm font-bold uppercase tracking-wide">{category.title}</span>
+                      </span>
+                    </div>
+                    <ul className="graph-paper grid max-h-80 gap-0.5 overflow-y-auto p-2 pb-4">
+                      {category.subsections.map((sub, j) => (
+                        <li key={sub.slug}>
+                          <Link
+                            href={`/booking?service=${sub.slug}`}
+                            className="group/item flex items-center gap-3 rounded-md px-2.5 py-2 text-sm font-semibold text-navy-700 transition hover:bg-brand-50 hover:text-brand-700 focus-visible:bg-brand-50 focus-visible:outline-none"
+                          >
+                            <span className="grid h-6 w-7 shrink-0 place-items-center border border-navy-200 bg-white font-mono text-[11px] font-bold text-navy-500 transition group-hover/item:border-brand-500 group-hover/item:bg-brand-500 group-hover/item:text-white">
+                              {pad(j + 1)}
+                            </span>
+                            <span className="flex-1">{sub.title}</span>
+                            <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 opacity-0 transition group-hover/item:opacity-100 group-focus-visible/item:opacity-100" />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <ul className="grid max-h-80 gap-0.5 overflow-y-auto p-2">
-                    {category.subsections.map((sub, j) => (
-                      <li key={sub.slug}>
-                        <Link
-                          href={`/booking?service=${sub.slug}`}
-                          className="group/item flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm font-medium text-navy-700 transition hover:bg-brand-50 hover:text-brand-700 focus-visible:bg-brand-50 focus-visible:outline-none"
-                        >
-                          <span className="shrink-0 rounded-md bg-navy-50 px-1.5 py-0.5 font-mono text-[11px] font-bold text-navy-500 transition group-hover/item:bg-brand-500 group-hover/item:text-white">
-                            {pad(j + 1)}
-                          </span>
-                          <span className="flex-1">{sub.title}</span>
-                          <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 opacity-0 transition group-hover/item:opacity-100 group-focus-visible/item:opacity-100" />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
               </div>
             </article>
