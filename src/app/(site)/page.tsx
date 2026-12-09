@@ -9,8 +9,8 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
-      <StatsBand />
       <ServicesGrid />
+      <StatsBand />
       <AboutPreview />
       <ProcessSection />
       <AppSection />
