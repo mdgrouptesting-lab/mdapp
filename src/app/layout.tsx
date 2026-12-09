@@ -39,14 +39,22 @@ export const viewport: Viewport = {
  *  - the screen is phone/tablet sized (< 1024px wide), or
  *  - the device is touch-first (phones/tablets in any orientation), or
  *  - the site is launched as an installed PWA, or
+ *  - it runs inside an Android WebView (e.g. a website-to-APK wrapper), or
  *  - it is forced on a desktop with ?app=1 (clear with ?app=0).
  * Re-evaluates live on resize / rotation. In app mode pinch-zoom is disabled, like a real .apk.
  */
-const appModeBoot = `(function(){try{var d=document.documentElement,q=new URLSearchParams(location.search).get("app");
-if(q==="1")localStorage.setItem("md-app-mode","1");if(q==="0")localStorage.removeItem("md-app-mode");
+// NOTE: must survive Android WebView wrappers (website-to-APK converters): DOM storage is often
+// disabled there (window.localStorage === null), so every storage access is guarded.
+const appModeBoot = `(function(){try{var d=document.documentElement,q=null;
+try{q=new URLSearchParams(location.search).get("app");}catch(e){}
+function store(){try{return window.localStorage||null;}catch(e){return null;}}
+var st=store();
+try{if(st&&q==="1")st.setItem("md-app-mode","1");if(st&&q==="0")st.removeItem("md-app-mode");}catch(e){}
+function forced(){if(q==="1")return true;try{return !!st&&st.getItem("md-app-mode")==="1";}catch(e){return false;}}
+var webview=/; wv\\)|Version\\/[\\d.]+ Chrome\\/[\\d.]+ Mobile/.test(navigator.userAgent)&&/Android/.test(navigator.userAgent);
 var small=matchMedia("(max-width: 1023.98px), (hover: none) and (pointer: coarse)"),sa=matchMedia("(display-mode: standalone)"),fs=matchMedia("(display-mode: fullscreen)");
 var APP="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover",WEB="width=device-width,initial-scale=1,viewport-fit=cover";
-function on(){return small.matches||sa.matches||fs.matches||navigator.standalone===true||document.referrer.indexOf("android-app://")===0||localStorage.getItem("md-app-mode")==="1";}
+function on(){return webview||small.matches||sa.matches||fs.matches||navigator.standalone===true||document.referrer.indexOf("android-app://")===0||forced();}
 function vp(a){var m=document.querySelector("meta[name=viewport]");if(m)m.setAttribute("content",a?APP:WEB);}
 function apply(){var a=on();d.classList.toggle("app-mode",a);vp(a);}
 apply();document.addEventListener("DOMContentLoaded",function(){vp(d.classList.contains("app-mode"));});

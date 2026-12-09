@@ -107,7 +107,7 @@
 }
 
 /* =====================================================================
-   APP MODE — installed PWA (or ?app=1). Native Android (Material 3) feel.
+   APP MODE — phones, tablets, installed PWA, Android WebView (or ?app=1). Native Android (Material 3) feel.
    ===================================================================== */
 html.app-mode {
   --app-bar-h: 64px;
@@ -118,6 +118,7 @@ html.app-mode {
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   scroll-behavior: auto;
+  overflow-x: hidden;                 /* fallback: old WebViews without overflow:clip */
   overflow-x: clip;
   overscroll-behavior: none;          /* no bounce / browser pull-to-refresh */
   -webkit-text-size-adjust: 100%;
@@ -146,6 +147,49 @@ html.app-mode .section { padding-top: 1.25rem; padding-bottom: 1.25rem; }
 html.app-mode .container { padding-left: 1rem; padding-right: 1rem; }
 html.app-mode :focus:not(:focus-visible) { outline: none; }
 
+/* Same rules without JavaScript: phone/tablet screens always get app mode, even if the boot
+   script cannot run (e.g. a WebView wrapper with JS or storage restrictions). Keep in sync with
+   the `small` media query in the layout.tsx boot script and the `app:` variant in tailwind.config.ts. */
+@media (max-width: 1023.98px), (hover: none) and (pointer: coarse) {
+  html {
+    --app-bar-h: 64px;
+    --app-nav-h: 80px;
+    --app-rail-w: 80px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    scroll-behavior: auto;
+    overflow-x: hidden;                 /* fallback: old WebViews without overflow:clip */
+    overflow-x: clip;
+    overscroll-behavior: none;          /* no bounce / browser pull-to-refresh */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: #f6f8fc;
+  }
+  html body {
+    overflow-x: clip;
+    overscroll-behavior: none;
+    background: #f6f8fc;
+    font-family: Roboto, "Google Sans", var(--font-sans), system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;        /* no long-press link/image popup */
+    -webkit-user-select: none;
+    user-select: none;                  /* native apps don't select UI text */
+    touch-action: manipulation;         /* no double-tap zoom delay */
+    min-height: 100dvh;
+  }
+  html :is(h1, h2, h3, h4) { font-family: Roboto, "Google Sans", var(--font-display), system-ui, sans-serif; letter-spacing: 0; }
+  html :is(input, textarea, select, [contenteditable], .prose, article) { -webkit-user-select: text; user-select: text; }
+  html img { -webkit-user-drag: none; }
+  html * { scrollbar-width: none; }
+  html *::-webkit-scrollbar { display: none; }
+  html .app-screen { animation: app-screen-in .28s cubic-bezier(.2,0,0,1) both; }
+  html .section { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+  html .container { padding-left: 1rem; padding-right: 1rem; }
+  html :focus:not(:focus-visible) { outline: none; }
+}
+
 /* Material ripple */
 .ripple-host { position: relative; overflow: hidden; isolation: isolate; }
 .md-ripple {
@@ -160,5 +204,5 @@ html.app-mode :focus:not(:focus-visible) { outline: none; }
 @keyframes app-screen-in { from { opacity: 0; transform: scale(.985) translateY(6px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .md-ripple, html.app-mode .app-screen { animation: none; }
+  .md-ripple, html .app-screen, html.app-mode .app-screen { animation: none; }
 }

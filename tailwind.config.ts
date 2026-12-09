@@ -65,9 +65,9 @@ const config: Config = {
     },
   },
   plugins: [
-    // `app:` = installed PWA (standalone) or forced app mode (`html.app-mode`, set by the boot script in layout.tsx)
+    // `app:` = phones/tablets (CSS fallback that works without JS), installed PWA, or `html.app-mode` (boot script in layout.tsx)
     plugin(({ addVariant }) => {
-      addVariant("app", [".app-mode &", "@media (display-mode: standalone)"]);
+      addVariant("app", [".app-mode &", "@media (display-mode: standalone)", "@media (max-width: 1023.98px), (hover: none) and (pointer: coarse)"]);
     }),
   ],
 };

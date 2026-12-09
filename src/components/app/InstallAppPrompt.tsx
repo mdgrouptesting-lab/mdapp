@@ -9,6 +9,16 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 
 const DISMISS_KEY = "md-install-dismissed";
 
+/** localStorage is null / throws inside many Android WebView wrappers — never let that crash the page. */
+const storage = {
+  get(key: string) {
+    try { return window.localStorage?.getItem(key) ?? null; } catch { return null; }
+  },
+  set(key: string, value: string) {
+    try { window.localStorage?.setItem(key, value); } catch { /* storage unavailable */ }
+  },
+};
+
 /** Snackbar offering to install the PWA (Chrome / Android fire `beforeinstallprompt`). Sits above the bottom nav in app mode. */
 export function InstallAppPrompt() {
   const [event, setEvent] = useState<InstallEvent | null>(null);
@@ -16,7 +26,7 @@ export function InstallAppPrompt() {
   useEffect(() => {
     // already running as the installed app
     if (window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone) return;
-    const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);
+    const dismissedAt = Number(storage.get(DISMISS_KEY) || 0);
     if (Date.now() - dismissedAt < 7 * 24 * 60 * 60 * 1000) return;
 
     const onPrompt = (e: Event) => {
@@ -35,7 +45,7 @@ export function InstallAppPrompt() {
   if (!event) return null;
 
   const dismiss = () => {
-    localStorage.setItem(DISMISS_KEY, String(Date.now()));
+    storage.set(DISMISS_KEY, String(Date.now()));
     setEvent(null);
   };
 
