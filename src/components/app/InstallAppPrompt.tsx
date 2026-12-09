@@ -9,12 +9,13 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 
 const DISMISS_KEY = "md-install-dismissed";
 
-/** Website-only snackbar offering to install the PWA (Chrome / Android fire `beforeinstallprompt`). */
+/** Snackbar offering to install the PWA (Chrome / Android fire `beforeinstallprompt`). Sits above the bottom nav in app mode. */
 export function InstallAppPrompt() {
   const [event, setEvent] = useState<InstallEvent | null>(null);
 
   useEffect(() => {
-    if (document.documentElement.classList.contains("app-mode")) return;
+    // already running as the installed app
+    if (window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone) return;
     const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);
     if (Date.now() - dismissedAt < 7 * 24 * 60 * 60 * 1000) return;
 
@@ -39,7 +40,7 @@ export function InstallAppPrompt() {
   };
 
   return (
-    <div className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom,0px))] z-[60] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-navy-900 p-3 pl-4 text-white shadow-2xl app:hidden">
+    <div className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom,0px))] z-[60] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-navy-900 p-3 pl-4 text-white shadow-2xl app:bottom-[calc(var(--app-nav-h)+12px+var(--safe-bottom))] app:sm:bottom-[calc(12px+var(--safe-bottom))]">
       <LogoMark className="h-10 w-10 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">Get the {siteConfig.name} app</p>

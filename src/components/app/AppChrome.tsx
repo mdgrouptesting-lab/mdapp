@@ -88,24 +88,6 @@ function useRipple() {
   }, []);
 }
 
-/** Keep the app-mode class + no-zoom viewport in sync (e.g. after install, or if the boot script ran before the meta tag). */
-function useAppModeSync() {
-  useEffect(() => {
-    const html = document.documentElement;
-    const standalone = window.matchMedia("(display-mode: standalone)");
-    const apply = () => {
-      if (standalone.matches) html.classList.add("app-mode");
-      if (!html.classList.contains("app-mode")) return;
-      document
-        .querySelector('meta[name="viewport"]')
-        ?.setAttribute("content", "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover");
-    };
-    apply();
-    standalone.addEventListener("change", apply);
-    return () => standalone.removeEventListener("change", apply);
-  }, []);
-}
-
 /* ------------------------------------------------------------------ */
 /* Chrome                                                              */
 /* ------------------------------------------------------------------ */
@@ -118,7 +100,6 @@ export function AppChrome({ bottomNav = true }: { bottomNav?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
 
   useRipple();
-  useAppModeSync();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);

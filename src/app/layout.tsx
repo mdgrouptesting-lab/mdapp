@@ -35,15 +35,23 @@ export const viewport: Viewport = {
 };
 
 /**
- * Runs before first paint. Turns on "app mode" (native Android-style UI) when the site is
- * launched as an installed PWA, or when forced with ?app=1 (turn off again with ?app=0).
- * In app mode pinch-zoom is disabled, like a real .apk.
+ * Runs before first paint. Turns on "app mode" (native Android-style UI) whenever:
+ *  - the screen is phone/tablet sized (< 1024px wide), or
+ *  - the device is touch-first (phones/tablets in any orientation), or
+ *  - the site is launched as an installed PWA, or
+ *  - it is forced on a desktop with ?app=1 (clear with ?app=0).
+ * Re-evaluates live on resize / rotation. In app mode pinch-zoom is disabled, like a real .apk.
  */
 const appModeBoot = `(function(){try{var d=document.documentElement,q=new URLSearchParams(location.search).get("app");
 if(q==="1")localStorage.setItem("md-app-mode","1");if(q==="0")localStorage.removeItem("md-app-mode");
-var s=matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true||document.referrer.indexOf("android-app://")===0;
-if(s||localStorage.getItem("md-app-mode")==="1"){d.classList.add("app-mode");var m=document.querySelector("meta[name=viewport]");
-if(m)m.setAttribute("content","width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover");}}catch(e){}})();`;
+var small=matchMedia("(max-width: 1023.98px), (hover: none) and (pointer: coarse)"),sa=matchMedia("(display-mode: standalone)"),fs=matchMedia("(display-mode: fullscreen)");
+var APP="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover",WEB="width=device-width,initial-scale=1,viewport-fit=cover";
+function on(){return small.matches||sa.matches||fs.matches||navigator.standalone===true||document.referrer.indexOf("android-app://")===0||localStorage.getItem("md-app-mode")==="1";}
+function vp(a){var m=document.querySelector("meta[name=viewport]");if(m)m.setAttribute("content",a?APP:WEB);}
+function apply(){var a=on();d.classList.toggle("app-mode",a);vp(a);}
+apply();document.addEventListener("DOMContentLoaded",function(){vp(d.classList.contains("app-mode"));});
+[small,sa,fs].forEach(function(m){m.addEventListener?m.addEventListener("change",apply):m.addListener(apply);});
+}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
