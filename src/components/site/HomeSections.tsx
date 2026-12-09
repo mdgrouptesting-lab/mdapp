@@ -34,20 +34,25 @@ export function StatsBand() {
 
 export function ServicesGrid() {
   return (
-    <section className="relative isolate z-20 bg-navy-950 pb-16 pt-16 md:pt-20" id="services">
+    <section className="relative isolate z-20 bg-navy-950 pb-14 pt-4" id="services">
       <div aria-hidden="true" className="blueprint-grid absolute inset-0 -z-10 opacity-40" />
       <div aria-hidden="true" className="absolute left-1/2 top-0 -z-10 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-brand-500/15 blur-[120px]" />
       <div className="container">
-        <SectionHeading
-          light
-          eyebrow="Our core services"
-          title={<>From survey to <span className="text-gradient">final finish</span></>}
-          subtitle="Hover over (or tap) a service to see all of its specialist services, then pick one to book."
-        />
-        <ServiceCategoryCards />
-        <div className="mt-10 text-center">
-          <Link href="/services" className="btn-ghost-light">View all services <ArrowRight className="h-4 w-4" /></Link>
+        <div className="flex flex-col gap-4 border-t border-dashed border-white/15 pt-8 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span className="eyebrow border-white/20 bg-white/10 text-brand-200">Our core services</span>
+            <h2 className="mt-3 text-3xl font-bold leading-tight text-white md:text-4xl">
+              From survey to <span className="text-gradient">final finish</span>
+            </h2>
+          </div>
+          <div className="flex flex-col gap-3 md:max-w-sm md:items-end md:text-right">
+            <p className="text-sm text-navy-200">Hover over (or tap) a service to see all its specialist services, then pick one to book.</p>
+            <Link href="/services" className="btn-ghost-light btn-sm self-start px-4 py-2.5 md:self-end">
+              View all services <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
+        <ServiceCategoryCards />
       </div>
     </section>
   );

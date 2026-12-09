@@ -108,6 +108,54 @@ export const serviceCategories: ServiceCategory[] = [
           "Get an accurate picture of your land before planning or construction begins. Our team measures site boundaries and levels, records important features and prepares clear survey data that helps architects and engineers make informed decisions.",
         features: ["Plot boundary measurement", "Contour and level survey", "Topographic site mapping", "Total Station survey", "Site data for design and planning"],
       },
+      {
+        slug: "total-station-survey",
+        title: "Total Station Survey",
+        short: "Precise electronic angle and distance measurement for site mapping.",
+        description:
+          "A Total Station survey records accurate angles, distances and levels across your site. The collected data is processed into drawings that architects and engineers can use for planning, design and setting out.",
+        features: ["Electronic distance and angle measurement", "Site feature and level recording", "Processed survey data", "Drawing-ready output", "Suitable for plots and large sites"],
+      },
+      {
+        slug: "dgps-survey",
+        title: "DGPS Survey",
+        short: "Satellite-based positioning for accurate coordinates over large areas.",
+        description:
+          "DGPS surveying uses corrected satellite positioning to establish accurate coordinates and control points. It is well suited to larger sites, open land and projects that need survey data tied to geographic coordinates.",
+        features: ["Corrected satellite positioning", "Control point establishment", "Coordinate-referenced data", "Suited to large and open sites", "Data for mapping and design"],
+      },
+      {
+        slug: "contour-topographic-survey",
+        title: "Contour & Topographic Survey",
+        short: "Map ground levels, slopes and site features before design begins.",
+        description:
+          "A contour and topographic survey records ground levels, slopes and existing features such as trees, roads, drains and structures. The resulting map helps plan grading, drainage, foundations and building placement.",
+        features: ["Ground level recording", "Contour map preparation", "Existing feature mapping", "Slope and drainage information", "Input for grading and foundation design"],
+      },
+      {
+        slug: "plot-demarcation",
+        title: "Plot Demarcation",
+        short: "Mark your plot boundaries clearly on the ground.",
+        description:
+          "Plot demarcation identifies and marks the boundary points of your land on site based on the available measurements and documents, so you can fence, plan and build with clarity about where your plot begins and ends.",
+        features: ["Boundary point identification", "On-site boundary marking", "Measurement against documents", "Support before fencing or building", "Clear boundary record"],
+      },
+      {
+        slug: "building-layout-marking",
+        title: "Building Layout Marking",
+        short: "Transfer the approved plan accurately onto the ground before excavation.",
+        description:
+          "Layout marking sets out the building's centre lines, column positions and foundation outlines on site from the approved drawings, so excavation and construction start from accurate positions.",
+        features: ["Centre-line setting out", "Column and footing positions", "Marking from approved drawings", "Checks before excavation", "Coordination with site team"],
+      },
+      {
+        slug: "road-layout-survey",
+        title: "Road & Layout Survey",
+        short: "Survey and marking for roads, plotted layouts and site access.",
+        description:
+          "Road and layout surveys record and set out alignments, plot divisions and access routes for colonies, campuses and private roads, giving planners and contractors reliable ground data to work from.",
+        features: ["Road alignment survey", "Plotted layout marking", "Level and gradient recording", "Access route planning data", "Drawings for planning and execution"],
+      },
     ],
   },
   {
@@ -202,10 +250,66 @@ export const serviceCategories: ServiceCategory[] = [
   {
     slug: "construction",
     title: "Construction",
-    short: "Construction materials selected to support dependable building work.",
+    short: "Building work and quality materials, from foundation to finish.",
     icon: "building",
     accent: "from-brand-400 to-brand-600",
     subsections: [
+      {
+        slug: "turnkey-construction",
+        title: "Turnkey Construction",
+        short: "One team handling your building from foundation to handover.",
+        description:
+          "With turnkey construction, our team manages labour, materials, supervision and scheduling for your project under one agreed scope, so you have a single point of contact from the start of work to handover.",
+        features: ["Single agreed project scope", "Labour and material management", "Site supervision", "Milestone-based progress", "Handover on completion"],
+      },
+      {
+        slug: "labour-contract",
+        title: "Labour Contract",
+        short: "Skilled site labour while you supply the materials.",
+        description:
+          "Under a labour contract, we provide skilled masons, carpenters, bar benders and helpers along with supervision, while you procure the materials. It suits owners who want control over material purchase.",
+        features: ["Skilled and verified workers", "Masonry, shuttering and bar bending", "Site supervision", "Work planned by stage", "You control material purchase"],
+      },
+      {
+        slug: "rcc-structure-work",
+        title: "RCC Structure Work",
+        short: "Footings, columns, beams and slabs built to your structural drawings.",
+        description:
+          "We execute reinforced concrete work — footings, columns, beams and slabs — following your structural drawings, with attention to reinforcement placement, shuttering, concreting and curing.",
+        features: ["Footings, columns and beams", "Slab casting", "Reinforcement as per drawings", "Shuttering and concreting", "Curing and quality checks"],
+      },
+      {
+        slug: "renovation-extension",
+        title: "Renovation & Extension",
+        short: "Upgrade, repair or add floors and rooms to an existing building.",
+        description:
+          "Renovation and extension work covers repairs, layout changes and adding new rooms or floors to existing buildings. We review the current structure and plan the work so new and old parts fit together.",
+        features: ["Existing structure review", "Repairs and upgrades", "Room and floor additions", "Layout modifications", "Finishing to match existing work"],
+      },
+      {
+        slug: "cement",
+        title: "Cement",
+        short: "Cement supply coordinated for concrete, masonry and plaster work.",
+        description:
+          "Get cement suited to your application — structural concrete, masonry or plaster. We help you plan quantities and coordinate supply to site in line with your work schedule.",
+        features: ["Cement for different applications", "Quantity planning support", "Supply coordination", "Delivery aligned to schedule", "Enquiry-based ordering"],
+      },
+      {
+        slug: "tmt-steel-bars",
+        title: "TMT Steel Bars",
+        short: "Reinforcement steel supply for footings, columns, beams and slabs.",
+        description:
+          "Arrange TMT reinforcement bars in the diameters your structural drawings call for. We help plan the required quantities and coordinate supply to site for your RCC work.",
+        features: ["Bars in required diameters", "Quantity planning from drawings", "Supply coordination", "For all RCC elements", "Enquiry-based ordering"],
+      },
+      {
+        slug: "bricks-blocks",
+        title: "Bricks & Blocks",
+        short: "Bricks and blocks for walls, partitions and boundary work.",
+        description:
+          "Source bricks or blocks suited to your walls, partitions and boundary work. We help choose an appropriate type for the application and coordinate supply to site.",
+        features: ["Bricks and blocks for masonry", "Application-based selection", "Quantity planning support", "Supply coordination", "Enquiry-based ordering"],
+      },
       {
         slug: "sand",
         title: "Sand",
