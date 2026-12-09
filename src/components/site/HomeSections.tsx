@@ -34,12 +34,19 @@ export function StatsBand() {
 
 export function ServicesGrid() {
   return (
-    <section className="section bg-white" id="services">
+    <section className="relative isolate z-20 bg-navy-950 pb-16 pt-16 md:pt-20" id="services">
+      <div aria-hidden="true" className="blueprint-grid absolute inset-0 -z-10 opacity-40" />
+      <div aria-hidden="true" className="absolute left-1/2 top-0 -z-10 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-brand-500/15 blur-[120px]" />
       <div className="container">
-        <SectionHeading eyebrow="What we do" title={<>Find the right service for <span className="text-brand-500">your project</span></>} subtitle="Explore our main services and choose a specialist service to request a booking." />
+        <SectionHeading
+          light
+          eyebrow="Our core services"
+          title={<>From survey to <span className="text-gradient">final finish</span></>}
+          subtitle="Hover over (or tap) a service to see all of its specialist services, then pick one to book."
+        />
         <ServiceCategoryCards />
         <div className="mt-10 text-center">
-          <Link href="/services" className="btn-outline">View all services <ArrowRight className="h-4 w-4" /></Link>
+          <Link href="/services" className="btn-ghost-light">View all services <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </div>
     </section>
