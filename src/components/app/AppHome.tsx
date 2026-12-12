@@ -7,6 +7,7 @@ import { CalendarCheck, ChevronRight, HardHat, MessageCircle, Phone, Search, Tri
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ServiceIcon } from "@/components/site/ServiceIcon";
 import { AppBottomSheet } from "./AppBottomSheet";
+import { AppTeam } from "./AppTeam";
 import { pricing, siteConfig } from "@/lib/config";
 import { serviceCategories, type ServiceCategory } from "@/lib/services";
 import { cn } from "@/lib/utils";
@@ -141,6 +142,9 @@ export function AppHome({ posts = [] }: { posts?: AppPost[] }) {
             })}
           </section>
 
+          {/* ---------- team carousel ---------- */}
+          <AppTeam />
+
           {/* ---------- service categories ---------- */}
           <section className="px-4 pt-5">
             <div className="flex items-center justify-between">
@@ -236,6 +240,7 @@ export function AppHome({ posts = [] }: { posts?: AppPost[] }) {
             {siteConfig.stats.map((s) => (
               <div key={s.label} className="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(13,27,56,.12)]">
                 <p className="text-2xl font-medium text-navy-900">
+                  {s.prefix}
                   {s.value}
                   <span className="text-brand-600">{s.suffix}</span>
                 </p>

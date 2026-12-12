@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Phone, Mail, MapPin, Clock, Facebook, Instagram, Youtube, Linkedin } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, Facebook, Instagram, Youtube, Linkedin, BadgeCheck, FileDown, Globe } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { siteConfig } from "@/lib/config";
-import { services } from "@/lib/services";
+import { brochureServices } from "@/lib/services";
 
 export function Footer() {
   return (
@@ -12,6 +12,9 @@ export function Footer() {
         <div>
           <Logo light />
           <p className="mt-5 text-sm leading-relaxed text-navy-300">{siteConfig.description}</p>
+          <p className="mt-4 flex gap-2 text-xs text-navy-300">
+            <BadgeCheck className="h-4 w-4 shrink-0 text-brand-400" /> Licence no. {siteConfig.licence}
+          </p>
           <div className="mt-6 flex gap-2">
             {[
               { href: siteConfig.social.facebook, Icon: Facebook, label: "Facebook" },
@@ -29,7 +32,7 @@ export function Footer() {
         <div>
           <h4 className="text-sm font-bold uppercase tracking-wider text-white">Services</h4>
           <ul className="mt-5 space-y-2.5 text-sm">
-            {services.map((s) => (
+            {brochureServices.map((s) => (
               <li key={s.slug}>
                 <Link href={`/services/${s.slug}`} className="transition hover:text-brand-300">
                   {s.title}
@@ -44,6 +47,8 @@ export function Footer() {
           <ul className="mt-5 space-y-2.5 text-sm">
             {[
               ["/about", "About MD Group"],
+              ["/about#team", "Our team"],
+              ["/about#projects", "Our projects"],
               ["/membership", "Membership plans"],
               ["/register/client", "Client registration"],
               ["/register/worker", "Worker registration"],
@@ -64,22 +69,43 @@ export function Footer() {
           <h4 className="text-sm font-bold uppercase tracking-wider text-white">Contact</h4>
           <ul className="mt-5 space-y-4 text-sm">
             <li className="flex gap-3">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" /> {siteConfig.address}
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
+              <span>
+                {siteConfig.address}
+                <span className="mt-1 block text-navy-400">Branch: {siteConfig.branchAddress}</span>
+              </span>
             </li>
             <li className="flex gap-3">
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
-              <a href={siteConfig.phoneHref} className="hover:text-white">
-                {siteConfig.phone}
-              </a>
+              <span>
+                <a href={siteConfig.phoneHref} className="hover:text-white">
+                  {siteConfig.phone}
+                </a>
+                <br />
+                <a href={siteConfig.phone2Href} className="hover:text-white">
+                  {siteConfig.phone2}
+                </a>
+              </span>
             </li>
             <li className="flex gap-3">
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
-              <a href={`mailto:${siteConfig.email}`} className="hover:text-white">
+              <a href={`mailto:${siteConfig.email}`} className="break-all hover:text-white">
                 {siteConfig.email}
               </a>
             </li>
             <li className="flex gap-3">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" /> {siteConfig.hours}
+            </li>
+            <li className="flex gap-3">
+              <Globe className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
+              <a href={`https://${siteConfig.website}`} className="hover:text-white">
+                {siteConfig.website}
+              </a>
+            </li>
+            <li>
+              <a href={siteConfig.brochure} target="_blank" rel="noopener" className="btn-ghost-light btn-sm px-4 py-2.5">
+                <FileDown className="h-4 w-4" /> Download brochure
+              </a>
             </li>
           </ul>
         </div>
@@ -89,7 +115,7 @@ export function Footer() {
           <p>
             © {new Date().getFullYear()} {siteConfig.legalName}. All rights reserved.
           </p>
-          <p>Designed for strong foundations.</p>
+          <p>Grade-1 Building Planner · Approved by Agartala Municipal Corporation</p>
         </div>
       </div>
     </footer>

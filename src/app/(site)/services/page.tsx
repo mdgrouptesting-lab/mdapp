@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Ruler } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { ServiceIcon } from "@/components/site/ServiceIcon";
 import { Reveal } from "@/components/site/Reveal";
 import { CtaBanner } from "@/components/site/HomeSections";
-import { services } from "@/lib/services";
+import { brochureServices, getService, type Service } from "@/lib/services";
+import { buildingRules } from "@/lib/buildingRules";
+import { SectionHeading } from "@/components/site/SectionHeading";
 import { AppServices } from "@/components/app/AppServices";
 
 export const metadata: Metadata = { title: "Services" };
 
 export default function ServicesPage() {
+  const services = brochureServices.map((b) => ({ ...getService(b.slug), title: b.title })).filter((s): s is Service => Boolean(s.slug));
   return (
     <>
       <div className="hidden app:block">
         <AppServices />
       </div>
-      <PageHeader eyebrow="Our services" title="Complete construction solutions" subtitle="Construction · Planning · Soil Testing · Survey · Material Testing · G+1 Houses · Interiors" />
+      <PageHeader eyebrow="Our services" title="Complete construction solutions" subtitle="Building Plan & Estimation · 3D Modeling · Construction · Interior Design & Work · Structural Design · Soil Test · Supervision · Land Surveying" />
       <section className="section app:hidden">
         <div className="container space-y-8">
           {services.map((s, i) => (
@@ -51,6 +54,34 @@ export default function ServicesPage() {
               </div>
             </Reveal>
           ))}
+        </div>
+      </section>
+      <section className="section bg-navy-50/60 app:hidden" id="building-rules">
+        <div className="container">
+          <SectionHeading eyebrow="TBR 2022" title={<>Building rules <span className="text-brand-500">at a glance</span></>} subtitle="Key Tripura Building Rules 2022 requirements we plan around — road width, height, setbacks and NOCs." />
+          <div className="mt-14 grid gap-6 lg:grid-cols-3">
+            {buildingRules.map((g, i) => (
+              <Reveal key={g.title} delay={i * 100}>
+                <div className="h-full rounded-[2rem] bg-white p-6 shadow-card md:p-8">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-navy-900 text-brand-400">
+                      <Ruler className="h-5 w-5" />
+                    </span>
+                    <h3 className="text-xl font-bold">{g.title}</h3>
+                  </div>
+                  <ol className="mt-6 space-y-2.5">
+                    {g.rules.map((r, j) => (
+                      <li key={r} className="flex gap-3 text-sm text-navy-600">
+                        <span className="w-5 shrink-0 font-mono text-xs font-bold leading-5 text-brand-600">{j + 1}.</span>
+                        <span>{r}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <p className="mt-8 text-center text-sm text-navy-500">Summary for quick reference — exact requirements for your plot are confirmed by our planners during plan approval.</p>
         </div>
       </section>
       <CtaBanner />

@@ -1,0 +1,52 @@
+/** Tripura Building Rules (TBR 2022) at a glance — as summarised in the MD Group brochure. */
+export const buildingRules = [
+  {
+    title: "Residential building",
+    rules: [
+      "Road width 1.8 – 2.4 m: up to 8 m height (G, G+1, B+G+1)",
+      "Road width 2.4 – 6 m: up to 12.5 m height (G+2, G+3, B+G+3)",
+      "Road width 6 – 7.5 m: up to 14.5 m height (G+4, B+G+4)",
+      "Road width 6 – 7.5 m: up to 17.5 m height (G+5, B+G+5)",
+      "Road width 7.5 – 10 m: up to 20.5 m height (G+7, B+G+7)",
+      "Building height: 2.8 m per floor (minimum)",
+      "Front: 1.2 m (G, G+1), 1.8 m (G+2, G+3, G+4, G+5, B+G+5) & 3 m (G+5, B+G+5)",
+      "Both sides: 1.2 m each (G+5 up to 14.5 m), 3.5 m (G+6 up to 17.5 m), 5 m (17.5 – 20.5 m)",
+      "Rear: 1 m (G, G+1, G+2), 1.2 m (G+3, G+4, up to 14.5 m), 3.5 m (14.5 – 17.5 m), 5 m (17.5 – 20.5 m)",
+      "Plinth area shall not exceed 70%",
+      "NOC: Fire, Electrical (above 1000 sq m)",
+      "Staircase 2.4 m breadth (3 m above 1000 sq m)",
+      "2 nos. staircases above 1000 sq m, 3 m each",
+      "Ramp 2.5 m for basement (3 m above 1000 sq m)",
+    ],
+  },
+  {
+    title: "Commercial building",
+    rules: [
+      "Road width 2.4 – 6 m: up to 12.5 m height",
+      "Road width 6 m: up to 14.5 m height (G+4)",
+      "Building height: 2.8 m per floor (minimum)",
+      "Front: 1.2 m (G, G+1), 1.8 m (G+2 with built-up area up to 100 sq m) & 3 m (G+2 and above)",
+      "Both sides: 1.2 m each",
+      "Rear: 1.2 m",
+      "Plinth area shall not exceed 70%",
+      "NOC: Fire, Electrical (above 500 sq m / G+3)",
+      "Staircase 3 m breadth (1.5 m each stairway)",
+      "2 nos. staircases above 1000 sq m, 3 m each",
+      "Ramp 3.5 m (for basement)",
+      "Lift mandatory for G+3 or above",
+    ],
+  },
+  {
+    title: "High-rise building",
+    rules: [
+      "Above 20.5 m (residential) / above 14.5 m (other than residential)",
+      "Road width: more than 10 m",
+      "Front: 5 m",
+      "Both sides: 5 m each",
+      "Rear: 10 m",
+      "Building height: 2.8 m per floor",
+      "Plinth area shall not exceed 70%",
+      "NOC: TUDA, Airport Authority, Fire, Electrical",
+    ],
+  },
+];

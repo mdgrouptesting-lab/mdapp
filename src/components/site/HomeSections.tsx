@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  ArrowRight, Award, CalendarCheck, CheckCircle2, ClipboardList, Clock, FileSearch, HardHat, Hammer,
+  ArrowRight, Award, CalendarCheck, CheckCircle2, ClipboardList, Clock, FileDown, FileSearch, HardHat, Hammer,
   IndianRupee, Mail, MapPin, Phone, ShieldCheck, Smartphone, Upload, Wrench,
 } from "lucide-react";
 import { Counter } from "./Counter";
@@ -8,6 +8,7 @@ import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 import { ServiceCategoryCards } from "./ServiceCategoryCards";
 import { EnquiryForm } from "./EnquiryForm";
+import Image from "next/image";
 import { pricing, siteConfig } from "@/lib/config";
 import { defaultWorkTypes } from "@/lib/workTypes";
 import type { Post } from "@/lib/types";
@@ -21,7 +22,7 @@ export function StatsBand() {
           {siteConfig.stats.map((s) => (
             <div key={s.label} className="bg-navy-950/90 p-6 text-center md:p-8">
               <p className="font-display text-4xl font-extrabold text-white md:text-5xl">
-                <Counter value={s.value} suffix={s.suffix} />
+                <Counter value={s.value} prefix={s.prefix} suffix={s.suffix} />
               </p>
               <p className="mt-2 text-sm text-navy-300">{s.label}</p>
             </div>
@@ -59,7 +60,7 @@ export function ServicesGrid() {
 }
 
 export function AboutPreview() {
-  const points = ["Qualified civil engineers & site supervisors", "In-house soil & material testing", "Transparent estimate and milestone billing", "Background-verified skilled workforce"];
+  const points = ["Grade-1 Building Planner approved by AMC", "Plans approved from ground floor to G+10", "Branded materials — TATA, UltraTech, Asian Paints", "Architects, structural & geo-technical engineers"];
   return (
     <section className="section overflow-hidden bg-navy-50/60">
       <div className="container grid items-center gap-14 lg:grid-cols-2">
@@ -74,9 +75,9 @@ export function AboutPreview() {
                 </div>
                 <div className="rounded-3xl bg-white p-6 shadow-card">
                   <p className="font-display text-4xl font-extrabold text-brand-500">
-                    <Counter value={siteConfig.stats[1].value} suffix="+" />
+                    <Counter value={10} prefix="G+" />
                   </p>
-                  <p className="text-sm font-medium text-navy-500">Years building trust</p>
+                  <p className="text-sm font-medium text-navy-500">Plans approved by AMC</p>
                 </div>
               </div>
               <div className="mt-10 space-y-4">
@@ -95,9 +96,9 @@ export function AboutPreview() {
           </div>
         </Reveal>
         <Reveal delay={150}>
-          <SectionHeading center={false} eyebrow="About MD Group" title={<>A complete construction partner you can <span className="text-brand-500">rely on</span></>} />
+          <SectionHeading center={false} eyebrow="About MD Group" title={<>Tripura&apos;s best construction &amp; <span className="text-brand-500">interior company</span></>} />
           <p className="mt-5 text-lg leading-relaxed text-navy-600">
-            MD Group brings engineering, testing and craftsmanship together. Whether you are planning a new G+1 home, a commercial building, an interior makeover or simply need a reliable carpenter or plumber, we handle it with the same care — from the first soil sample to the final handover.
+            MD Group of Planning &amp; Construction is a Grade-1 Building Planner approved by Agartala Municipal Corporation &amp; Sonamura Nagar Panchayat (licence no. {siteConfig.licence}). Maintaining our legacy of innovation in engineering and construction, we keep adding new milestones every year — building world-class infrastructure, creating new opportunities and keeping sustainability at the heart of how we work. From our offices at Dhaleswar Road No. 1, Agartala and Chowmuhani, Sepahijala, we handle everything from the first soil test to the final handover.
           </p>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
             {points.map((p) => (
@@ -340,8 +341,11 @@ export function EnquirySection() {
                   </span>
                   <div>
                     <p className="text-xs uppercase tracking-wider text-navy-300">Call us</p>
-                    <a href={siteConfig.phoneHref} className="text-lg font-semibold hover:text-brand-300">
+                    <a href={siteConfig.phoneHref} className="block text-lg font-semibold hover:text-brand-300">
                       {siteConfig.phone}
+                    </a>
+                    <a href={siteConfig.phone2Href} className="block text-lg font-semibold hover:text-brand-300">
+                      {siteConfig.phone2}
                     </a>
                   </div>
                 </li>
@@ -351,7 +355,7 @@ export function EnquirySection() {
                   </span>
                   <div>
                     <p className="text-xs uppercase tracking-wider text-navy-300">Email</p>
-                    <a href={`mailto:${siteConfig.email}`} className="text-lg font-semibold hover:text-brand-300">
+                    <a href={`mailto:${siteConfig.email}`} className="break-all text-base font-semibold hover:text-brand-300">
                       {siteConfig.email}
                     </a>
                   </div>
@@ -363,6 +367,7 @@ export function EnquirySection() {
                   <div>
                     <p className="text-xs uppercase tracking-wider text-navy-300">Office</p>
                     <p className="font-semibold">{siteConfig.address}</p>
+                    <p className="mt-1 text-sm text-navy-300">Branch: {siteConfig.branchAddress}</p>
                   </div>
                 </li>
               </ul>
@@ -388,7 +393,7 @@ export function CtaBanner() {
           <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div>
               <h2 className="text-3xl font-extrabold md:text-4xl">Ready to start your project?</h2>
-              <p className="mt-2 text-lg text-white/85">Get a free site visit and estimate from MD Group engineers.</p>
+              <p className="mt-2 text-lg text-white/85">Get a free consultation and estimate from MD Group&apos;s engineers.</p>
             </div>
             <div className="flex flex-wrap gap-3">
               <a href={siteConfig.phoneHref} className="btn bg-white px-6 py-4 text-navy-900 hover:bg-navy-50">
@@ -400,6 +405,41 @@ export function CtaBanner() {
             </div>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+export function ConsultancyBanner() {
+  return (
+    <section className="bg-white pt-16 md:pt-20">
+      <div className="container">
+        <Reveal>
+          <div className="overflow-hidden rounded-[2rem] border border-navy-100 bg-navy-950 shadow-card">
+            <Image
+              src="/brand/consultancy-banner.jpg"
+              alt="MD Group — We are construction consultancy. Grade-1 Building Planner approved by AMC. We build your dream home."
+              width={1251}
+              height={387}
+              sizes="(min-width: 1280px) 1248px, 100vw"
+              className="h-auto w-full"
+            />
+            <div className="flex flex-col items-start justify-between gap-4 px-6 py-5 text-white md:flex-row md:items-center md:px-8">
+              <div>
+                <p className="font-display text-lg font-bold">We build your dream home</p>
+                <p className="text-sm text-navy-300">{siteConfig.approval} · Licence no. {siteConfig.licence}</p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <a href={siteConfig.brochure} target="_blank" rel="noopener" className="btn-ghost-light btn-sm px-4 py-2.5">
+                  <FileDown className="h-4 w-4" /> Download brochure
+                </a>
+                <Link href="/contact#enquiry" className="btn-primary btn-sm px-4 py-2.5">
+                  Free consultation <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

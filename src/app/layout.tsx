@@ -20,11 +20,11 @@ const display = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: { default: `${siteConfig.name} — Construction, Planning, Soil Testing & Interiors`, template: `%s | ${siteConfig.name}` },
+  title: { default: `${siteConfig.legalName} — Construction & Interior Company in Agartala, Tripura`, template: `%s | ${siteConfig.name}` },
   description: siteConfig.description,
   applicationName: siteConfig.name,
   appleWebApp: { capable: true, title: siteConfig.name, statusBarStyle: "black-translucent" },
-  openGraph: { title: siteConfig.name, description: siteConfig.description, type: "website" },
+  openGraph: { title: siteConfig.legalName, description: siteConfig.description, type: "website", images: [{ url: "/brand/consultancy-banner.jpg", width: 1251, height: 387 }] },
 };
 
 export const viewport: Viewport = {

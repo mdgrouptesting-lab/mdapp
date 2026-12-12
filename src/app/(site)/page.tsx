@@ -1,5 +1,6 @@
 import { Hero } from "@/components/site/Hero";
-import { AboutPreview, AppSection, CtaBanner, EnquirySection, LatestPosts, ProcessSection, ServicesGrid, StatsBand, WhyUs } from "@/components/site/HomeSections";
+import { AboutPreview, AppSection, ConsultancyBanner, CtaBanner, EnquirySection, LatestPosts, ProcessSection, ServicesGrid, StatsBand, WhyUs } from "@/components/site/HomeSections";
+import { TeamCarousel } from "@/components/site/TeamCarousel";
 import { AppHome } from "@/components/app/AppHome";
 import { getPublishedPosts } from "@/lib/posts";
 
@@ -18,8 +19,10 @@ export default async function HomePage() {
       {/* website */}
       <div className="app:hidden">
         <Hero />
+        <TeamCarousel />
         <ServicesGrid />
         <StatsBand />
+        <ConsultancyBanner />
         <AboutPreview />
         <ProcessSection />
         <AppSection />

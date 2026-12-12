@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export function Counter({ value, suffix = "", duration = 1800 }: { value: number; suffix?: string; duration?: number }) {
+export function Counter({ value, prefix = "", suffix = "", duration = 1800 }: { value: number; prefix?: string; suffix?: string; duration?: number }) {
   const [n, setN] = useState(0);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -28,6 +28,7 @@ export function Counter({ value, suffix = "", duration = 1800 }: { value: number
   }, [value, duration]);
   return (
     <span ref={ref}>
+      {prefix}
       {n}
       {suffix}
     </span>

@@ -50,6 +50,8 @@ const config: Config = {
         rise: { from: { transform: "scaleY(0)" }, to: { transform: "scaleY(1)" } },
         "pulse-ring": { "0%": { transform: "scale(.8)", opacity: ".8" }, "100%": { transform: "scale(2.2)", opacity: "0" } },
         shimmer: { from: { backgroundPosition: "200% 0" }, to: { backgroundPosition: "-200% 0" } },
+        progress: { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
+        "photo-in": { from: { opacity: "0", transform: "scale(1.06)" }, to: { opacity: "1", transform: "scale(1)" } },
       },
       animation: {
         float: "float 6s ease-in-out infinite",
@@ -61,6 +63,7 @@ const config: Config = {
         rise: "rise 1.2s cubic-bezier(.2,.7,.2,1) both",
         "pulse-ring": "pulse-ring 2s cubic-bezier(.2,.7,.2,1) infinite",
         shimmer: "shimmer 6s linear infinite",
+        "photo-in": "photo-in .9s cubic-bezier(.2,.7,.2,1) both",
       },
     },
   },

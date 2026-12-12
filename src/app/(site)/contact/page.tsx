@@ -12,13 +12,13 @@ export default async function ContactPage({ searchParams }: Props) {
   const { service = "" } = await searchParams;
   const items = [
     { Icon: Phone, label: "Phone", value: siteConfig.phone, href: siteConfig.phoneHref },
+    { Icon: Phone, label: "Phone (alternate)", value: siteConfig.phone2, href: siteConfig.phone2Href },
     { Icon: MessageCircle, label: "WhatsApp", value: "Chat with us", href: siteConfig.whatsapp },
     { Icon: Mail, label: "Email", value: siteConfig.email, href: `mailto:${siteConfig.email}` },
-    { Icon: Clock, label: "Working hours", value: siteConfig.hours },
   ];
   return (
     <>
-      <PageHeader eyebrow="Contact" title="Talk to MD Group" subtitle="Call, WhatsApp or send an enquiry with your phone number, address and requirement." />
+      <PageHeader eyebrow="Contact" title="Talk to MD Group" subtitle="Call or WhatsApp 96129 09791 / 70051 61824, or send an enquiry with your phone number, address and requirement." />
       <section className="section">
         <div className="container">
           <div className="-mt-36 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 app:mt-0">
@@ -29,7 +29,7 @@ export default async function ContactPage({ searchParams }: Props) {
                     <Icon className="h-5 w-5" />
                   </span>
                   <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-navy-400">{label}</p>
-                  <p className="mt-1 font-semibold">{value}</p>
+                  <p className="mt-1 break-all font-semibold">{value}</p>
                 </>
               );
               return href ? (
@@ -55,10 +55,19 @@ export default async function ContactPage({ searchParams }: Props) {
                 <div className="flex gap-4">
                   <MapPin className="h-6 w-6 shrink-0 text-brand-500" />
                   <div>
-                    <p className="font-bold">Office address</p>
+                    <p className="font-bold">Corporate office</p>
                     <p className="mt-1 text-navy-500">{siteConfig.address}</p>
+                    <p className="mt-4 font-bold">Branch office</p>
+                    <p className="mt-1 text-navy-500">{siteConfig.branchAddress}</p>
+                    <p className="mt-4 flex items-center gap-2 text-sm text-navy-500">
+                      <Clock className="h-4 w-4 text-brand-500" /> {siteConfig.hours}
+                    </p>
                   </div>
                 </div>
+              </div>
+              <div className="card overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/consultancy-banner.jpg" alt="MD Group — construction consultancy, Grade-1 Building Planner approved by AMC" className="h-auto w-full" loading="lazy" />
               </div>
               <div className="card overflow-hidden">
                 {siteConfig.mapEmbedUrl ? (

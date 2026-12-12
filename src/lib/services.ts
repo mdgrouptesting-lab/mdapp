@@ -92,6 +92,19 @@ export const services: Service[] = [
   },
 ];
 
+/** The nine services listed in the MD Group brochure, linked to their service pages. */
+export const brochureServices: { title: string; slug: string }[] = [
+  { title: "Building Plan & Estimation", slug: "building-plan-estimation" },
+  { title: "Architectural 3D Modeling", slug: "architectural-3d-modeling" },
+  { title: "Building Construction", slug: "building-construction" },
+  { title: "Interior Design", slug: "interior-design" },
+  { title: "Interior Work", slug: "turnkey-interior-projects" },
+  { title: "Structural Analysis & Design", slug: "structural-analysis-design" },
+  { title: "Soil Test", slug: "soil-test" },
+  { title: "Supervision", slug: "site-supervision" },
+  { title: "Land Surveying", slug: "land-surveying" },
+];
+
 export const serviceCategories: ServiceCategory[] = [
   {
     slug: "surveying",
@@ -165,6 +178,30 @@ export const serviceCategories: ServiceCategory[] = [
     icon: "ruler",
     accent: "from-sky-400 to-blue-600",
     subsections: [
+      {
+        slug: "building-plan-estimation",
+        title: "Building Plan & Estimation",
+        short: "AMC-approvable building plans with a clear cost estimate.",
+        description:
+          "As a Grade-1 Building Planner approved by Agartala Municipal Corporation and Sonamura Nagar Panchayat, we prepare building plans that follow the Tripura Building Rules (TBR 2022) — with a detailed estimate of quantities and cost so you know your budget before work starts. Plans approved by AMC from ground floor up to G+10.",
+        features: ["Grade-1 AMC-approved building planner", "Plans from ground floor to G+10", "Drawings as per TBR 2022 setbacks & heights", "Detailed quantity & cost estimate", "Plan approval submission support"],
+      },
+      {
+        slug: "architectural-3d-modeling",
+        title: "Architectural 3D Modeling",
+        short: "Realistic 3D elevations so you see your building before it is built.",
+        description:
+          "Using 3D modelling for architectural construction and design allows the architect to make constant changes as the 3D model is developed and apply variations to suit the client's requirements. This results in not only a better finished design but also a more efficient utilisation of the materials used.",
+        features: ["3D front elevation", "Exterior colour & material options", "Revisions as the model develops", "3D interior views", "Better use of materials"],
+      },
+      {
+        slug: "structural-analysis-design",
+        title: "Structural Analysis & Design",
+        short: "Safe, economical structural design for footings, columns, beams and slabs.",
+        description:
+          "Our structural engineer analyses the loads on your building and designs the foundation, columns, beams and slabs to be safe and economical, with structural drawings your site team can build from.",
+        features: ["Load analysis", "Foundation & footing design", "Column, beam & slab design", "Reinforcement detailing", "Structural drawings for site"],
+      },
       {
         slug: "ground-floor-plan",
         title: "Ground Floor",
@@ -254,6 +291,22 @@ export const serviceCategories: ServiceCategory[] = [
     icon: "building",
     accent: "from-brand-400 to-brand-600",
     subsections: [
+      {
+        slug: "building-construction",
+        title: "Building Construction",
+        short: "G, G+1, G+2, G+3 and B+G+3 buildings built with branded materials.",
+        description:
+          "We construct residential and commercial buildings — G, G+1, G+2, G+3 and B+G+3 — using branded materials: TATA / SRMB / SAIL rods, Star / Dalmia / UltraTech cement, 1st class bricks, Kajaria / Johnson / Somany tiles, Havells / Kolors electricals, Hindware / Jaquar fittings and Asian Paints / Berger paints, with skilled workers from Kolkata.",
+        features: ["G, G+1, G+2, G+3 & B+G+3 buildings", "TATA / SRMB / SAIL rods", "Star / Dalmia / UltraTech cement", "All-plywood shuttering", "Branded tiles, fittings, electricals & paint", "Skilled workforce from Kolkata"],
+      },
+      {
+        slug: "site-supervision",
+        title: "Supervision",
+        short: "Engineer supervision of your site at every stage of construction.",
+        description:
+          "Our engineers supervise your construction stage by stage — layout, foundation, reinforcement, concreting and finishing — checking that work follows the approved drawings and that materials meet the agreed quality.",
+        features: ["Stage-wise site inspection", "Checks against approved drawings", "Reinforcement checks before casting", "Material quality checks", "Progress reporting to the owner"],
+      },
       {
         slug: "turnkey-construction",
         title: "Turnkey Construction",
@@ -417,6 +470,14 @@ export const serviceCategories: ServiceCategory[] = [
     accent: "from-fuchsia-400 to-pink-600",
     subsections: [
       {
+        slug: "interior-design",
+        title: "Interior Design",
+        short: "Bedroom, living room, smart kitchen and washroom design to your wishes.",
+        description:
+          "Create your dream with us. MD Group of Planning & Construction serves interior design as well as construction — bedroom, living room design, smart kitchen, washroom and more — according to your wishes, from concept and 3D views to finished work.",
+        features: ["Bedroom design", "Living room design", "Smart / modular kitchen", "Washroom design", "Pooja unit, wardrobes & TV units"],
+      },
+      {
         slug: "turnkey-interior-projects",
         title: "Turnkey-Based Projects",
         short: "A coordinated interior project from planning through installation.",
@@ -429,8 +490,8 @@ export const serviceCategories: ServiceCategory[] = [
         title: "Modular Kitchen",
         short: "A kitchen layout and cabinetry tailored to your space and routine.",
         description:
-          "A modular kitchen is planned around your available space, storage needs and daily cooking routine. Select a practical layout, cabinet configuration and finishes that work together for an organised kitchen.",
-        features: ["Space-based kitchen layout", "Cabinet and storage planning", "Finish and hardware selection", "Worktop coordination", "Installation planning"],
+          "A modular kitchen is modern kitchen furniture built in modules or units — cabinets with selected elements of standard sizes, usually a combination of wall units and base units. Choose from island, parallel, straight, L-shape, U-shape, open and galley layouts: an L-shaped kitchen suits homes that do not need much worktop space, while a galley kitchen is suitable for small homes.",
+        features: ["Island, parallel, straight, L, U, open & galley layouts", "Wall units and base units", "Finish and hardware selection", "Worktop coordination", "Installation planning"],
       },
       {
         slug: "wardrobe",

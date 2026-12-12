@@ -3,7 +3,7 @@ import { ArrowRight, BadgeCheck, HardHat, Phone, ShieldCheck, Star, TrendingUp, 
 import { HeroIllustration } from "./HeroIllustration";
 import { RotatingWord } from "./RotatingWord";
 import { siteConfig } from "@/lib/config";
-import { services } from "@/lib/services";
+import { brochureServices } from "@/lib/services";
 
 export function Hero() {
   return (
@@ -15,7 +15,7 @@ export function Hero() {
       {/* service marquee — sits right under the fixed navbar */}
       <div className="relative mt-20 border-y border-white/10 bg-white/[.03] py-3 backdrop-blur">
         <div className="flex w-max animate-marquee gap-10 whitespace-nowrap">
-          {[...services, ...services].map((s, i) => (
+          {[...brochureServices, ...brochureServices].map((s, i) => (
             <span key={i} className="flex items-center gap-10 font-display text-base font-semibold text-navy-200">
               {s.title}
               <span className="text-brand-400">✦</span>
@@ -28,8 +28,8 @@ export function Hero() {
         {/* copy */}
         <div>
           <div className="inline-flex animate-fade-up items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1.5 pl-1.5 pr-4 text-xs font-semibold text-navy-100 backdrop-blur">
-            <span className="rounded-full bg-gradient-to-r from-brand-400 to-brand-600 px-2.5 py-1 text-[10px] uppercase tracking-wider text-white">MD Group</span>
-            Construction · Planning · Testing · Interiors
+            <span className="rounded-full bg-gradient-to-r from-brand-400 to-brand-600 px-2.5 py-1 text-[10px] uppercase tracking-wider text-white">Grade-1</span>
+            Building Planner approved by AMC · Agartala, Tripura
           </div>
 
           <h1 className="mt-6 animate-fade-up text-[2.6rem] font-extrabold leading-[1.05] [animation-delay:100ms] sm:text-6xl xl:text-7xl">
@@ -38,7 +38,7 @@ export function Hero() {
           </h1>
 
           <p className="mt-6 max-w-xl animate-fade-up text-lg leading-relaxed text-navy-200 [animation-delay:200ms]">
-            From soil testing and land survey to planning, G+1 construction and beautiful interiors — one trusted team, verified skilled workers, and quality you can measure.
+            Tripura&apos;s trusted construction &amp; interior company — building plan &amp; estimation, 3D modeling, structural design, soil test, land surveying, supervision, construction and interiors, all from one team.
           </p>
 
           <div className="mt-9 flex animate-fade-up flex-wrap items-center gap-3 [animation-delay:300ms]">
@@ -62,7 +62,7 @@ export function Hero() {
           </a>
 
           <div className="mt-8 flex animate-fade-up flex-wrap gap-x-6 gap-y-3 text-sm text-navy-200 [animation-delay:500ms]">
-            {["Verified skilled workers", "Lab-tested materials", "On-time delivery"].map((t) => (
+            {["AMC-approved plans up to G+10", "Branded, tested materials", "Skilled workers from Kolkata"].map((t) => (
               <span key={t} className="flex items-center gap-2">
                 <BadgeCheck className="h-5 w-5 text-brand-400" /> {t}
               </span>
