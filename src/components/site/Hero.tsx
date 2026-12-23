@@ -2,10 +2,12 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, HardHat, Phone, ShieldCheck, Star, TrendingUp, Users } from "lucide-react";
 import { HeroIllustration } from "./HeroIllustration";
 import { RotatingWord } from "./RotatingWord";
-import { siteConfig } from "@/lib/config";
-import { brochureServices } from "@/lib/services";
+import { getSiteContent, getSiteInfo } from "@/lib/content/server";
 
-export function Hero() {
+export async function Hero() {
+  const { home, services } = await getSiteContent();
+  const siteConfig = await getSiteInfo();
+  const brochureServices = services.featured;
   return (
     <section className="relative isolate overflow-hidden bg-navy-950 text-white">
       {/* background layers */}
@@ -29,16 +31,16 @@ export function Hero() {
         <div>
           <div className="inline-flex animate-fade-up items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1.5 pl-1.5 pr-4 text-xs font-semibold text-navy-100 backdrop-blur">
             <span className="rounded-full bg-gradient-to-r from-brand-400 to-brand-600 px-2.5 py-1 text-[10px] uppercase tracking-wider text-white">Grade-1</span>
-            Building Planner approved by AMC · Agartala, Tripura
+            {home.badge}
           </div>
 
           <h1 className="mt-6 animate-fade-up text-[2.6rem] font-extrabold leading-[1.05] [animation-delay:100ms] sm:text-6xl xl:text-7xl">
-            We Build Strong <br className="hidden sm:block" />
-            <RotatingWord words={["Homes", "Foundations", "Offices", "Interiors", "Futures"]} />
+            {home.headline} <br className="hidden sm:block" />
+            <RotatingWord words={home.rotatingWords} />
           </h1>
 
           <p className="mt-6 max-w-xl animate-fade-up text-lg leading-relaxed text-navy-200 [animation-delay:200ms]">
-            Tripura&apos;s trusted construction &amp; interior company — building plan &amp; estimation, 3D modeling, structural design, soil test, land surveying, supervision, construction and interiors, all from one team.
+            {home.intro}
           </p>
 
           <div className="mt-9 flex animate-fade-up flex-wrap items-center gap-3 [animation-delay:300ms]">
@@ -62,7 +64,7 @@ export function Hero() {
           </a>
 
           <div className="mt-8 flex animate-fade-up flex-wrap gap-x-6 gap-y-3 text-sm text-navy-200 [animation-delay:500ms]">
-            {["AMC-approved plans up to G+10", "Branded, tested materials", "Skilled workers from Kolkata"].map((t) => (
+            {home.highlights.map((t) => (
               <span key={t} className="flex items-center gap-2">
                 <BadgeCheck className="h-5 w-5 text-brand-400" /> {t}
               </span>

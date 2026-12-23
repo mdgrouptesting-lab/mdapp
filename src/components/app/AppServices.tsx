@@ -4,13 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check, ChevronRight } from "lucide-react";
 import { ServiceIcon } from "@/components/site/ServiceIcon";
-import { serviceCategories } from "@/lib/services";
+import { useSiteContent } from "@/components/content/SiteContentProvider";
 import { cn } from "@/lib/utils";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** App-mode Services screen: M3 filter chips + grouped list. */
 export function AppServices() {
+  const serviceCategories = useSiteContent().services.categories;
   const [filter, setFilter] = useState<string>("all");
   const shown = filter === "all" ? serviceCategories : serviceCategories.filter((c) => c.slug === filter);
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
-import { siteConfig } from "@/lib/config";
+import { getSiteInfo } from "@/lib/content/server";
 
 export const metadata: Metadata = { title: "Contact & Enquiry" };
 
@@ -10,6 +10,8 @@ type Props = { searchParams: Promise<{ service?: string }> };
 
 export default async function ContactPage({ searchParams }: Props) {
   const { service = "" } = await searchParams;
+  const siteConfig = await getSiteInfo();
+  const phones = [siteConfig.phone, siteConfig.phone2].filter(Boolean).join(" / ");
   const items = [
     { Icon: Phone, label: "Phone", value: siteConfig.phone, href: siteConfig.phoneHref },
     { Icon: Phone, label: "Phone (alternate)", value: siteConfig.phone2, href: siteConfig.phone2Href },
@@ -18,7 +20,7 @@ export default async function ContactPage({ searchParams }: Props) {
   ];
   return (
     <>
-      <PageHeader eyebrow="Contact" title="Talk to MD Group" subtitle="Call or WhatsApp 96129 09791 / 70051 61824, or send an enquiry with your phone number, address and requirement." />
+      <PageHeader eyebrow="Contact" title="Talk to MD Group" subtitle={`Call or WhatsApp ${phones}, or send an enquiry with your phone number, address and requirement.`} />
       <section className="section">
         <div className="container">
           <div className="-mt-36 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 app:mt-0">

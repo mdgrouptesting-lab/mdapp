@@ -5,15 +5,23 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { ServiceIcon } from "@/components/site/ServiceIcon";
 import { Reveal } from "@/components/site/Reveal";
 import { CtaBanner } from "@/components/site/HomeSections";
-import { brochureServices, getService, type Service } from "@/lib/services";
+import type { Service } from "@/lib/services";
 import { buildingRules } from "@/lib/buildingRules";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { AppServices } from "@/components/app/AppServices";
+import { getSiteContent } from "@/lib/content/server";
+import { findService } from "@/lib/content/helpers";
 
 export const metadata: Metadata = { title: "Services" };
 
-export default function ServicesPage() {
-  const services = brochureServices.map((b) => ({ ...getService(b.slug), title: b.title })).filter((s): s is Service => Boolean(s.slug));
+export default async function ServicesPage() {
+  const { services: content } = await getSiteContent();
+  const services = content.featured
+    .map((b) => {
+      const s = findService(content, b.slug);
+      return s ? { ...s, title: b.title } : null;
+    })
+    .filter((s): s is Service => Boolean(s));
   return (
     <>
       <div className="hidden app:block">

@@ -5,22 +5,21 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { CtaBanner, ProcessSection, StatsBand, WhyUs } from "@/components/site/HomeSections";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
-import { materials, mission, projects, siteConfig, vision } from "@/lib/config";
-import { team } from "@/lib/team";
+import { getSiteContent } from "@/lib/content/server";
+import { siteConfig as brand } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "About Us",
   description: "MD Group of Planning & Construction — Grade-1 Building Planner approved by Agartala Municipal Corporation. Our team, vision, mission and projects.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { settings: siteConfig, about, team } = await getSiteContent();
+  const { vision, mission, materials } = about;
+  const projects = { completed: about.completed, ongoing: about.ongoing };
   return (
     <>
-      <PageHeader
-        eyebrow="About MD Group"
-        title="Tripura's best construction & interior company"
-        subtitle="MD Group of Planning & Construction — Grade-1 Building Planner approved by Agartala Municipal Corporation & Sonamura Nagar Panchayat."
-      />
+      <PageHeader eyebrow="About MD Group" title={about.headerTitle} subtitle={about.headerSubtitle} />
       <StatsBand />
 
       {/* ---------- about us + company profile ---------- */}
@@ -29,16 +28,9 @@ export default function AboutPage() {
           <Reveal>
             <SectionHeading center={false} eyebrow="About us" title={<>Building world-class infrastructure in <span className="text-brand-500">Tripura</span></>} />
             <div className="mt-6 space-y-4 text-lg leading-relaxed text-navy-600">
-              <p>
-                We, the MD Group of Planning &amp; Construction, are a Grade-1 Building Planner approved by Agartala Municipal Corporation &amp; Sonamura Nagar Panchayat, having licence number{" "}
-                <b className="text-navy-900">{siteConfig.licence}</b>.
-              </p>
-              <p>
-                Maintaining our legacy of innovation in engineering and construction, we continue to add new milestones with every passing year, building world-class infrastructure and creating new opportunities for everyone.
-              </p>
-              <p>
-                MD Group has a long-standing commitment to creating responsible infrastructure. Sustainability is an integral part of our approach to business and work practices.
-              </p>
+              {about.paragraphs.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
             </div>
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl bg-navy-50 p-5">
@@ -54,14 +46,14 @@ export default function AboutPage() {
                 <p className="mt-1 text-sm text-navy-600">{siteConfig.branchAddress}</p>
               </div>
             </div>
-            <a href={siteConfig.brochure} target="_blank" rel="noopener" className="btn-dark mt-8">
+            <a href={brand.brochure} target="_blank" rel="noopener" className="btn-dark mt-8">
               <FileDown className="h-4 w-4" /> Download our brochure (PDF)
             </a>
           </Reveal>
           <Reveal delay={150}>
             <figure className="overflow-hidden rounded-[2rem] border border-navy-100 bg-white shadow-card">
               <Image
-                src="/brand/company-profile.jpg"
+                src={about.profileImage || "/brand/company-profile.jpg"}
                 alt="MD Group company profile — founding members & working team, our services and about us"
                 width={1131}
                 height={1600}
@@ -94,8 +86,8 @@ export default function AboutPage() {
               </span>
               <h2 className="mt-6 text-3xl font-bold">Our mission</h2>
               <ul className="mt-6 space-y-3">
-                {mission.map((m) => (
-                  <li key={m} className="flex gap-3 text-navy-100">
+                {mission.map((m, i) => (
+                  <li key={`${i}-${m}`} className="flex gap-3 text-navy-100">
                     <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-400" />
                     <span>{m}</span>
                   </li>
@@ -145,8 +137,8 @@ export default function AboutPage() {
                     <span className={`rounded-full px-3 py-1 text-xs font-bold ${tone}`}>{data.period}</span>
                   </div>
                   <ul className="mt-6 divide-y divide-navy-100">
-                    {data.items.map((p) => (
-                      <li key={p.client} className="flex items-center gap-4 py-3">
+                    {data.items.map((p, i) => (
+                      <li key={`${i}-${p.client}`} className="flex items-center gap-4 py-3">
                         <span className="grid h-11 w-14 shrink-0 place-items-center rounded-xl bg-navy-900 font-mono text-xs font-bold text-brand-300">{p.floors}</span>
                         <span className="min-w-0">
                           <span className="block font-semibold text-navy-900">{p.client}</span>
@@ -168,7 +160,7 @@ export default function AboutPage() {
           <SectionHeading eyebrow="Construction materials" title={<>Only branded, <span className="text-brand-500">quality materials</span></>} subtitle="What goes into every MD Group building." />
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {materials.map((m, i) => (
-              <Reveal key={m.item} delay={(i % 4) * 60}>
+              <Reveal key={`${i}-${m.item}`} delay={(i % 4) * 60}>
                 <div className="flex h-full items-start gap-4 rounded-2xl border border-navy-100 bg-white p-5 shadow-sm">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-navy-900 text-brand-400">
                     {m.item === "Workforce" ? <HardHat className="h-5 w-5" /> : <BadgeCheck className="h-5 w-5" />}

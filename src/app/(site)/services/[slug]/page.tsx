@@ -5,25 +5,30 @@ import { ArrowRight, Check } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { ServiceIcon } from "@/components/site/ServiceIcon";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
-import { allServices, getRelatedServices, getService } from "@/lib/services";
+import { getSiteContent } from "@/lib/content/server";
+import { allServicesOf, findService, findSubsection, relatedServices, subsectionLabel } from "@/lib/content/helpers";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return allServices.map((s) => ({ slug: s.slug }));
+export async function generateStaticParams() {
+  const { services } = await getSiteContent();
+  return allServicesOf(services).map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const s = getService(slug);
+  const s = findService((await getSiteContent()).services, slug);
   return s ? { title: s.title, description: s.short } : {};
 }
 
 export default async function ServiceDetail({ params }: Props) {
   const { slug } = await params;
-  const s = getService(slug);
+  const { services: content } = await getSiteContent();
+  const s = findService(content, slug);
   if (!s) notFound();
-  const others = getRelatedServices(s.slug);
+  const others = relatedServices(content, s.slug);
+  const sub = findSubsection(content, s.slug);
+  const enquiryService = sub ? subsectionLabel(sub.category, sub.subsection) : s.title;
 
   return (
     <>
@@ -59,7 +64,7 @@ export default async function ServiceDetail({ params }: Props) {
             <div className="card p-6 md:p-8">
               <h3 className="text-xl font-bold">Enquire about {s.title}</h3>
               <p className="mb-6 mt-1 text-sm text-navy-500">We&apos;ll call you back shortly.</p>
-              <EnquiryForm compact defaultService={s.title} />
+              <EnquiryForm compact defaultService={enquiryService} lockService />
             </div>
           </aside>
         </div>

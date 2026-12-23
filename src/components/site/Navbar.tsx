@@ -6,8 +6,7 @@ import { useEffect, useState } from "react";
 import { Menu, X, Phone, LayoutDashboard, ChevronDown } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { serviceCategories } from "@/lib/services";
-import { siteConfig } from "@/lib/config";
+import { useSiteContent, useSiteInfo } from "@/components/content/SiteContentProvider";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -20,6 +19,8 @@ const links = [
 ];
 
 export function Navbar() {
+  const siteConfig = useSiteInfo();
+  const serviceCategories = useSiteContent().services.categories;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState(serviceCategories[0]?.slug ?? "");

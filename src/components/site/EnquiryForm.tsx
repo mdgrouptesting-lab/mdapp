@@ -1,15 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Send } from "lucide-react";
-import { serviceCategories, services } from "@/lib/services";
+import { CheckCircle2, Lock, Send } from "lucide-react";
 import { isValidIndianPhone } from "@/lib/utils";
 import { Spinner } from "@/components/ui/Spinner";
 import { Alert } from "@/components/ui/Alert";
+import { useSiteContent } from "@/components/content/SiteContentProvider";
+import { subsectionLabel } from "@/lib/content/helpers";
 
 const empty = { name: "", phone: "", email: "", address: "", service: "", requirement: "", website: "" };
 
-export function EnquiryForm({ compact = false, defaultService = "" }: { compact?: boolean; defaultService?: string }) {
+type Props = {
+  compact?: boolean;
+  defaultService?: string;
+  /** show the chosen service only — the visitor cannot pick another one */
+  lockService?: boolean;
+};
+
+export function EnquiryForm({ compact = false, defaultService = "", lockService = false }: Props) {
+  const { services: content } = useSiteContent();
+  const locked = lockService && Boolean(defaultService);
   const [form, setForm] = useState({ ...empty, service: defaultService });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -69,26 +79,39 @@ export function EnquiryForm({ compact = false, defaultService = "" }: { compact?
       )}
       <div className={compact ? "sm:col-span-2" : ""}>
         <label className="label">Service required *</label>
-        <select className="input" required value={form.service} onChange={set("service")}>
-          <option value="">Select a service</option>
-          {services.map((s) => (
-            <option key={s.slug} value={s.title}>
-              {s.title}
-            </option>
-          ))}
-          {serviceCategories.map((category) =>
-            category.subsections.map((subsection) => {
-              const label = `${category.title} — ${subsection.title}`;
-              return (
-                <option key={subsection.slug} value={label}>
-                  {label}
-                </option>
-              );
-            }),
-          )}
-          <option value="Repair / Maintenance">Repair / Maintenance</option>
-          <option value="Other">Other</option>
-        </select>
+        {locked ? (
+          // chosen on the previous page — shown, but it cannot be changed here
+          <div className="relative">
+            <select className="input cursor-not-allowed bg-navy-50 pr-10 text-navy-700 [appearance:none] disabled:opacity-100" value={defaultService} disabled aria-readonly="true" title="Service selected for this booking">
+              <option value={defaultService}>{defaultService}</option>
+            </select>
+            <Lock aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-navy-400" />
+          </div>
+        ) : (
+          <select className="input" required value={form.service} onChange={set("service")}>
+            <option value="">Select a service</option>
+            {content.services.map((s) => (
+              <option key={s.slug} value={s.title}>
+                {s.title}
+              </option>
+            ))}
+            {content.categories.map((category) =>
+              category.subsections.map((subsection) => {
+                const label = subsectionLabel(category, subsection);
+                return (
+                  <option key={subsection.slug} value={label}>
+                    {label}
+                  </option>
+                );
+              }),
+            )}
+            {form.service && !content.services.some((s) => s.title === form.service) && !content.categories.some((c) => c.subsections.some((s) => subsectionLabel(c, s) === form.service)) && !["Repair / Maintenance", "Other"].includes(form.service) && (
+              <option value={form.service}>{form.service}</option>
+            )}
+            <option value="Repair / Maintenance">Repair / Maintenance</option>
+            <option value="Other">Other</option>
+          </select>
+        )}
       </div>
       <div className="sm:col-span-2">
         <label className="label">Site address *</label>
