@@ -40,3 +40,11 @@ export function errorResponse(e: unknown) {
   if (status === 500) console.error(e);
   return Response.json({ error: message }, { status });
 }
+
+/** Signed-in user whose profile role is admin, or a 401/403 error. */
+export async function requireAdmin(req: Request) {
+  const user = await requireUser(req);
+  const profile = await getProfile(user.uid);
+  if (profile?.role !== "admin") throw new HttpError(403, "Admins only");
+  return user;
+}

@@ -25,6 +25,10 @@ export type UserProfile = {
   address?: string;
   city?: string;
   workType?: string;
+  /** trade slugs from lib/trades.ts */
+  skills?: string[];
+  /** where the worker takes jobs: centre point + radius */
+  workArea?: { lat: number; lng: number; label: string; radiusKm: number };
   experience?: string;
   about?: string;
   subscription: Subscription;

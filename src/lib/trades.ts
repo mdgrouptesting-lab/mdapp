@@ -1,0 +1,57 @@
+/**
+ * The 10 home-service trades. Workers pick these as skills when they register,
+ * customers pick one on the Home Solutions screen — same slugs, so requests can be matched to workers.
+ */
+export type Trade = {
+  slug: string;
+  title: string;
+  /** what a customer gets help with */
+  short: string;
+  /** tile colours (full class names so Tailwind keeps them) */
+  tile: string;
+  glow: string;
+};
+
+export const trades: Trade[] = [
+  { slug: "plumber", title: "Plumber", short: "Taps, pipes, leaks & bathroom fittings", tile: "from-sky-400 via-sky-500 to-blue-700", glow: "bg-sky-300" },
+  { slug: "electrician", title: "Electrician", short: "Wiring, switches, fans & lights", tile: "from-amber-300 via-amber-500 to-orange-600", glow: "bg-yellow-200" },
+  { slug: "mason", title: "Mason / Construction", short: "Brickwork, plaster, cracks & new work", tile: "from-orange-400 via-brand-500 to-brand-700", glow: "bg-orange-200" },
+  { slug: "painter", title: "Painter", short: "Interior, exterior & texture painting", tile: "from-fuchsia-400 via-pink-500 to-rose-600", glow: "bg-pink-200" },
+  { slug: "carpenter", title: "Carpenter", short: "Doors, windows & furniture work", tile: "from-amber-600 via-orange-700 to-amber-900", glow: "bg-amber-200" },
+  { slug: "tiles", title: "Tile Fitter", short: "Floor & wall tiles, marble, granite", tile: "from-teal-300 via-teal-500 to-emerald-700", glow: "bg-teal-200" },
+  { slug: "welder", title: "Welder / Fabricator", short: "Gates, grills, sheds & steel work", tile: "from-slate-500 via-slate-700 to-navy-900", glow: "bg-orange-300" },
+  { slug: "ac-appliance", title: "AC & Appliance Repair", short: "AC, fridge, washing machine & more", tile: "from-cyan-300 via-cyan-500 to-sky-700", glow: "bg-cyan-100" },
+  { slug: "false-ceiling", title: "POP / False Ceiling", short: "POP, gypsum & PVC ceilings", tile: "from-violet-400 via-violet-500 to-purple-700", glow: "bg-violet-200" },
+  { slug: "waterproofing", title: "Waterproofing", short: "Roof & wall seepage, damp walls", tile: "from-indigo-400 via-blue-600 to-navy-800", glow: "bg-blue-200" },
+];
+
+export const tradeBySlug = (slug: string) => trades.find((t) => t.slug === slug);
+
+export const experienceOptions = ["Less than 1 year", "1-3 years", "3-5 years", "5-10 years", "10+ years"];
+
+/** Work-area radius choices in km. */
+export const radiusOptions = [5, 10, 20, 30, 50];
+
+export type GeoPoint = { lat: number; lng: number; label: string };
+export type WorkArea = GeoPoint & { radiusKm: number };
+
+/** Towns in Tripura for quick picking on the map. */
+export const tripuraPlaces: GeoPoint[] = [
+  { label: "Agartala", lat: 23.8315, lng: 91.2868 },
+  { label: "Udaipur", lat: 23.5333, lng: 91.4833 },
+  { label: "Dharmanagar", lat: 24.3667, lng: 92.1667 },
+  { label: "Kailashahar", lat: 24.3333, lng: 92.0167 },
+  { label: "Ambassa", lat: 23.936, lng: 91.854 },
+  { label: "Belonia", lat: 23.25, lng: 91.4547 },
+  { label: "Khowai", lat: 24.0667, lng: 91.6 },
+  { label: "Teliamura", lat: 23.85, lng: 91.65 },
+  { label: "Sonamura", lat: 23.4667, lng: 91.2667 },
+  { label: "Bishalgarh", lat: 23.6667, lng: 91.2833 },
+  { label: "Melaghar", lat: 23.495, lng: 91.32 },
+  { label: "Kamalpur", lat: 24.2, lng: 91.83 },
+  { label: "Sabroom", lat: 23.0, lng: 91.72 },
+];
+
+/** Rough bounds check so saved points stay around North-East India. */
+export const isValidPoint = (lat: unknown, lng: unknown) =>
+  typeof lat === "number" && typeof lng === "number" && Number.isFinite(lat) && Number.isFinite(lng) && lat > 6 && lat < 38 && lng > 68 && lng < 98;
