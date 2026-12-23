@@ -68,9 +68,9 @@ const config: Config = {
     },
   },
   plugins: [
-    // `app:` = phones/tablets (CSS fallback that works without JS), installed PWA, or `html.app-mode` (boot script in layout.tsx)
+    // `app:` = installed PWA (CSS fallback that works without JS) or `html.app-mode` (boot script in layout.tsx: PWA, Android WebView, ?app=1)
     plugin(({ addVariant }) => {
-      addVariant("app", [".app-mode &", "@media (display-mode: standalone)", "@media (max-width: 1023.98px), (hover: none) and (pointer: coarse)"]);
+      addVariant("app", [".app-mode &", "@media (display-mode: standalone)", "@media (display-mode: fullscreen)"]);
     }),
   ],
 };
