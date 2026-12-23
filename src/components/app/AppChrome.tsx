@@ -22,7 +22,7 @@ function useDestinations(): Destination[] {
   const { profile } = useAuth();
   const accountHref = profile ? (profile.role === "admin" ? "/admin" : "/dashboard") : "/login";
   return [
-    { href: "/home", label: "Home", Icon: Home, match: (p) => p === "/home" },
+    { href: "/home", label: "Home", Icon: Home, match: (p) => p.startsWith("/home") },
     { href: "/services", label: "Services", Icon: LayoutGrid, match: (p) => p.startsWith("/services") },
     { href: "/booking", label: "Book", Icon: CalendarCheck, match: (p) => p.startsWith("/booking") },
     { href: "/blog", label: "Updates", Icon: Newspaper, match: (p) => p.startsWith("/blog") },
@@ -37,7 +37,8 @@ function useDestinations(): Destination[] {
 
 const exactTitles: Record<string, string> = {
   "/": siteConfig.name,
-  "/home": siteConfig.name,
+  "/home": "Home solutions",
+  "/home/request": "Service request",
   "/services": "Services",
   "/booking": "Book a site visit",
   "/blog": "Updates",

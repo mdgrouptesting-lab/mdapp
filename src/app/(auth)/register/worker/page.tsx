@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AuthShell } from "@/components/auth/AuthShell";
-import { RegisterForm } from "@/components/auth/RegisterForm";
+import { WorkerRegisterForm } from "@/components/auth/WorkerRegisterForm";
+import { pricing } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Worker Registration" };
 
@@ -9,9 +10,9 @@ export default function WorkerRegisterPage() {
     <AuthShell
       title="Worker registration"
       subtitle="Join MD Group's verified workforce and get regular work."
-      points={["Carpenter, mason, plumber, electrician & more", "Company-verified profile badge", "Jobs assigned by MD Group", "₹100 per year — renew online"]}
+      points={["Plumber, electrician, mason, painter & more", "Choose your work area and distance", "Jobs near you from MD Group", `₹${pricing.worker.amount} to unlock your dashboard`]}
     >
-      <RegisterForm role="worker" />
+      <WorkerRegisterForm />
     </AuthShell>
   );
 }

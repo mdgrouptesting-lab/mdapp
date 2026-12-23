@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { ClipboardList, CreditCard, FileText, Globe, HardHat, Inbox, LayoutDashboard, LogOut, Menu, PanelsTopLeft, ShieldCheck, Tags, Users, X } from "lucide-react";
+import { ClipboardList, CreditCard, FileText, Globe, HardHat, House, Inbox, LayoutDashboard, LogOut, Menu, PanelsTopLeft, ShieldCheck, Tags, Users, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ const nav = [
   { href: "/admin", label: "Dashboard", Icon: LayoutDashboard },
   { href: "/admin/enquiries", label: "Enquiries", Icon: Inbox },
   { href: "/admin/requests", label: "Service Requests", Icon: ClipboardList },
+  { href: "/admin/home-requests", label: "Home Requests", Icon: House },
   { href: "/admin/clients", label: "Clients", Icon: Users },
   { href: "/admin/workers", label: "Workers", Icon: HardHat },
   { href: "/admin/payments", label: "Payments", Icon: CreditCard },

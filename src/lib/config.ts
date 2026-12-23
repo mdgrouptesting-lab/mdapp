@@ -97,7 +97,7 @@ export const materials = [
 /** Membership pricing (in rupees). Server uses these values to create payment orders. */
 export const pricing = {
   client: { amount: 50, label: "Client Lifetime Membership", period: "one-time · lifetime" },
-  worker: { amount: 100, label: "Worker Annual Membership", period: "per year · renewable" },
+  worker: { amount: 50, label: "Worker Membership", period: "per year · renewable" },
 } as const;
 
 export type PlanKey = keyof typeof pricing;

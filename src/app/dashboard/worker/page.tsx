@@ -2,9 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { collection, doc, onSnapshot, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
-import { BadgeCheck, Briefcase, Camera, Clock, MapPin, ShieldAlert, ShieldCheck, Upload } from "lucide-react";
+import { BadgeCheck, Briefcase, Camera, Clock, MapPin, ShieldAlert, ShieldCheck, Upload, Wrench } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { MembershipCard } from "@/components/dashboard/MembershipCard";
+import { WorkerPayGate } from "@/components/dashboard/WorkerPayGate";
+import { TradeBadge } from "@/components/trades/TradeArt";
+import { tradeBySlug } from "@/lib/trades";
+import { cn } from "@/lib/utils";
 import { ImagePicker } from "@/components/dashboard/ImagePicker";
 import { Badge } from "@/components/ui/Badge";
 import { Alert } from "@/components/ui/Alert";
@@ -36,7 +40,10 @@ export default function WorkerDashboard() {
   const active = isSubscriptionActive(profile.subscription);
 
   return (
-    <div className="space-y-8">
+    <>
+    {/* until the ₹50 membership is paid, the dashboard is locked behind a pay pop-up */}
+    {!active && <WorkerPayGate />}
+    <div className={cn("space-y-8", !active && "pointer-events-none select-none blur-[3px]")} aria-hidden={!active}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-navy-500">Namaste,</p>
@@ -54,6 +61,7 @@ export default function WorkerDashboard() {
       </div>
 
       <MembershipCard profile={profile} />
+      <WorkProfileCard profile={profile} />
       <VerificationCard profile={profile} />
 
       <section className="card p-6">
@@ -79,6 +87,33 @@ export default function WorkerDashboard() {
       </section>
       <p className="text-center text-xs text-navy-400">Customers pay MD Group directly. Do not collect money from customers — your payment comes from the company.</p>
     </div>
+    </>
+  );
+}
+
+function WorkProfileCard({ profile }: { profile: UserProfile }) {
+  const skills = (profile.skills ?? []).map(tradeBySlug).filter((t): t is NonNullable<typeof t> => Boolean(t));
+  if (!skills.length && !profile.workArea) return null;
+  return (
+    <section className="card p-6">
+      <h2 className="flex items-center gap-2 text-xl font-bold">
+        <Wrench className="h-5 w-5 text-brand-500" /> My work profile
+      </h2>
+      {skills.length > 0 && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {skills.map((t) => (
+            <span key={t.slug} className="inline-flex items-center gap-2 rounded-full border border-navy-100 bg-white py-1 pl-1 pr-3 text-sm font-semibold">
+              <TradeBadge trade={t} className="h-7 w-7" /> {t.title}
+            </span>
+          ))}
+        </div>
+      )}
+      {profile.workArea && (
+        <p className="mt-4 flex items-center gap-2 text-sm text-navy-600">
+          <MapPin className="h-4 w-4 text-brand-500" /> Works within <b>{profile.workArea.radiusKm} km</b> of <b>{profile.workArea.label}</b>
+        </p>
+      )}
+    </section>
   );
 }
 
