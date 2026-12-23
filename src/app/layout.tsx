@@ -35,13 +35,12 @@ export const viewport: Viewport = {
 };
 
 /**
- * Runs before first paint. Turns on "app mode" (native Android-style UI) whenever:
- *  - the screen is phone/tablet sized (< 1024px wide), or
- *  - the device is touch-first (phones/tablets in any orientation), or
- *  - the site is launched as an installed PWA, or
+ * Runs before first paint. Turns on "app mode" (native Android-style UI) only in the web app:
+ *  - the site is launched as an installed PWA (standalone / fullscreen, iOS home screen, TWA), or
  *  - it runs inside an Android WebView (e.g. a website-to-APK wrapper), or
- *  - it is forced on a desktop with ?app=1 (clear with ?app=0).
- * Re-evaluates live on resize / rotation. In app mode pinch-zoom is disabled, like a real .apk.
+ *  - it is forced with ?app=1 (clear with ?app=0).
+ * In a normal browser — desktop or mobile — the regular website design is shown.
+ * In app mode pinch-zoom is disabled, like a real .apk.
  */
 // NOTE: must survive Android WebView wrappers (website-to-APK converters): DOM storage is often
 // disabled there (window.localStorage === null), so every storage access is guarded.
@@ -52,13 +51,13 @@ var st=store();
 try{if(st&&q==="1")st.setItem("md-app-mode","1");if(st&&q==="0")st.removeItem("md-app-mode");}catch(e){}
 function forced(){if(q==="1")return true;try{return !!st&&st.getItem("md-app-mode")==="1";}catch(e){return false;}}
 var webview=/; wv\\)|Version\\/[\\d.]+ Chrome\\/[\\d.]+ Mobile/.test(navigator.userAgent)&&/Android/.test(navigator.userAgent);
-var small=matchMedia("(max-width: 1023.98px), (hover: none) and (pointer: coarse)"),sa=matchMedia("(display-mode: standalone)"),fs=matchMedia("(display-mode: fullscreen)");
+var sa=matchMedia("(display-mode: standalone)"),fs=matchMedia("(display-mode: fullscreen)");
 var APP="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover",WEB="width=device-width,initial-scale=1,viewport-fit=cover";
-function on(){return webview||small.matches||sa.matches||fs.matches||navigator.standalone===true||document.referrer.indexOf("android-app://")===0||forced();}
+function on(){return webview||sa.matches||fs.matches||navigator.standalone===true||document.referrer.indexOf("android-app://")===0||forced();}
 function vp(a){var m=document.querySelector("meta[name=viewport]");if(m)m.setAttribute("content",a?APP:WEB);}
 function apply(){var a=on();d.classList.toggle("app-mode",a);vp(a);}
 apply();document.addEventListener("DOMContentLoaded",function(){vp(d.classList.contains("app-mode"));});
-[small,sa,fs].forEach(function(m){m.addEventListener?m.addEventListener("change",apply):m.addListener(apply);});
+[sa,fs].forEach(function(m){m.addEventListener?m.addEventListener("change",apply):m.addListener(apply);});
 }catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

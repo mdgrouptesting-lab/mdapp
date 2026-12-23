@@ -107,7 +107,7 @@
 }
 
 /* =====================================================================
-   APP MODE — phones, tablets, installed PWA, Android WebView (or ?app=1). Native Android (Material 3) feel.
+   APP MODE — installed PWA / Android WebView (or ?app=1) only; browsers get the website. Native Android (Material 3) feel.
    ===================================================================== */
 html.app-mode {
   --app-bar-h: 64px;
@@ -147,10 +147,10 @@ html.app-mode .section { padding-top: 1.25rem; padding-bottom: 1.25rem; }
 html.app-mode .container { padding-left: 1rem; padding-right: 1rem; }
 html.app-mode :focus:not(:focus-visible) { outline: none; }
 
-/* Same rules without JavaScript: phone/tablet screens always get app mode, even if the boot
-   script cannot run (e.g. a WebView wrapper with JS or storage restrictions). Keep in sync with
-   the `small` media query in the layout.tsx boot script and the `app:` variant in tailwind.config.ts. */
-@media (max-width: 1023.98px), (hover: none) and (pointer: coarse) {
+/* Same rules without JavaScript: the installed PWA always gets app mode, even if the boot script
+   cannot run. Keep in sync with the display-mode queries in the layout.tsx boot script and the
+   `app:` variant in tailwind.config.ts. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
   html {
     --app-bar-h: 64px;
     --app-nav-h: 80px;
