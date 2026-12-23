@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { team } from "@/lib/team";
+import { useSiteContent } from "@/components/content/SiteContentProvider";
 import { cn } from "@/lib/utils";
 
 const DURATION = 4000;
 
 /** App home: MD Group team as a swipeable carousel that advances one member at a time. */
 export function AppTeam() {
+  const team = useSiteContent().team;
   const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const holdUntil = useRef(0);
@@ -27,7 +28,7 @@ export function AppTeam() {
     );
     el.querySelectorAll<HTMLElement>("[data-i]").forEach((c) => io.observe(c));
     return () => io.disconnect();
-  }, []);
+  }, [team]);
 
   const scrollTo = (i: number) => {
     const el = scroller.current;
@@ -41,12 +42,13 @@ export function AppTeam() {
       if (Date.now() < holdUntil.current || document.hidden) return;
       const el = scroller.current;
       if (!el || el.getBoundingClientRect().bottom < 0) return;
+      if (team.length < 2) return;
       const next = (current.current + 1) % team.length;
       scrollTo(next);
       setIndex(next);
     }, DURATION);
     return () => window.clearInterval(t);
-  }, []);
+  }, [team.length]);
 
   const hold = () => {
     holdUntil.current = Date.now() + 8000;

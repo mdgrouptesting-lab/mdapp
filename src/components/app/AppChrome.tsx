@@ -7,7 +7,9 @@ import { ArrowLeft, CalendarCheck, Home, LayoutGrid, Newspaper, Phone, UserRound
 import { LogoMark } from "@/components/Logo";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { siteConfig } from "@/lib/config";
-import { getService } from "@/lib/services";
+import { useSiteContent, useSiteInfo } from "@/components/content/SiteContentProvider";
+import { findService } from "@/lib/content/helpers";
+import type { ServicesContent } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
@@ -54,10 +56,10 @@ const exactTitles: Record<string, string> = {
 /** Screens that are a top-level destination show the app logo instead of a back arrow. */
 const rootScreens = new Set(["/", "/services", "/booking", "/blog", "/login", "/dashboard", "/dashboard/client", "/dashboard/worker"]);
 
-function titleFor(pathname: string) {
+function titleFor(pathname: string, services: ServicesContent) {
   if (exactTitles[pathname]) return exactTitles[pathname];
   const service = pathname.match(/^\/services\/([^/]+)/);
-  if (service) return getService(service[1])?.title ?? "Service";
+  if (service) return findService(services, service[1])?.title ?? "Service";
   if (pathname.startsWith("/blog/")) return "Article";
   return siteConfig.name;
 }
@@ -109,7 +111,9 @@ export function AppChrome({ bottomNav = true }: { bottomNav?: boolean }) {
   }, [pathname]);
 
   const isRoot = rootScreens.has(pathname);
-  const title = titleFor(pathname);
+  const content = useSiteContent();
+  const info = useSiteInfo();
+  const title = titleFor(pathname, content.services);
   const goBack = () => {
     if (window.history.length > 1) router.back();
     else router.push(pathname.split("/").slice(0, -1).join("/") || "/");
@@ -135,7 +139,7 @@ export function AppChrome({ bottomNav = true }: { bottomNav?: boolean }) {
             </button>
           )}
           <h1 className="min-w-0 flex-1 truncate pl-1 text-[22px] font-normal leading-7 tracking-normal">{title}</h1>
-          <a href={siteConfig.phoneHref} data-ripple aria-label="Call us" className="grid h-12 w-12 shrink-0 place-items-center rounded-full">
+          <a href={info.phoneHref} data-ripple aria-label="Call us" className="grid h-12 w-12 shrink-0 place-items-center rounded-full">
             <Phone className="relative h-[22px] w-[22px]" />
           </a>
           <Link

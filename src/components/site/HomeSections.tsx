@@ -9,18 +9,31 @@ import { SectionHeading } from "./SectionHeading";
 import { ServiceCategoryCards } from "./ServiceCategoryCards";
 import { EnquiryForm } from "./EnquiryForm";
 import Image from "next/image";
-import { pricing, siteConfig } from "@/lib/config";
+import { pricing } from "@/lib/config";
+import { getSiteContent, getSiteInfo } from "@/lib/content/server";
 import { defaultWorkTypes } from "@/lib/workTypes";
 import type { Post } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 
-export function StatsBand() {
+/** Title with its last two words in the brand colour. */
+function HighlightLast({ text, words = 2 }: { text: string; words?: number }) {
+  const parts = text.trim().split(/\s+/);
+  if (parts.length <= words) return <span className="text-brand-500">{text}</span>;
+  return (
+    <>
+      {parts.slice(0, -words).join(" ")} <span className="text-brand-500">{parts.slice(-words).join(" ")}</span>
+    </>
+  );
+}
+
+export async function StatsBand() {
+  const siteConfig = await getSiteInfo();
   return (
     <section className="relative z-10 -mt-px bg-navy-950 pb-16">
       <div className="container">
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 lg:grid-cols-4">
-          {siteConfig.stats.map((s) => (
-            <div key={s.label} className="bg-navy-950/90 p-6 text-center md:p-8">
+          {siteConfig.stats.map((s, i) => (
+            <div key={`${i}-${s.label}`} className="bg-navy-950/90 p-6 text-center md:p-8">
               <p className="font-display text-4xl font-extrabold text-white md:text-5xl">
                 <Counter value={s.value} prefix={s.prefix} suffix={s.suffix} />
               </p>
@@ -59,7 +72,8 @@ export function ServicesGrid() {
   );
 }
 
-export function AboutPreview() {
+export async function AboutPreview() {
+  const { home } = await getSiteContent();
   const points = ["Grade-1 Building Planner approved by AMC", "Plans approved from ground floor to G+10", "Branded materials — TATA, UltraTech, Asian Paints", "Architects, structural & geo-technical engineers"];
   return (
     <section className="section overflow-hidden bg-navy-50/60">
@@ -96,9 +110,9 @@ export function AboutPreview() {
           </div>
         </Reveal>
         <Reveal delay={150}>
-          <SectionHeading center={false} eyebrow="About MD Group" title={<>Tripura&apos;s best construction &amp; <span className="text-brand-500">interior company</span></>} />
+          <SectionHeading center={false} eyebrow="About MD Group" title={<HighlightLast text={home.aboutTitle} />} />
           <p className="mt-5 text-lg leading-relaxed text-navy-600">
-            MD Group of Planning &amp; Construction is a Grade-1 Building Planner approved by Agartala Municipal Corporation &amp; Sonamura Nagar Panchayat (licence no. {siteConfig.licence}). Maintaining our legacy of innovation in engineering and construction, we keep adding new milestones every year — building world-class infrastructure, creating new opportunities and keeping sustainability at the heart of how we work. From our offices at Dhaleswar Road No. 1, Agartala and Chowmuhani, Sepahijala, we handle everything from the first soil test to the final handover.
+            {home.aboutText}
           </p>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
             {points.map((p) => (
@@ -321,7 +335,8 @@ export function PostCard({ post }: { post: Post }) {
   );
 }
 
-export function EnquirySection() {
+export async function EnquirySection() {
+  const siteConfig = await getSiteInfo();
   return (
     <section id="enquiry" className="section relative overflow-hidden bg-white">
       <div className="absolute inset-x-0 top-0 h-1/2 bg-navy-50/60" />
@@ -384,7 +399,8 @@ export function EnquirySection() {
   );
 }
 
-export function CtaBanner() {
+export async function CtaBanner() {
+  const siteConfig = await getSiteInfo();
   return (
     <section className="pb-20 md:pb-28 app:hidden">
       <div className="container">
@@ -410,7 +426,8 @@ export function CtaBanner() {
   );
 }
 
-export function ConsultancyBanner() {
+export async function ConsultancyBanner() {
+  const siteConfig = await getSiteInfo();
   return (
     <section className="bg-white pt-16 md:pt-20">
       <div className="container">

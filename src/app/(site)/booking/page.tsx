@@ -4,7 +4,8 @@ import { ArrowRight, CalendarCheck } from "lucide-react";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
 import { PageHeader } from "@/components/site/PageHeader";
 import { ServiceIcon } from "@/components/site/ServiceIcon";
-import { getService, serviceCategories } from "@/lib/services";
+import { getSiteContent } from "@/lib/content/server";
+import { findService, findSubsection, subsectionLabel } from "@/lib/content/helpers";
 
 export const metadata: Metadata = {
   title: "Book a Service",
@@ -15,15 +16,14 @@ type Props = { searchParams: Promise<{ service?: string }> };
 
 export default async function BookingPage({ searchParams }: Props) {
   const { service: serviceSlug = "" } = await searchParams;
-  const selectedSubsection = serviceCategories
-    .flatMap((category) => category.subsections.map((subsection) => ({ category, subsection })))
-    .find(({ subsection }) => subsection.slug === serviceSlug);
-  const selectedService = serviceSlug ? getService(serviceSlug) : undefined;
+  const { services: content } = await getSiteContent();
+  const selectedSubsection = serviceSlug ? findSubsection(content, serviceSlug) : undefined;
+  const selectedService = serviceSlug ? findService(content, serviceSlug) : undefined;
 
   if (serviceSlug && !selectedService) notFound();
 
   const defaultService = selectedSubsection
-    ? `${selectedSubsection.category.title} — ${selectedSubsection.subsection.title}`
+    ? subsectionLabel(selectedSubsection.category, selectedSubsection.subsection)
     : selectedService?.title ?? "";
 
   return (
@@ -41,7 +41,7 @@ export default async function BookingPage({ searchParams }: Props) {
               <h2 className="mt-4 text-2xl font-bold">Your details</h2>
               <p className="mt-2 text-sm text-navy-500">Tell us how to reach you and what you need help with.</p>
             </div>
-            <EnquiryForm defaultService={defaultService} />
+            <EnquiryForm defaultService={defaultService} lockService={Boolean(defaultService)} />
           </div>
 
           <aside className="rounded-3xl bg-navy-950 p-7 text-white shadow-card md:p-8">

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, ChevronDown, Cog } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
 import { ServiceIcon } from "@/components/site/ServiceIcon";
-import { serviceCategories } from "@/lib/services";
+import { useSiteContent } from "@/components/content/SiteContentProvider";
 import { cn } from "@/lib/utils";
 
 const DESKTOP = "(min-width: 1024px)";
@@ -40,6 +40,7 @@ const tones = {
 const PREVIEW_COUNT = 3;
 
 export function ServiceCategoryCards() {
+  const serviceCategories = useSiteContent().services.categories;
   const [openCategory, setOpenCategory] = useState<string | null>(null);
 
   return (

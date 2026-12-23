@@ -8,8 +8,9 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { ServiceIcon } from "@/components/site/ServiceIcon";
 import { AppBottomSheet } from "./AppBottomSheet";
 import { AppTeam } from "./AppTeam";
-import { pricing, siteConfig } from "@/lib/config";
-import { serviceCategories, type ServiceCategory } from "@/lib/services";
+import { pricing } from "@/lib/config";
+import { useSiteContent, useSiteInfo } from "@/components/content/SiteContentProvider";
+import type { ServiceCategory } from "@/lib/services";
 import { cn } from "@/lib/utils";
 
 export type AppPost = { slug: string; title: string; excerpt: string; coverImage?: string };
@@ -37,6 +38,8 @@ function ServiceRow({ index, title, subtitle, onSelect }: { index: number; title
 }
 
 export function AppHome({ posts = [] }: { posts?: AppPost[] }) {
+  const serviceCategories = useSiteContent().services.categories;
+  const siteConfig = useSiteInfo();
   const router = useRouter();
   const { profile } = useAuth();
   const [query, setQuery] = useState("");
@@ -50,7 +53,7 @@ export function AppHome({ posts = [] }: { posts?: AppPost[] }) {
         .filter((s) => s.title.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || s.short.toLowerCase().includes(q))
         .map((s) => ({ category: c, sub: s })),
     );
-  }, [query]);
+  }, [query, serviceCategories]);
 
   /** The open sheet owns a history entry (so Android back closes it). Pop it first, then navigate. */
   const navigateFromSheet = (href: string) => {
@@ -237,8 +240,8 @@ export function AppHome({ posts = [] }: { posts?: AppPost[] }) {
 
           {/* ---------- trust stats ---------- */}
           <section className="grid grid-cols-2 gap-3 px-4 pt-6 sm:grid-cols-4">
-            {siteConfig.stats.map((s) => (
-              <div key={s.label} className="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(13,27,56,.12)]">
+            {siteConfig.stats.map((s, i) => (
+              <div key={`${i}-${s.label}`} className="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(13,27,56,.12)]">
                 <p className="text-2xl font-medium text-navy-900">
                   {s.prefix}
                   {s.value}

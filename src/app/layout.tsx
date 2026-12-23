@@ -4,6 +4,8 @@ import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { PwaRegister } from "@/components/PwaRegister";
 import { siteConfig } from "@/lib/config";
+import { SiteContentProvider } from "@/components/content/SiteContentProvider";
+import { getSiteContent } from "@/lib/content/server";
 
 const sans = localFont({
   src: "./fonts/plus-jakarta-sans-latin.woff2",
@@ -18,14 +20,17 @@ const display = localFont({
   weight: "500 800",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: { default: `${siteConfig.legalName} — Construction & Interior Company in Agartala, Tripura`, template: `%s | ${siteConfig.name}` },
-  description: siteConfig.description,
-  applicationName: siteConfig.name,
-  appleWebApp: { capable: true, title: siteConfig.name, statusBarStyle: "black-translucent" },
-  openGraph: { title: siteConfig.legalName, description: siteConfig.description, type: "website", images: [{ url: "/brand/consultancy-banner.jpg", width: 1251, height: 387 }] },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getSiteContent();
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+    title: { default: `${siteConfig.legalName} — Construction & Interior Company in Agartala, Tripura`, template: `%s | ${siteConfig.name}` },
+    description: settings.description,
+    applicationName: siteConfig.name,
+    appleWebApp: { capable: true, title: siteConfig.name, statusBarStyle: "black-translucent" },
+    openGraph: { title: siteConfig.legalName, description: settings.description, type: "website", images: [{ url: "/brand/consultancy-banner.jpg", width: 1251, height: 387 }] },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#0d1b38",
@@ -60,14 +65,17 @@ apply();document.addEventListener("DOMContentLoaded",function(){vp(d.classList.c
 [sa,fs].forEach(function(m){m.addEventListener?m.addEventListener("change",apply):m.addListener(apply);});
 }catch(e){}})();`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const content = await getSiteContent();
   return (
     <html lang="en" className={`${sans.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: appModeBoot }} />
       </head>
       <body className="min-h-screen font-sans">
-        <AuthProvider>{children}</AuthProvider>
+        <SiteContentProvider content={content}>
+          <AuthProvider>{children}</AuthProvider>
+        </SiteContentProvider>
         <PwaRegister />
       </body>
     </html>

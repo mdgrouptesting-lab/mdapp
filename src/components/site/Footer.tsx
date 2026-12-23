@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Phone, Mail, MapPin, Clock, Facebook, Instagram, Youtube, Linkedin, BadgeCheck, FileDown, Globe } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import { siteConfig } from "@/lib/config";
-import { brochureServices } from "@/lib/services";
+import { getSiteContent, getSiteInfo } from "@/lib/content/server";
 
-export function Footer() {
+export async function Footer() {
+  const siteConfig = await getSiteInfo();
+  const brochureServices = (await getSiteContent()).services.featured;
   return (
     <footer className="relative overflow-hidden bg-navy-950 text-navy-200">
       <div className="blueprint-grid absolute inset-0 opacity-30" />

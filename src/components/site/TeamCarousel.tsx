@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { team } from "@/lib/team";
+import { useSiteContent } from "@/components/content/SiteContentProvider";
 import { cn } from "@/lib/utils";
 
 const DURATION = 5000;
@@ -11,6 +11,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Home page: MD Group team, one member at a time (auto-advancing). */
 export function TeamCarousel() {
+  const team = useSiteContent().team;
   const [index, setIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [stopped, setStopped] = useState(false);
@@ -20,19 +21,20 @@ export function TeamCarousel() {
 
   const go = useCallback(
     (i: number) => {
-      setIndex(((i % count) + count) % count);
+      if (count) setIndex(((i % count) + count) % count);
       setCycle((c) => c + 1);
     },
     [count],
   );
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || count < 2) return;
     const t = window.setTimeout(() => go(index + 1), DURATION);
     return () => window.clearTimeout(t);
   }, [index, paused, cycle, go]);
 
-  const member = team[index];
+  const member = team[index] ?? team[0];
+  if (!member) return null;
 
   return (
     <section

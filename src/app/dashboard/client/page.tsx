@@ -8,7 +8,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { MembershipCard } from "@/components/dashboard/MembershipCard";
 import { Badge } from "@/components/ui/Badge";
 import { fbDb } from "@/lib/firebase";
-import { siteConfig } from "@/lib/config";
+import { useSiteInfo } from "@/components/content/SiteContentProvider";
 import type { ServiceRequest } from "@/lib/types";
 import { formatDate, isSubscriptionActive, toDate } from "@/lib/utils";
 
@@ -24,6 +24,7 @@ const statusText: Record<string, string> = {
 
 export default function ClientDashboard() {
   const { profile } = useAuth();
+  const siteConfig = useSiteInfo();
   const [requests, setRequests] = useState<ServiceRequest[] | null>(null);
 
   useEffect(() => {
