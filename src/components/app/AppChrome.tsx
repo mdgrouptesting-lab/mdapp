@@ -22,7 +22,7 @@ function useDestinations(): Destination[] {
   const { profile } = useAuth();
   const accountHref = profile ? (profile.role === "admin" ? "/admin" : "/dashboard") : "/login";
   return [
-    { href: "/", label: "Home", Icon: Home, match: (p) => p === "/" },
+    { href: "/home", label: "Home", Icon: Home, match: (p) => p === "/home" },
     { href: "/services", label: "Services", Icon: LayoutGrid, match: (p) => p.startsWith("/services") },
     { href: "/booking", label: "Book", Icon: CalendarCheck, match: (p) => p.startsWith("/booking") },
     { href: "/blog", label: "Updates", Icon: Newspaper, match: (p) => p.startsWith("/blog") },
@@ -37,6 +37,7 @@ function useDestinations(): Destination[] {
 
 const exactTitles: Record<string, string> = {
   "/": siteConfig.name,
+  "/home": siteConfig.name,
   "/services": "Services",
   "/booking": "Book a site visit",
   "/blog": "Updates",
@@ -54,7 +55,7 @@ const exactTitles: Record<string, string> = {
 };
 
 /** Screens that are a top-level destination show the app logo instead of a back arrow. */
-const rootScreens = new Set(["/", "/services", "/booking", "/blog", "/login", "/dashboard", "/dashboard/client", "/dashboard/worker"]);
+const rootScreens = new Set(["/", "/home", "/services", "/booking", "/blog", "/login", "/dashboard", "/dashboard/client", "/dashboard/worker"]);
 
 function titleFor(pathname: string, services: ServicesContent) {
   if (exactTitles[pathname]) return exactTitles[pathname];
@@ -114,6 +115,9 @@ export function AppChrome({ bottomNav = true }: { bottomNav?: boolean }) {
   const content = useSiteContent();
   const info = useSiteInfo();
   const title = titleFor(pathname, content.services);
+  // the start screen ("/") is full-screen: no app bars
+  if (pathname === "/") return null;
+
   const goBack = () => {
     if (window.history.length > 1) router.back();
     else router.push(pathname.split("/").slice(0, -1).join("/") || "/");
@@ -217,6 +221,14 @@ export function AppChrome({ bottomNav = true }: { bottomNav?: boolean }) {
 /** Pads screen content clear of the app bars and plays the screen transition. No effect on the normal website. */
 export function AppFrame({ children, bottomNav = true }: { children: React.ReactNode; bottomNav?: boolean }) {
   const pathname = usePathname();
+  if (pathname === "/") {
+    // full-screen start screen: no bar padding
+    return (
+      <div key={pathname} className="app-screen">
+        {children}
+      </div>
+    );
+  }
   return (
     <div
       className={cn(
