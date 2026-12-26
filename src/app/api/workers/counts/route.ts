@@ -33,10 +33,16 @@ export async function GET(req: Request) {
     );
     const counts: TradeCounts["counts"] = Object.fromEntries(trades.map((t) => [t.slug, { total: 0, free: 0 }]));
     let free = 0;
+    const combos = new Map<string, { skills: string[]; free: boolean; n: number }>();
     for (const { uid, d } of near) {
       const day = next.get(uid);
       const soon = Boolean(day && daysUntil(day, today) <= 2);
       if (soon) free++;
+      const skills = [...new Set<string>(d.skills)].filter((s) => counts[s]).sort();
+      const key = `${skills.join(",")}|${soon ? 1 : 0}`;
+      const combo = combos.get(key) ?? { skills, free: soon, n: 0 };
+      combo.n++;
+      combos.set(key, combo);
       for (const s of new Set<string>(d.skills)) {
         const c = counts[s];
         if (!c) continue;
@@ -44,7 +50,7 @@ export async function GET(req: Request) {
         if (soon) c.free++;
       }
     }
-    const body: TradeCounts = { today, total: near.length, free, counts };
+    const body: TradeCounts = { today, total: near.length, free, counts, combos: [...combos.values()] };
     return Response.json(body, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     return errorResponse(e);

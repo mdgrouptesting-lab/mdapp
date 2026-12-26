@@ -3,7 +3,7 @@ import { adminDb } from "@/lib/firebase-admin";
 import { addDays, todayYmd } from "@/lib/availability";
 import { notifyCompany } from "@/lib/mail";
 import { errorResponse, getProfile, HttpError, requireUser } from "@/lib/server-auth";
-import { distanceKm, isValidPoint, timeSlots, type BookingStatus, type OpenRequest } from "@/lib/trades";
+import { distanceKm, isValidPoint, placeFromAddress, timeSlots, type BookingStatus, type GeoPoint, type OpenRequest } from "@/lib/trades";
 import { isSubscriptionActive } from "@/lib/utils";
 
 export const runtime = "nodejs";
@@ -11,6 +11,9 @@ export const dynamic = "force-dynamic";
 
 const clip = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 const millis = (t: unknown) => (t as Timestamp | undefined)?.toMillis?.() ?? null;
+/** the request's map point, or (older requests) the town named in its address */
+const whereOf = (d: DocumentData): GeoPoint | null =>
+  isValidPoint(d.location?.lat, d.location?.lng) ? { lat: d.location.lat, lng: d.location.lng, label: clip(d.location.label, 80) || "Selected area" } : placeFromAddress(d.address);
 
 async function requireWorker(req: Request) {
   const user = await requireUser(req);
@@ -34,17 +37,19 @@ export async function GET(req: Request) {
     const snap = await adminDb().collection("homeRequests").where("status", "==", "new").limit(400).get();
     const items: OpenRequest[] = snap.docs
       .map((doc) => ({ id: doc.id, d: doc.data() as DocumentData }))
-      .filter(({ d }) => skills.includes(d.trade) && !d.assignedWorkerId && d.uid !== user.uid && isValidPoint(d.location?.lat, d.location?.lng))
-      .map(({ id, d }) => ({ id, d, km: distanceKm(area, d.location) }))
+      .filter(({ d }) => skills.includes(d.trade) && !d.assignedWorkerId && d.uid !== user.uid)
+      .map(({ id, d }) => ({ id, d, at: whereOf(d) }))
+      .filter((x): x is { id: string; d: DocumentData; at: GeoPoint } => x.at !== null)
+      .map(({ id, d, at }) => ({ id, d, at, km: distanceKm(area, at) }))
       .filter((x) => x.km <= area.radiusKm + 1)
       .sort((a, b) => (millis(b.d.createdAt) ?? 0) - (millis(a.d.createdAt) ?? 0))
       .slice(0, 100)
-      .map(({ id, d, km }) => {
+      .map(({ id, d, at, km }) => {
         const base: OpenRequest = {
           id,
           trade: d.trade,
           tradeTitle: d.tradeTitle,
-          areaLabel: clip(d.location?.label, 80) || "Near you",
+          areaLabel: at.label || "Near you",
           distanceKm: Math.round(km * 10) / 10,
           createdAt: millis(d.createdAt),
           when: d.when,
@@ -79,7 +84,7 @@ export async function POST(req: Request) {
       if (r.status !== "new" || r.assignedWorkerId) throw new HttpError(409, "Another worker has already taken this job");
       if (!(profile.skills ?? []).includes(r.trade)) throw new HttpError(403, "This job is not one of your skills");
       const today = todayYmd();
-      const loc = r.location;
+      const loc = whereOf(r);
       tx.set(bookingRef, {
         trade: r.trade,
         tradeTitle: r.tradeTitle,
@@ -88,7 +93,7 @@ export async function POST(req: Request) {
         customerId: r.uid || "",
         customerName: r.name || "Customer",
         customerPhone: r.phone || "",
-        area: isValidPoint(loc?.lat, loc?.lng) ? { lat: loc.lat, lng: loc.lng, label: loc.label || "Selected area" } : null,
+        area: loc ? { lat: loc.lat, lng: loc.lng, label: loc.label || "Selected area" } : null,
         address: r.address || "",
         problem: r.problem || "",
         suggestions: "",

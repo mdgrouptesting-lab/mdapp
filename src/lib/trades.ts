@@ -138,4 +138,17 @@ export type TradeCounts = {
   total: number;
   free: number;
   counts: Record<string, { total: number; free: number }>;
+  /** anonymous skill combinations (n workers with exactly these skills) — lets the app count each worker once */
+  combos?: { skills: string[]; free: boolean; n: number }[];
 };
+
+/** Best guess of a known town named in a free-text address (for older requests saved without a map point). */
+export function placeFromAddress(address: unknown): GeoPoint | null {
+  const text = ` ${String(address ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ")} `;
+  let best: GeoPoint | null = null;
+  for (const p of tripuraPlaces) {
+    const name = p.label.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    if (name && text.includes(` ${name} `) && (!best || name.length > best.label.length)) best = p;
+  }
+  return best;
+}

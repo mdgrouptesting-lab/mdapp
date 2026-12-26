@@ -60,9 +60,10 @@ export function HomeSolutions() {
   const toggle = (slug: string) => setFilter((f) => (f.includes(slug) ? f.filter((x) => x !== slug) : [...f, slug]));
   const shown = filter.length ? trades.filter((t) => filter.includes(t.slug)) : trades;
   const c = (slug: string) => counts?.counts[slug] ?? { total: 0, free: 0 };
-  // a worker with two of the chosen skills is counted per skill — fine for a rough number
-  const picked = filter.reduce((n, s) => n + c(s).total, 0);
-  const pickedFree = filter.reduce((n, s) => n + c(s).free, 0);
+  // each worker counted once, even if they have several of the chosen skills
+  const matching = (counts?.combos ?? []).filter((g) => g.skills.some((s) => filter.includes(s)));
+  const picked = counts?.combos ? matching.reduce((n, g) => n + g.n, 0) : filter.reduce((n, s) => n + c(s).total, 0);
+  const pickedFree = counts?.combos ? matching.filter((g) => g.free).reduce((n, g) => n + g.n, 0) : filter.reduce((n, s) => n + c(s).free, 0);
 
   return (
     <div className="pb-8">
