@@ -110,6 +110,32 @@ export type Booking = {
   photos?: string[];
   status: BookingStatus;
   workerNote?: string;
+  /** the worker moved the visit to a new date */
+  postponed?: boolean;
+  /** "home-request" when a worker took an open request from the area */
+  source?: string;
   createdAt: number | null;
   updatedAt: number | null;
+};
+
+/** An open "find me a worker" request in a worker's area and trade (details only after the ₹50 is paid). */
+export type OpenRequest = {
+  id: string;
+  trade: string;
+  tradeTitle: string;
+  areaLabel: string;
+  distanceKm: number | null;
+  createdAt: number | null;
+  customerName?: string;
+  problem?: string;
+  photos?: string[];
+  when?: string;
+};
+
+/** Workers per trade around one point (Home solutions). */
+export type TradeCounts = {
+  today: string;
+  total: number;
+  free: number;
+  counts: Record<string, { total: number; free: number }>;
 };

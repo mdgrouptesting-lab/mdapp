@@ -63,7 +63,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <AppFrame>
-        {/* app mode: Material 3 primary tabs under the top app bar */}
+        {/* app mode: Material 3 primary tabs under the top app bar (workers use the bottom bar instead) */}
+        {role !== "worker" && (
         <nav className="sticky top-[calc(var(--app-bar-h)+var(--safe-top))] z-30 hidden overflow-x-auto border-b border-navy-100 bg-white app:flex">
           {links.map(({ href, label }) => (
             <Link
@@ -91,6 +92,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <LogOut className="relative h-4 w-4" /> <span className="relative">Log out</span>
           </button>
         </nav>
+        )}
         <main className="container py-8 pb-28 md:pb-10 app:py-4">{children}</main>
       </AppFrame>
       {/* mobile bottom nav — app feel */}

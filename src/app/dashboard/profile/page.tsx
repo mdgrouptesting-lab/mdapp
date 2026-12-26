@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { doc, serverTimestamp, updateDoc } from "firebase/firestore";
-import { Save } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { LogOut, Save } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Alert } from "@/components/ui/Alert";
 import { Spinner } from "@/components/ui/Spinner";
@@ -11,7 +12,8 @@ import { useWorkTypes } from "@/lib/useWorkTypes";
 import { isValidIndianPhone } from "@/lib/utils";
 
 export default function ProfilePage() {
-  const { profile } = useAuth();
+  const { profile, logout } = useAuth();
+  const router = useRouter();
   const workTypes = useWorkTypes();
   const [f, setF] = useState({ name: "", phone: "", address: "", city: "", workType: "", experience: "", about: "" });
   const [busy, setBusy] = useState(false);
@@ -96,6 +98,16 @@ export default function ProfilePage() {
           {busy ? <Spinner /> : <Save className="h-4 w-4" />} Save changes
         </button>
       </form>
+      <button
+        type="button"
+        onClick={async () => {
+          await logout();
+          router.replace("/login");
+        }}
+        className="btn-outline mt-6 hidden w-full text-rose-600 app:flex"
+      >
+        <LogOut className="h-4 w-4" /> Log out
+      </button>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Camera, CheckCircle2, ChevronDown, MapPin, Phone, Send } from "lucide-react";
@@ -48,6 +48,11 @@ export function HomeRequestForm({ trade }: { trade: Trade }) {
   const info = useSiteInfo();
   const [f, setF] = useState({ name: profile?.name ?? "", phone: profile?.phone ?? "", address: profile?.address ?? "", problem: "", when: whenOptions[0], website: "" });
   const [location, setLocation] = useState<GeoPoint | null>(null);
+  // start from the area chosen on Home solutions, so workers there see this request
+  useEffect(() => {
+    const a = savedArea();
+    if (a) setLocation((l) => l ?? a);
+  }, []);
   const [showMap, setShowMap] = useState(false);
   const [photos, setPhotos] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);

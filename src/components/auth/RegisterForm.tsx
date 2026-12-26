@@ -143,10 +143,6 @@ export function RegisterForm({ role }: { role: "client" | "worker" }) {
         <Link href="/login" className="font-semibold text-brand-600">
           Log in
         </Link>
-        {" · "}
-        <Link href={role === "client" ? "/register/worker" : "/register/client"} className="font-semibold text-navy-700">
-          Register as {role === "client" ? "worker" : "client"}
-        </Link>
       </p>
     </form>
   );

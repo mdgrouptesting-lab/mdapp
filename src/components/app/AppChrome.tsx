@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, CalendarCheck, Home, LayoutGrid, Newspaper, Phone, UserRound, type LucideIcon } from "lucide-react";
+import { ArrowLeft, CalendarCheck, CalendarDays, Home, Inbox, LayoutDashboard, LayoutGrid, Newspaper, Phone, UserRound, type LucideIcon } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { siteConfig } from "@/lib/config";
@@ -12,6 +12,7 @@ import { findService } from "@/lib/content/helpers";
 import { tradeBySlug } from "@/lib/trades";
 import type { ServicesContent } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
+import { isAppMode } from "@/lib/appMode";
 
 /* ------------------------------------------------------------------ */
 /* Routes                                                              */
@@ -19,8 +20,33 @@ import { cn } from "@/lib/utils";
 
 type Destination = { href: string; label: string; Icon: LucideIcon; match: (p: string) => boolean };
 
+/** Workers get their own app: only their dashboard, requests, calendar and profile. */
+const workerDestinations: Destination[] = [
+  { href: "/dashboard/worker", label: "Dashboard", Icon: LayoutDashboard, match: (p) => p === "/dashboard/worker" || p === "/dashboard" },
+  { href: "/dashboard/worker/requests", label: "Requests", Icon: Inbox, match: (p) => p.startsWith("/dashboard/worker/requests") },
+  { href: "/dashboard/worker/calendar", label: "Calendar", Icon: CalendarDays, match: (p) => p.startsWith("/dashboard/worker/calendar") },
+  { href: "/dashboard/profile", label: "Profile", Icon: UserRound, match: (p) => p.startsWith("/dashboard/profile") },
+];
+
+const under = (p: string, roots: string[]) => roots.some((r) => p === r || p.startsWith(`${r}/`));
+/** customer screens a worker must not see, and worker screens a customer must not see */
+const customerOnly = ["/home", "/booking", "/services", "/membership", "/register", "/dashboard/client"];
+const workerOnly = ["/dashboard/worker", "/register"];
+
+/** In the web app a worker and a customer are two separate sides — never mixed. */
+function useRoleGuard(pathname: string) {
+  const { profile } = useAuth();
+  const router = useRouter();
+  useEffect(() => {
+    if (!profile || !isAppMode()) return;
+    if (profile.role === "worker" && (pathname === "/" || under(pathname, customerOnly))) router.replace("/dashboard/worker");
+    else if (profile.role === "client" && (pathname === "/" || under(pathname, workerOnly))) router.replace("/home");
+  }, [profile, pathname, router]);
+}
+
 function useDestinations(): Destination[] {
   const { profile } = useAuth();
+  if (profile?.role === "worker") return workerDestinations;
   const accountHref = profile ? (profile.role === "admin" ? "/admin" : "/dashboard") : "/login";
   return [
     { href: "/home", label: "Home", Icon: Home, match: (p) => p.startsWith("/home") },
@@ -53,12 +79,27 @@ const exactTitles: Record<string, string> = {
   "/dashboard": "My account",
   "/dashboard/client": "My requests",
   "/dashboard/client/new-request": "Report a problem",
-  "/dashboard/worker": "My jobs",
+  "/dashboard/worker": "Dashboard",
+  "/dashboard/worker/requests": "Job requests",
+  "/dashboard/worker/calendar": "My calendar",
   "/dashboard/profile": "Profile",
 };
 
 /** Screens that are a top-level destination show the app logo instead of a back arrow. */
-const rootScreens = new Set(["/", "/home", "/services", "/booking", "/blog", "/login", "/dashboard", "/dashboard/client", "/dashboard/worker"]);
+const rootScreens = new Set([
+  "/",
+  "/home",
+  "/services",
+  "/booking",
+  "/blog",
+  "/login",
+  "/dashboard",
+  "/dashboard/client",
+  "/dashboard/worker",
+  "/dashboard/worker/requests",
+  "/dashboard/worker/calendar",
+  "/dashboard/profile",
+]);
 
 function titleFor(pathname: string, services: ServicesContent) {
   if (exactTitles[pathname]) return exactTitles[pathname];
@@ -108,6 +149,7 @@ export function AppChrome({ bottomNav = true }: { bottomNav?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
 
   useRipple();
+  useRoleGuard(pathname);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
@@ -139,7 +181,11 @@ export function AppChrome({ bottomNav = true }: { bottomNav?: boolean }) {
       >
         <div className="flex h-[var(--app-bar-h)] w-full min-w-0 items-center gap-1 pl-[max(4px,var(--safe-left))] pr-[max(4px,var(--safe-right))]">
           {isRoot ? (
-            <Link href="/" aria-label={`${siteConfig.name} home`} className="grid h-12 w-12 shrink-0 place-items-center">
+            <Link
+              href={profile?.role === "worker" ? "/dashboard/worker" : profile?.role === "client" ? "/home" : "/"}
+              aria-label={`${siteConfig.name} home`}
+              className="grid h-12 w-12 shrink-0 place-items-center"
+            >
               <LogoMark className="h-8 w-8" />
             </Link>
           ) : (
@@ -152,7 +198,7 @@ export function AppChrome({ bottomNav = true }: { bottomNav?: boolean }) {
             <Phone className="relative h-[22px] w-[22px]" />
           </a>
           <Link
-            href={profile ? (profile.role === "admin" ? "/admin" : "/dashboard") : "/login"}
+            href={profile ? (profile.role === "admin" ? "/admin" : profile.role === "worker" ? "/dashboard/profile" : "/dashboard") : "/login"}
             data-ripple
             aria-label="Account"
             className="grid h-12 w-12 shrink-0 place-items-center rounded-full"
@@ -169,7 +215,8 @@ export function AppChrome({ bottomNav = true }: { bottomNav?: boolean }) {
           {/* ---------- bottom navigation bar (phones) ---------- */}
           <nav
             aria-label="Main"
-            className="fixed inset-x-0 bottom-0 z-50 hidden select-none grid-cols-5 border-t border-navy-100/70 bg-[#eef2fa] pb-[var(--safe-bottom)] pl-[var(--safe-left)] pr-[var(--safe-right)] app:grid app:sm:hidden"
+            style={{ gridTemplateColumns: `repeat(${destinations.length}, minmax(0, 1fr))` }}
+            className="fixed inset-x-0 bottom-0 z-50 hidden select-none border-t border-navy-100/70 bg-[#eef2fa] pb-[var(--safe-bottom)] pl-[var(--safe-left)] pr-[var(--safe-right)] app:grid app:sm:hidden"
           >
             {destinations.map(({ href, label, Icon, match }) => {
               const active = match(pathname);

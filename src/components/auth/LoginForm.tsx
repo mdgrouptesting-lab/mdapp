@@ -17,6 +17,20 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<{ type: "error" | "success"; text: string } | null>(null);
+  const [side, setSide] = useState<"worker" | "client">("client");
+
+  useEffect(() => {
+    const next = params.get("next") || "";
+    let s: "worker" | "client" = "client";
+    try {
+      if (window.localStorage?.getItem("md-side") === "worker") s = "worker";
+    } catch {
+      /* storage unavailable */
+    }
+    if (next.startsWith("/dashboard/worker")) s = "worker";
+    if (next.startsWith("/home")) s = "client";
+    setSide(s);
+  }, [params]);
 
   useEffect(() => {
     if (authLoading || !user) return;
@@ -67,14 +81,15 @@ export function LoginForm() {
       <button disabled={loading} className="btn-primary w-full py-4 text-base">
         {loading && <Spinner />} Log in
       </button>
-      <div className="grid grid-cols-2 gap-3 pt-2">
-        <Link href="/register/client" className="btn-outline">
-          New client
+      <p className="pt-2 text-center text-sm text-navy-500">
+        {side === "worker" ? "New worker?" : "New here?"}{" "}
+        <Link
+          href={side === "worker" ? "/register/worker" : `/register/client${params.get("next") ? `?next=${encodeURIComponent(params.get("next")!)}` : ""}`}
+          className="font-semibold text-brand-600"
+        >
+          {side === "worker" ? "Join as a worker" : "Create an account"}
         </Link>
-        <Link href="/register/worker" className="btn-outline">
-          New worker
-        </Link>
-      </div>
+      </p>
     </form>
   );
 }

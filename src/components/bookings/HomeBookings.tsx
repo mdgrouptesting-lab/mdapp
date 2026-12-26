@@ -132,6 +132,11 @@ export function CustomerBookings() {
                   </div>
                 </div>
                 {b.problem && <p className="mt-3 line-clamp-2 text-sm text-navy-700">{b.problem}</p>}
+                {b.postponed && b.preferredDate && (b.status === "pending" || b.status === "accepted") && (
+                  <p className="mt-3 flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                    <CalendarClock className="h-4 w-4 shrink-0" /> {b.workerName} moved the visit to <b>{when(b)}</b>
+                  </p>
+                )}
                 {b.photos && b.photos.length > 0 && (
                   <div className="mt-3">
                     <Photos urls={b.photos} />

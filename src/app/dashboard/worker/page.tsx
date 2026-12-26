@@ -1,18 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { collection, doc, onSnapshot, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { BadgeCheck, Briefcase, Camera, Clock, IndianRupee, MapPin, Pencil, ShieldAlert, ShieldCheck, Upload, Wrench } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { MembershipCard } from "@/components/dashboard/MembershipCard";
-import { WorkerPayGate } from "@/components/dashboard/WorkerPayGate";
 import { WorkProfileEditor } from "@/components/dashboard/WorkProfileEditor";
-import { AvailabilityCard } from "@/components/dashboard/AvailabilityCard";
-import { WorkerBookings } from "@/components/bookings/HomeBookings";
+import { JobBoard, JobTotals, SegmentStats, UpcomingTimeline, useWorkerJobs } from "@/components/worker/WorkerJobs";
 import { useIsAppMode } from "@/lib/appMode";
 import { TradeBadge } from "@/components/trades/TradeArt";
 import { tradeBySlug } from "@/lib/trades";
-import { cn } from "@/lib/utils";
 import { ImagePicker } from "@/components/dashboard/ImagePicker";
 import { Badge } from "@/components/ui/Badge";
 import { Alert } from "@/components/ui/Alert";
@@ -24,8 +22,6 @@ import { formatDate, isSubscriptionActive, toDate } from "@/lib/utils";
 export default function WorkerDashboard() {
   const { profile } = useAuth();
   const isApp = useIsAppMode();
-  // keeps the pay pop-up open while the test checkout shows "Payment successful"
-  const [paying, setPaying] = useState(false);
   const [jobs, setJobs] = useState<ServiceRequest[] | null>(null);
 
   useEffect(() => {
@@ -48,10 +44,7 @@ export default function WorkerDashboard() {
   const active = isSubscriptionActive(profile.subscription);
 
   return (
-    <>
-    {/* until the ₹50 membership is paid, the dashboard is locked behind a pay pop-up */}
-    {(!active || paying) && <WorkerPayGate onPayOpen={() => setPaying(true)} onPayClose={() => setPaying(false)} />}
-    <div className={cn("space-y-8", !active && "pointer-events-none select-none blur-[3px]")} aria-hidden={!active}>
+    <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-navy-500">Namaste,</p>
@@ -68,11 +61,9 @@ export default function WorkerDashboard() {
         </div>
       </div>
 
+      {/* web app: only this worker's own trades and area */}
+      {app && <WorkHub skills={profile.skills ?? []} />}
       <MembershipCard profile={profile} />
-      {/* web app: customers who booked this worker from Home solutions */}
-      {app && <WorkerBookings />}
-      {/* web app: working days, hours and days off — customers see the next free day */}
-      {app && active && <AvailabilityCard profile={profile} />}
       <WorkProfileCard profile={profile} editable={app} />
       <VerificationCard profile={profile} />
 
@@ -99,6 +90,43 @@ export default function WorkerDashboard() {
       </section>
       <p className="text-center text-xs text-navy-400">Customers pay MD Group directly. Do not collect money from customers — your payment comes from the company.</p>
     </div>
+  );
+}
+
+/** Web app overview: totals, requests per skill (and from how many areas), newest requests, upcoming timeline. */
+function WorkHub({ skills }: { skills: string[] }) {
+  const jobs = useWorkerJobs();
+  if (!jobs.data)
+    return (
+      <div className="grid place-items-center py-10">
+        <Spinner />
+      </div>
+    );
+  return (
+    <>
+      <JobTotals data={jobs.data} />
+      <section>
+        <h2 className="mb-3 text-lg font-bold">My work segments</h2>
+        <SegmentStats data={jobs.data} skills={skills} />
+      </section>
+      <section className="card p-5">
+        <div className="mb-1 flex items-center justify-between">
+          <h2 className="text-lg font-bold">New requests</h2>
+          <Link href="/dashboard/worker/requests" className="text-sm font-semibold text-brand-700">
+            See all
+          </Link>
+        </div>
+        <JobBoard jobs={jobs} skills={skills} limit={3} showTabs={false} />
+      </section>
+      <section className="card p-5">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-bold">Upcoming jobs</h2>
+          <Link href="/dashboard/worker/calendar" className="text-sm font-semibold text-brand-700">
+            Calendar
+          </Link>
+        </div>
+        <UpcomingTimeline bookings={jobs.data.bookings} limit={4} />
+      </section>
     </>
   );
 }

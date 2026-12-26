@@ -23,6 +23,7 @@ type HomeRequest = {
   location: { lat: number; lng: number; label: string } | null;
   status: string;
   adminNote?: string;
+  assignedWorkerName?: string;
   createdAt: number | null;
 };
 
@@ -104,6 +105,7 @@ export default function HomeRequestsPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-bold">{r.tradeTitle}</p>
                       <Badge value={r.status} />
+                      {r.assignedWorkerName && <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">Taken by {r.assignedWorkerName}</span>}
                     </div>
                     <p className="mt-0.5 flex items-center gap-1.5 text-xs text-navy-400">
                       <Clock className="h-3.5 w-3.5" /> {r.createdAt ? formatDate(new Date(r.createdAt), true) : "—"} · wants it: {r.when}

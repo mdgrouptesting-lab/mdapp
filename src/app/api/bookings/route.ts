@@ -4,6 +4,7 @@ import { notifyCompany } from "@/lib/mail";
 import { errorResponse, getProfile, HttpError, requireUser } from "@/lib/server-auth";
 import { isValidPoint, timeSlots, tradeBySlug, type Booking, type BookingStatus } from "@/lib/trades";
 import { isSubscriptionActive, isValidIndianPhone } from "@/lib/utils";
+import { isYmd, todayYmd } from "@/lib/availability";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,6 +33,8 @@ function serialize(id: string, d: DocumentData): Booking {
     photos: d.photos ?? [],
     status: d.status,
     workerNote: d.workerNote,
+    postponed: Boolean(d.postponed),
+    source: d.source,
     createdAt: millis(d.createdAt),
     updatedAt: millis(d.updatedAt),
   };
@@ -159,7 +162,7 @@ const workerMoves: Record<string, { from: BookingStatus[]; to: BookingStatus }> 
   complete: { from: ["accepted"], to: "completed" },
 };
 
-/** { id, action: accept | decline | complete (worker) | cancel (customer), note? } */
+/** { id, action: accept | decline | complete | postpone (worker) | cancel (customer), note?, date?, timeSlot? } */
 export async function PATCH(req: Request) {
   try {
     const user = await requireUser(req);
@@ -175,6 +178,19 @@ export async function PATCH(req: Request) {
       if (b.customerId !== user.uid) throw new HttpError(403, "Not your request");
       if (!["pending", "accepted"].includes(b.status)) throw new HttpError(400, "This request can no longer be cancelled");
       patch.status = "cancelled";
+    } else if (action === "postpone") {
+      // worker moves the visit to another day (status stays the same)
+      if (b.workerId !== user.uid) throw new HttpError(403, "Not your request");
+      const profile = await getProfile(user.uid);
+      if (!isSubscriptionActive(profile?.subscription)) throw new HttpError(402, "Pay ₹50 to unlock your dashboard and reply to customers");
+      if (!["pending", "accepted"].includes(b.status)) throw new HttpError(400, `This request is already ${b.status}`);
+      const date = clip(body.date, 10);
+      if (!isYmd(date) || date < todayYmd()) throw new HttpError(400, "Choose a new date from today onwards");
+      patch.preferredDate = date;
+      if (timeSlots.includes(body.timeSlot)) patch.timeSlot = body.timeSlot;
+      patch.postponed = true;
+      patch.status = b.status;
+      if (body.note !== undefined) patch.workerNote = clip(body.note, 500);
     } else if (workerMoves[action]) {
       if (b.workerId !== user.uid) throw new HttpError(403, "Not your request");
       const profile = await getProfile(user.uid);

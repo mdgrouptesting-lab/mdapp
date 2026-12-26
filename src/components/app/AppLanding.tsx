@@ -78,9 +78,19 @@ function HomeGraphic() {
   );
 }
 
-function Choice({ href, title, subtitle, circle, children }: { href: string; title: string; subtitle: string; circle: string; children: React.ReactNode }) {
+/** which side of the app was picked on the start screen (used by the sign-in screen) */
+export const SIDE_KEY = "md-side";
+const rememberSide = (side: "worker" | "client") => {
+  try {
+    window.localStorage?.setItem(SIDE_KEY, side);
+  } catch {
+    /* storage unavailable */
+  }
+};
+
+function Choice({ href, title, subtitle, circle, side, children }: { href: string; title: string; subtitle: string; circle: string; side: "worker" | "client"; children: React.ReactNode }) {
   return (
-    <Link href={href} className="group flex flex-col items-center text-center outline-none">
+    <Link href={href} onClick={() => rememberSide(side)} className="group flex flex-col items-center text-center outline-none">
       <span
         data-ripple
         className={`relative grid size-[min(60vw,31dvh,17rem)] place-items-center rounded-full p-[9%] shadow-[0_18px_40px_-12px_rgba(13,27,56,.45)] ring-8 ring-white transition-transform duration-200 group-active:scale-95 group-focus-visible:ring-brand-300 ${circle}`}
@@ -111,10 +121,10 @@ export function AppLanding() {
       <h1 className="mt-5 text-center text-2xl font-semibold text-navy-900">How can we help you?</h1>
 
       <div className="flex flex-1 flex-col items-center justify-evenly gap-6 py-4 sm:flex-row">
-        <Choice href={workHref} title="Looking for a job / construction work" subtitle={profile?.role === "worker" ? "Open my jobs" : "Join as a worker"} circle="bg-gradient-to-br from-brand-400 to-brand-600">
+        <Choice side="worker" href={workHref} title="Looking for a job / construction work" subtitle={profile?.role === "worker" ? "Open my jobs" : "Join as a worker"} circle="bg-gradient-to-br from-brand-400 to-brand-600">
           <WorkGraphic />
         </Choice>
-        <Choice href="/home" title="Need help with home solutions" subtitle="Construction, repair & interiors" circle="bg-gradient-to-br from-navy-700 to-navy-950">
+        <Choice side="client" href="/home" title="Need help with home solutions" subtitle="Construction, repair & interiors" circle="bg-gradient-to-br from-navy-700 to-navy-950">
           <HomeGraphic />
         </Choice>
       </div>
