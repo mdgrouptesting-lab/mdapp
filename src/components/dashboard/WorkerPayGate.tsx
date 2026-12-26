@@ -12,7 +12,7 @@ import { PayButton } from "./PayButton";
 import { Alert } from "@/components/ui/Alert";
 
 /** Shown over the worker dashboard until the ₹50 membership is paid. */
-export function WorkerPayGate() {
+export function WorkerPayGate({ onPayOpen, onPayClose }: { onPayOpen?: () => void; onPayClose?: () => void } = {}) {
   const router = useRouter();
   const { logout } = useAuth();
   const info = useSiteInfo();
@@ -66,7 +66,7 @@ export function WorkerPayGate() {
               <BellRing className="h-5 w-5 shrink-0 text-brand-500" /> Customer details & job updates
             </li>
           </ul>
-          <PayButton label={`Pay ₹${plan.amount}`} className="w-full py-4 text-base" onDone={(ok, text) => setMsg({ ok, text })} />
+          <PayButton label={`Pay ₹${plan.amount}`} className="w-full py-4 text-base" onDone={(ok, text) => setMsg({ ok, text })} onOpen={onPayOpen} onClose={onPayClose} />
           <p className="-mt-2 text-center text-xs text-navy-400">{plan.label} · {plan.period} · secure payment by Razorpay</p>
           {msg && <Alert type={msg.ok ? "success" : "error"}>{msg.text}</Alert>}
           <div className="flex items-center justify-between border-t border-navy-100 pt-4 text-sm">

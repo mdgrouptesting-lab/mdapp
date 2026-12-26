@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { BadgeCheck, Briefcase, CalendarPlus, IndianRupee, MapPin, Navigation, SearchX, Send } from "lucide-react";
+import { BadgeCheck, Briefcase, CalendarCheck, CalendarPlus, Clock, IndianRupee, MapPin, Navigation, SearchX, Send } from "lucide-react";
+import { dayLabel } from "@/lib/availability";
 import { TradeBadge, TradeTileArt } from "@/components/trades/TradeArt";
 import { tradeBySlug, trades, type GeoPoint, type PublicWorker, type Trade } from "@/lib/trades";
 import { cn } from "@/lib/utils";
@@ -50,7 +51,7 @@ const initials = (name: string) =>
     .map((p) => p[0]!.toUpperCase())
     .join("");
 
-function WorkerCard({ w, trade, area }: { w: PublicWorker; trade: Trade; area: GeoPoint | null }) {
+function WorkerCard({ w, trade, area, today }: { w: PublicWorker; trade: Trade; area: GeoPoint | null; today?: string }) {
   const others = w.skills.filter((s) => s !== trade.slug).map(tradeBySlug).filter((t): t is Trade => Boolean(t));
   return (
     <li className="overflow-hidden rounded-3xl bg-white shadow-[0_1px_3px_rgba(13,27,56,.12)]">
@@ -86,7 +87,23 @@ function WorkerCard({ w, trade, area }: { w: PublicWorker; trade: Trade; area: G
                 {w.radiusKm ? ` · ${w.radiusKm} km` : ""}
               </span>
             )}
+            {w.week && (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3.5 w-3.5 text-brand-500" /> {w.week}
+              </span>
+            )}
           </div>
+          {w.nextFree !== undefined && (
+            <p
+              className={cn(
+                "mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold",
+                !w.nextFree ? "bg-amber-50 text-amber-700" : dayLabel(w.nextFree, today) === "Today" ? "bg-emerald-50 text-emerald-700" : "bg-sky-50 text-sky-700",
+              )}
+            >
+              <CalendarCheck className="h-3.5 w-3.5" />
+              {!w.nextFree ? "Fully booked right now" : dayLabel(w.nextFree, today) === "Today" ? "Free today" : `Next free: ${dayLabel(w.nextFree, today)}`}
+            </p>
+          )}
         </div>
       </div>
       {w.about && <p className="line-clamp-2 px-4 text-sm text-navy-600">{w.about}</p>}
@@ -125,6 +142,7 @@ function WorkerCard({ w, trade, area }: { w: PublicWorker; trade: Trade; area: G
 export function FindWorkers({ trade }: { trade: Trade }) {
   const [area, setArea] = useState<GeoPoint | null>(null);
   const [workers, setWorkers] = useState<PublicWorker[] | null>(null);
+  const [today, setToday] = useState<string | undefined>();
   const [error, setError] = useState("");
 
   useEffect(() => setArea(loadArea()), []);
@@ -136,7 +154,11 @@ export function FindWorkers({ trade }: { trade: Trade }) {
     setError("");
     fetch(`/api/workers?trade=${trade.slug}&lat=${area.lat}&lng=${area.lng}`)
       .then((r) => r.json().then((d) => (r.ok ? d : Promise.reject(new Error(d.error || "Could not load workers")))))
-      .then((d: { workers: PublicWorker[] }) => alive && setWorkers(d.workers))
+      .then((d: { workers: PublicWorker[]; today?: string }) => {
+        if (!alive) return;
+        setToday(d.today);
+        setWorkers(d.workers);
+      })
       .catch((e) => {
         if (!alive) return;
         setError(e instanceof Error ? e.message : "Could not load workers");
@@ -186,7 +208,7 @@ export function FindWorkers({ trade }: { trade: Trade }) {
             {workers.length > 0 ? (
               <ul className="space-y-3">
                 {workers.map((w) => (
-                  <WorkerCard key={w.uid} w={w} trade={trade} area={area} />
+                  <WorkerCard key={w.uid} w={w} trade={trade} area={area} today={today} />
                 ))}
               </ul>
             ) : (

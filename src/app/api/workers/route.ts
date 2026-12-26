@@ -1,11 +1,13 @@
 import type { DocumentData } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase-admin";
+import { describeWeek, normalizeAvailability } from "@/lib/availability";
 import { errorResponse, HttpError } from "@/lib/server-auth";
 import { distanceKm, isValidPoint, tradeBySlug, type PublicWorker } from "@/lib/trades";
+import { matchWorkers, nextFreeFor } from "@/lib/workerSchedule";
 
 export const dynamic = "force-dynamic";
 
-function toPublic(uid: string, d: DocumentData, from: { lat: number; lng: number } | null): PublicWorker {
+function toPublic(uid: string, d: DocumentData, from: { lat: number; lng: number } | null, nextFree: string | null): PublicWorker {
   const area = d.workArea as { lat: number; lng: number; label: string; radiusKm: number } | undefined;
   return {
     uid,
@@ -18,6 +20,8 @@ function toPublic(uid: string, d: DocumentData, from: { lat: number; lng: number
     radiusKm: area?.radiusKm || 0,
     distanceKm: from && area ? Math.round(distanceKm(from, area) * 10) / 10 : null,
     verified: d.verification?.status === "verified",
+    week: describeWeek(normalizeAvailability(d.availability)),
+    nextFree,
   };
 }
 
@@ -25,6 +29,7 @@ function toPublic(uid: string, d: DocumentData, from: { lat: number; lng: number
  * Workers for the web app's Home Solutions.
  * - ?trade=plumber&lat=..&lng=..  → workers with that skill whose work area (centre + radius) covers the point
  * - ?id=<uid>                     → one worker's public card
+ * Each card says when the worker is next free (from their working days, hours, calendar and bookings).
  * Never returns phone, email or exact location.
  */
 export async function GET(req: Request) {
@@ -36,7 +41,8 @@ export async function GET(req: Request) {
     if (id) {
       const snap = await db.collection("users").doc(id).get();
       if (!snap.exists || snap.data()?.role !== "worker") throw new HttpError(404, "Worker not found");
-      return Response.json({ worker: toPublic(snap.id, snap.data()!, null) });
+      const { today, next } = await nextFreeFor(db, [{ uid: snap.id, availability: snap.data()!.availability }]);
+      return Response.json({ today, worker: toPublic(snap.id, snap.data()!, null, next.get(snap.id) ?? null) });
     }
 
     const trade = tradeBySlug(url.searchParams.get("trade") || "");
@@ -45,15 +51,16 @@ export async function GET(req: Request) {
     const lng = Number(url.searchParams.get("lng"));
     const from = isValidPoint(lat, lng) ? { lat, lng } : null;
 
-    const snap = await db.collection("users").where("skills", "array-contains", trade.slug).limit(500).get();
-    const workers = snap.docs
-      .filter((doc) => doc.data().role === "worker")
-      .map((doc) => toPublic(doc.id, doc.data(), from))
-      // inside the worker's chosen working distance (small margin for town-centre picks)
-      .filter((w) => !from || (w.distanceKm !== null && w.distanceKm <= w.radiusKm + 1))
+    const matched = await matchWorkers(db, trade.slug, from);
+    const { today, next } = await nextFreeFor(
+      db,
+      matched.map((w) => ({ uid: w.uid, availability: w.data.availability })),
+    );
+    const workers = matched
+      .map((w) => toPublic(w.uid, w.data, from, next.get(w.uid) ?? null))
       .sort((a, b) => Number(b.verified) - Number(a.verified) || (a.distanceKm ?? 0) - (b.distanceKm ?? 0));
 
-    return Response.json({ workers });
+    return Response.json({ today, workers });
   } catch (e) {
     return errorResponse(e);
   }

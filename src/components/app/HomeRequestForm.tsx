@@ -3,11 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { CheckCircle2, ChevronDown, MapPin, Phone, Send } from "lucide-react";
+import { Camera, CheckCircle2, ChevronDown, MapPin, Phone, Send } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useSiteInfo } from "@/components/content/SiteContentProvider";
 import { TradeTileArt } from "@/components/trades/TradeArt";
-import { fbAuth, firebaseConfigured } from "@/lib/firebase";
+import { ImagePicker } from "@/components/dashboard/ImagePicker";
+import { AvailabilityEstimate, savedArea } from "@/components/app/AvailabilityEstimate";
+import { fbAuth, firebaseConfigured, uploadImage } from "@/lib/firebase";
+import { compressImage } from "@/lib/compressImage";
 import { trades, type GeoPoint, type Trade } from "@/lib/trades";
 import { cn, isValidIndianPhone } from "@/lib/utils";
 import { Alert } from "@/components/ui/Alert";
@@ -20,6 +23,25 @@ const MapPicker = dynamic(() => import("@/components/trades/MapPicker").then((m)
 
 const whenOptions = ["As soon as possible", "Today", "Tomorrow", "This week"];
 
+/** signed in → straight to Firebase Storage; guest (or if that fails) → through our server */
+async function uploadPhoto(file: File): Promise<string> {
+  const small = await compressImage(file);
+  const user = firebaseConfigured ? fbAuth().currentUser : null;
+  if (user) {
+    try {
+      return await uploadImage(small, `requests/${user.uid}`);
+    } catch {
+      /* fall back to the server upload */
+    }
+  }
+  const body = new FormData();
+  body.append("file", small);
+  const res = await fetch("/api/uploads", { method: "POST", body });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.url) throw new Error(data.error || "Could not upload the photo");
+  return data.url as string;
+}
+
 /** Web app: request a home-service worker for one trade (separate from the website's booking form). */
 export function HomeRequestForm({ trade }: { trade: Trade }) {
   const { profile } = useAuth();
@@ -27,7 +49,10 @@ export function HomeRequestForm({ trade }: { trade: Trade }) {
   const [f, setF] = useState({ name: profile?.name ?? "", phone: profile?.phone ?? "", address: profile?.address ?? "", problem: "", when: whenOptions[0], website: "" });
   const [location, setLocation] = useState<GeoPoint | null>(null);
   const [showMap, setShowMap] = useState(false);
+  const [photos, setPhotos] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);
+  const [busyText, setBusyText] = useState("");
+  const [doneArea, setDoneArea] = useState<GeoPoint | null>(null);
   const [error, setError] = useState("");
   const [doneId, setDoneId] = useState("");
 
@@ -42,16 +67,24 @@ export function HomeRequestForm({ trade }: { trade: Trade }) {
     if (!f.problem.trim()) return setError("Please tell us what the problem is.");
     setLoading(true);
     try {
+      const urls: string[] = [];
+      for (let i = 0; i < photos.length; i++) {
+        setBusyText(`Uploading photo ${i + 1} of ${photos.length}…`);
+        urls.push(await uploadPhoto(photos[i]!));
+      }
+      setBusyText("Sending request…");
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       const user = firebaseConfigured ? fbAuth().currentUser : null;
       if (user) headers.Authorization = `Bearer ${await user.getIdToken()}`;
-      const res = await fetch("/api/home-requests", { method: "POST", headers, body: JSON.stringify({ ...f, trade: trade.slug, location }) });
+      const res = await fetch("/api/home-requests", { method: "POST", headers, body: JSON.stringify({ ...f, trade: trade.slug, location, photos: urls }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Could not send your request");
+      setDoneArea(location ?? savedArea());
       setDoneId(String(data.id || ""));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     }
+    setBusyText("");
     setLoading(false);
   }
 
@@ -77,6 +110,7 @@ export function HomeRequestForm({ trade }: { trade: Trade }) {
           <h2 className="mt-4 text-xl font-bold">Request sent!</h2>
           <p className="mt-2 text-navy-500">MD Group will call you on <b>{f.phone}</b> shortly to confirm the visit.</p>
           <p className="mt-3 font-mono text-xs text-navy-400">Request no. {doneId.slice(0, 8).toUpperCase()}</p>
+          <AvailabilityEstimate trade={trade} area={doneArea} className="mt-5 bg-navy-50/60 shadow-none" />
           <div className="mt-6 grid gap-2">
             <Link href="/home" className="btn-primary">
               Back to home solutions
@@ -113,6 +147,14 @@ export function HomeRequestForm({ trade }: { trade: Trade }) {
           </div>
         </div>
 
+        <div className="space-y-3 rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(13,27,56,.12)]">
+          <p className="flex items-center gap-2 font-semibold text-navy-900">
+            <Camera className="h-5 w-5 text-brand-500" /> Photos of the problem
+          </p>
+          <p className="-mt-1 text-sm text-navy-500">Optional — a photo of the damaged area helps us send the right worker with the right tools.</p>
+          <ImagePicker files={photos} onChange={setPhotos} max={4} label="Add photo" />
+        </div>
+
         <div className="space-y-4 rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(13,27,56,.12)]">
           <div>
             <label className="label">Your name *</label>
@@ -139,7 +181,7 @@ export function HomeRequestForm({ trade }: { trade: Trade }) {
 
         {error && <Alert type="error">{error}</Alert>}
         <button disabled={loading} className="btn-primary w-full py-4 text-base">
-          {loading ? <Spinner /> : <Send className="h-5 w-5" />} Send request
+          {loading ? <Spinner /> : <Send className="h-5 w-5" />} {busyText || "Send request"}
         </button>
         <p className="text-center text-xs text-navy-400">We&apos;ll call you to confirm the visit.</p>
       </form>

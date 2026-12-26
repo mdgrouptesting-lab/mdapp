@@ -83,6 +83,10 @@ export type PublicWorker = {
   radiusKm: number;
   distanceKm: number | null;
   verified: boolean;
+  /** e.g. "Mon–Sat · 8 hrs a day" */
+  week?: string;
+  /** first date (YYYY-MM-DD) the worker can take a new job — null when fully booked */
+  nextFree?: string | null;
 };
 
 /** A customer → worker booking request, as the API returns it. */

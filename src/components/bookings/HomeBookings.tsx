@@ -132,6 +132,11 @@ export function CustomerBookings() {
                   </div>
                 </div>
                 {b.problem && <p className="mt-3 line-clamp-2 text-sm text-navy-700">{b.problem}</p>}
+                {b.photos && b.photos.length > 0 && (
+                  <div className="mt-3">
+                    <Photos urls={b.photos} />
+                  </div>
+                )}
                 {b.workerNote && <p className="mt-2 rounded-xl bg-navy-50 px-3 py-2 text-sm text-navy-700">“{b.workerNote}” — {b.workerName}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
                   {b.workerPhone && (

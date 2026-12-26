@@ -5,6 +5,9 @@ import { CreditCard } from "lucide-react";
 import { authedFetch } from "@/lib/firebase";
 import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/utils";
+import { paymentMode, pricing } from "@/lib/config";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { DemoCheckout } from "./DemoCheckout";
 
 type RazorpayResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 type RazorpayInstance = { open: () => void; on: (ev: string, cb: (r: { error?: { description?: string } }) => void) => void };
@@ -25,10 +28,31 @@ function loadScript(): Promise<boolean> {
   });
 }
 
-export function PayButton({ label, className, onDone }: { label: string; className?: string; onDone?: (ok: boolean, msg: string) => void }) {
+export function PayButton({
+  label,
+  className,
+  onDone,
+  onOpen,
+  onClose,
+}: {
+  label: string;
+  className?: string;
+  onDone?: (ok: boolean, msg: string) => void;
+  /** test checkout opened / closed — lets parents keep this button mounted while it shows */
+  onOpen?: () => void;
+  onClose?: () => void;
+}) {
   const [loading, setLoading] = useState(false);
+  const [demo, setDemo] = useState(false);
+  const { profile } = useAuth();
+  const plan = pricing[profile?.role === "worker" ? "worker" : "client"];
 
   async function pay() {
+    // temporary test checkout until Razorpay is integrated (lib/config.ts → paymentMode)
+    if (paymentMode === "demo") {
+      onOpen?.();
+      return setDemo(true);
+    }
     setLoading(true);
     try {
       const ok = await loadScript();
@@ -68,8 +92,27 @@ export function PayButton({ label, className, onDone }: { label: string; classNa
   }
 
   return (
-    <button onClick={pay} disabled={loading} className={cn("btn-primary", className)}>
-      {loading ? <Spinner /> : <CreditCard className="h-5 w-5" />} {label}
-    </button>
+    <>
+      <button onClick={pay} disabled={loading} className={cn("btn-primary", className)}>
+        {loading ? <Spinner /> : <CreditCard className="h-5 w-5" />} {label}
+      </button>
+      {demo && (
+        <DemoCheckout
+          amount={plan.amount}
+          description={plan.label}
+          name={profile?.name}
+          contact={profile?.phone}
+          onClose={() => {
+            setDemo(false);
+            onClose?.();
+          }}
+          onSuccess={() => {
+            setDemo(false);
+            onDone?.(true, "Payment successful! Your membership is now active.");
+            onClose?.();
+          }}
+        />
+      )}
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { normalizeAvailability } from "./availability";
 import { experienceOptions, isValidPoint, radiusOptions, tradeBySlug } from "./trades";
 
 const clip = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
@@ -31,5 +32,7 @@ export function parseWorkerFields(body: Record<string, unknown>) {
     };
     out.city = clip(area.label, 80);
   }
+  // working days, hours per day and calendar days off / short days
+  if (body.availability && typeof body.availability === "object") out.availability = normalizeAvailability(body.availability);
   return out;
 }

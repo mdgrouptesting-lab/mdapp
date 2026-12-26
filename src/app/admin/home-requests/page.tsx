@@ -18,6 +18,7 @@ type HomeRequest = {
   phone: string;
   address: string;
   problem: string;
+  photos?: string[];
   when: string;
   location: { lat: number; lng: number; label: string } | null;
   status: string;
@@ -117,6 +118,16 @@ export default function HomeRequestsPage() {
                   </select>
                 </div>
                 <p className="mt-4 whitespace-pre-line text-navy-700">{r.problem}</p>
+                {r.photos && r.photos.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {r.photos.map((u) => (
+                      <a key={u} href={u} target="_blank" rel="noopener" className="block h-20 w-20 overflow-hidden rounded-xl bg-navy-50">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={u} alt="Problem photo" className="h-full w-full object-cover" loading="lazy" />
+                      </a>
+                    ))}
+                  </div>
+                )}
                 <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
                   <p>
                     <b>{r.name}</b> ·{" "}

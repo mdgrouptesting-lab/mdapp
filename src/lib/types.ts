@@ -31,6 +31,8 @@ export type UserProfile = {
   workArea?: { lat: number; lng: number; label: string; radiusKm: number };
   /** worker's starting / visiting charge in ₹ (null = on inspection) */
   visitCharge?: number | null;
+  /** working days, hours per day and calendar exceptions — see lib/availability */
+  availability?: { days: number[]; hours: number; dates: Record<string, number> };
   experience?: string;
   about?: string;
   subscription: Subscription;
@@ -89,7 +91,7 @@ export type Payment = {
   amount: number;
   orderId: string;
   paymentId: string;
-  status: "paid" | "manual";
+  status: "paid" | "manual" | "demo";
   createdAt?: TimestampLike;
 };
 

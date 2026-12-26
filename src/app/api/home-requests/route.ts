@@ -9,6 +9,9 @@ export const runtime = "nodejs";
 
 const clip = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 const WHEN = ["As soon as possible", "Today", "Tomorrow", "This week"];
+/** only our own Firebase Storage links */
+const isStorageUrl = (u: unknown): u is string =>
+  typeof u === "string" && /^https:\/\/(firebasestorage\.googleapis\.com|[a-z0-9.-]+\.firebasestorage\.app)\//.test(u) && u.length < 1200;
 
 /** Web app "Home solutions" request — no login needed (linked to the account when signed in). */
 export async function POST(req: Request) {
@@ -26,6 +29,7 @@ export async function POST(req: Request) {
       address: clip(body.address, 300),
       problem: clip(body.problem, 2000),
       when: WHEN.includes(body.when) ? body.when : WHEN[0],
+      photos: (Array.isArray(body.photos) ? body.photos : []).filter(isStorageUrl).slice(0, 4),
       location: null,
       uid: null,
       status: "new",
@@ -52,7 +56,8 @@ export async function POST(req: Request) {
       Problem: data.problem as string,
       When: data.when as string,
       Map: where ? `https://maps.google.com/?q=${where.lat},${where.lng}` : "—",
-    });
+      Photos: String((data.photos as string[]).length || "—"),
+    }, data.photos as string[]);
 
     return Response.json({ ok: true, id: ref.id });
   } catch (e) {

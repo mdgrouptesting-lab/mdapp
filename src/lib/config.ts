@@ -101,3 +101,9 @@ export const pricing = {
 } as const;
 
 export type PlanKey = keyof typeof pricing;
+
+/**
+ * "demo": the Pay button opens a test checkout that always succeeds and activates the membership
+ * (temporary, until Razorpay is integrated). "razorpay": the real Razorpay checkout.
+ */
+export const paymentMode: "demo" | "razorpay" = "demo";

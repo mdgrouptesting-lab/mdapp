@@ -7,6 +7,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { MembershipCard } from "@/components/dashboard/MembershipCard";
 import { WorkerPayGate } from "@/components/dashboard/WorkerPayGate";
 import { WorkProfileEditor } from "@/components/dashboard/WorkProfileEditor";
+import { AvailabilityCard } from "@/components/dashboard/AvailabilityCard";
 import { WorkerBookings } from "@/components/bookings/HomeBookings";
 import { useIsAppMode } from "@/lib/appMode";
 import { TradeBadge } from "@/components/trades/TradeArt";
@@ -23,6 +24,8 @@ import { formatDate, isSubscriptionActive, toDate } from "@/lib/utils";
 export default function WorkerDashboard() {
   const { profile } = useAuth();
   const isApp = useIsAppMode();
+  // keeps the pay pop-up open while the test checkout shows "Payment successful"
+  const [paying, setPaying] = useState(false);
   const [jobs, setJobs] = useState<ServiceRequest[] | null>(null);
 
   useEffect(() => {
@@ -47,7 +50,7 @@ export default function WorkerDashboard() {
   return (
     <>
     {/* until the ₹50 membership is paid, the dashboard is locked behind a pay pop-up */}
-    {!active && <WorkerPayGate />}
+    {(!active || paying) && <WorkerPayGate onPayOpen={() => setPaying(true)} onPayClose={() => setPaying(false)} />}
     <div className={cn("space-y-8", !active && "pointer-events-none select-none blur-[3px]")} aria-hidden={!active}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -68,6 +71,8 @@ export default function WorkerDashboard() {
       <MembershipCard profile={profile} />
       {/* web app: customers who booked this worker from Home solutions */}
       {app && <WorkerBookings />}
+      {/* web app: working days, hours and days off — customers see the next free day */}
+      {app && active && <AvailabilityCard profile={profile} />}
       <WorkProfileCard profile={profile} editable={app} />
       <VerificationCard profile={profile} />
 

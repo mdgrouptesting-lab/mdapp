@@ -12,6 +12,8 @@ import { pricing } from "@/lib/config";
 import type { GeoPoint } from "@/lib/trades";
 import { isValidIndianPhone } from "@/lib/utils";
 import { ChargeInput, ExperiencePicker, RadiusPicker, SkillPicker } from "@/components/trades/WorkerFields";
+import { HoursPicker, WeekPattern } from "@/components/trades/AvailabilityFields";
+import { defaultAvailability, describeWeek, type Availability } from "@/lib/availability";
 import { Alert } from "@/components/ui/Alert";
 import { Spinner } from "@/components/ui/Spinner";
 
@@ -51,6 +53,7 @@ export function WorkerRegisterForm() {
   const [area, setArea] = useState<GeoPoint | null>(null);
   const [radiusKm, setRadiusKm] = useState(10);
   const [visitCharge, setVisitCharge] = useState("");
+  const [availability, setAvailability] = useState<Availability>(defaultAvailability);
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -66,6 +69,7 @@ export function WorkerRegisterForm() {
     if (!isValidIndianPhone(f.phone)) return setError("Enter a valid 10-digit mobile number.");
     if (!f.experience) return setError("Select your work experience.");
     if (!area) return setError("Choose your work area on the map.");
+    if (!availability.days.length) return setError("Choose the days you can work.");
     setLoading(true);
     try {
       if (!finishing) {
@@ -84,6 +88,7 @@ export function WorkerRegisterForm() {
           skills,
           workArea: { ...area, radiusKm },
           visitCharge,
+          availability,
         }),
       });
       router.replace("/dashboard/worker");
@@ -162,6 +167,17 @@ export function WorkerRegisterForm() {
               You will get work within <b>{radiusKm} km</b> of <b>{area.label}</b>.
             </p>
           )}
+        </div>
+      </Step>
+
+      <Step n={4} title="When can you work?" hint="Tap the days you work, then choose your hours per day.">
+        <WeekPattern value={availability} onChange={setAvailability} />
+        <div>
+          <span className="label">Hours per working day</span>
+          <HoursPicker value={availability.hours} onChange={(hours) => setAvailability((s) => ({ ...s, hours }))} />
+          <p className="mt-2 text-sm text-navy-600">
+            {describeWeek(availability)}. Mark holidays or short days later on the calendar in your dashboard.
+          </p>
         </div>
       </Step>
 

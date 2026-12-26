@@ -8,6 +8,8 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { ImagePicker } from "@/components/dashboard/ImagePicker";
 import { TradeBadge } from "@/components/trades/TradeArt";
 import { authedFetch, uploadImage } from "@/lib/firebase";
+import { compressImage } from "@/lib/compressImage";
+import { AvailabilityEstimate } from "@/components/app/AvailabilityEstimate";
 import { timeSlots, type GeoPoint, type PublicWorker, type Trade } from "@/lib/trades";
 import { cn, isValidIndianPhone } from "@/lib/utils";
 import { Alert } from "@/components/ui/Alert";
@@ -55,7 +57,7 @@ export function BookWorkerForm({ trade, workerId, area }: { trade: Trade; worker
       const urls: string[] = [];
       for (let i = 0; i < photos.length; i++) {
         setBusy(`Uploading photo ${i + 1} of ${photos.length}…`);
-        urls.push(await uploadImage(photos[i], `requests/${user.uid}`));
+        urls.push(await uploadImage(await compressImage(photos[i]!), `requests/${user.uid}`));
       }
       setBusy("Sending request…");
       await authedFetch("/api/bookings", { method: "POST", body: JSON.stringify({ ...f, workerId, trade: trade.slug, area, photos: urls }) });
@@ -108,6 +110,7 @@ export function BookWorkerForm({ trade, workerId, area }: { trade: Trade; worker
           </span>
           <h2 className="mt-4 text-xl font-bold">Request sent to {worker?.name ?? "the worker"}!</h2>
           <p className="mt-2 text-navy-500">You&apos;ll see their reply in <b>My bookings</b>. Once they accept, their phone number appears there.</p>
+          <AvailabilityEstimate trade={trade} area={area} workerId={workerId} className="mt-5 bg-navy-50/60 shadow-none" />
           <div className="mt-6 grid gap-2">
             <Link href="/dashboard/client" className="btn-primary">
               <ClipboardList className="h-4 w-4" /> My bookings

@@ -10,6 +10,7 @@ import { Alert } from "@/components/ui/Alert";
 
 export function MembershipCard({ profile }: { profile: UserProfile }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [paying, setPaying] = useState(false);
   const role = profile.role === "worker" ? "worker" : "client";
   const plan = pricing[role];
   const active = isSubscriptionActive(profile.subscription);
@@ -46,7 +47,15 @@ export function MembershipCard({ profile }: { profile: UserProfile }) {
             )}
           </div>
         </div>
-        {(!active || canRenew) && <PayButton label={active ? `Renew · ₹${plan.amount}` : `Pay ₹${plan.amount}`} className="shrink-0 px-7 py-4 text-base" onDone={(ok, text) => setMsg({ ok, text })} />}
+        {(!active || canRenew || paying) && (
+          <PayButton
+            label={active ? `Renew · ₹${plan.amount}` : `Pay ₹${plan.amount}`}
+            className="shrink-0 px-7 py-4 text-base"
+            onDone={(ok, text) => setMsg({ ok, text })}
+            onOpen={() => setPaying(true)}
+            onClose={() => setPaying(false)}
+          />
+        )}
       </div>
       {msg && (
         <Alert type={msg.ok ? "success" : "error"} className="relative mt-5">
