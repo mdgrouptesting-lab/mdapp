@@ -45,7 +45,9 @@ export function RegisterForm({ role }: { role: "client" | "worker" }) {
         await updateProfile(cred.user, { displayName: f.name });
       }
       await authedFetch("/api/auth/register", { method: "POST", body: JSON.stringify({ ...f, password: undefined, role }) });
-      router.replace("/dashboard");
+      // e.g. back to the booking a customer started in the web app
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
     } catch (err) {
       const code = (err as { code?: string })?.code;
       setError(code ? firebaseError(code) : err instanceof Error ? err.message : "Registration failed");

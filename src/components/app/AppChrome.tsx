@@ -9,6 +9,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { siteConfig } from "@/lib/config";
 import { useSiteContent, useSiteInfo } from "@/components/content/SiteContentProvider";
 import { findService } from "@/lib/content/helpers";
+import { tradeBySlug } from "@/lib/trades";
 import type { ServicesContent } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +40,7 @@ const exactTitles: Record<string, string> = {
   "/": siteConfig.name,
   "/home": "Home solutions",
   "/home/request": "Service request",
+  "/home/book": "Book a worker",
   "/services": "Services",
   "/booking": "Book a site visit",
   "/blog": "Updates",
@@ -62,6 +64,8 @@ function titleFor(pathname: string, services: ServicesContent) {
   if (exactTitles[pathname]) return exactTitles[pathname];
   const service = pathname.match(/^\/services\/([^/]+)/);
   if (service) return findService(services, service[1])?.title ?? "Service";
+  const trade = pathname.match(/^\/home\/([^/]+)$/);
+  if (trade && tradeBySlug(trade[1])) return `Find a ${tradeBySlug(trade[1])!.title}`;
   if (pathname.startsWith("/blog/")) return "Article";
   return siteConfig.name;
 }

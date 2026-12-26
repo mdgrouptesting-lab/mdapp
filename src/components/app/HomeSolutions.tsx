@@ -27,7 +27,7 @@ export function HomeSolutions() {
             <Sparkles className="h-3.5 w-3.5" /> Home solutions
           </span>
           <h1 className="mt-3 max-w-[16rem] text-[1.7rem] font-semibold leading-tight">What needs fixing at home?</h1>
-          <p className="mt-1.5 max-w-[17rem] text-sm text-navy-200">Pick a service — a verified MD Group worker will come to you.</p>
+          <p className="mt-1.5 max-w-[17rem] text-sm text-navy-200">Pick a service, choose your area and book a worker near you.</p>
           <div className="mt-5 flex gap-2 text-[11px] font-semibold">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1.5 ring-1 ring-white/10">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" /> Verified workers
@@ -49,7 +49,7 @@ export function HomeSolutions() {
           {trades.map((t, i) => (
             <li key={t.slug}>
               <Link
-                href={`/home/request?trade=${t.slug}`}
+                href={`/home/${t.slug}`}
                 data-ripple
                 className="group relative isolate flex aspect-[1/1.08] flex-col overflow-hidden rounded-[26px] p-3.5 text-white shadow-[0_10px_24px_-12px_rgba(13,27,56,.55)] transition-transform duration-200 active:scale-[.97]"
               >

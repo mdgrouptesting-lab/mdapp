@@ -55,3 +55,57 @@ export const tripuraPlaces: GeoPoint[] = [
 /** Rough bounds check so saved points stay around North-East India. */
 export const isValidPoint = (lat: unknown, lng: unknown) =>
   typeof lat === "number" && typeof lng === "number" && Number.isFinite(lat) && Number.isFinite(lng) && lat > 6 && lat < 38 && lng > 68 && lng < 98;
+
+/** Straight-line distance in km between two points (haversine). */
+export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const R = 6371;
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+/** Preferred working-time choices on a booking request. */
+export const timeSlots = ["Morning (8 AM – 12 PM)", "Afternoon (12 – 4 PM)", "Evening (4 – 8 PM)", "Any time"];
+
+export type BookingStatus = "pending" | "accepted" | "declined" | "completed" | "cancelled";
+
+/** Public worker card shown to customers (no phone, email or exact location). */
+export type PublicWorker = {
+  uid: string;
+  name: string;
+  skills: string[];
+  experience: string;
+  about: string;
+  visitCharge: number | null;
+  areaLabel: string;
+  radiusKm: number;
+  distanceKm: number | null;
+  verified: boolean;
+};
+
+/** A customer → worker booking request, as the API returns it. */
+export type Booking = {
+  id: string;
+  trade: string;
+  tradeTitle: string;
+  workerId: string;
+  workerName: string;
+  /** only after the worker accepts */
+  workerPhone?: string;
+  customerId: string;
+  customerName: string;
+  customerPhone?: string;
+  area: GeoPoint | null;
+  address?: string;
+  problem?: string;
+  suggestions?: string;
+  preferredDate?: string;
+  timeSlot?: string;
+  photos?: string[];
+  status: BookingStatus;
+  workerNote?: string;
+  createdAt: number | null;
+  updatedAt: number | null;
+};

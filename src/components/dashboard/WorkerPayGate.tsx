@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BellRing, Briefcase, LockKeyhole, LogOut, MapPinned, Phone } from "lucide-react";
+import { BellRing, Briefcase, LockKeyhole, LogOut, MapPinned, Phone, UserRound } from "lucide-react";
+import { useBookingTeaser } from "@/components/bookings/HomeBookings";
+import { useIsAppMode } from "@/lib/appMode";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useSiteInfo } from "@/components/content/SiteContentProvider";
 import { pricing } from "@/lib/config";
@@ -16,6 +18,8 @@ export function WorkerPayGate() {
   const info = useSiteInfo();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const plan = pricing.worker;
+  const app = useIsAppMode();
+  const waiting = useBookingTeaser();
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-navy-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="pay-gate-title">
@@ -32,6 +36,25 @@ export function WorkerPayGate() {
           </p>
         </div>
         <div className="space-y-5 p-6">
+          {app && waiting.length > 0 && (
+            <div className="rounded-2xl border border-brand-200 bg-brand-50 p-4">
+              <p className="font-bold text-navy-900">
+                {waiting.length === 1 ? "1 customer is" : `${waiting.length} customers are`} trying to reach you
+              </p>
+              <ul className="mt-2 space-y-1.5">
+                {waiting.slice(0, 3).map((b) => (
+                  <li key={b.id} className="flex items-center gap-2 text-sm text-navy-700">
+                    <UserRound className="h-4 w-4 shrink-0 text-brand-500" />
+                    <span>
+                      <b>{b.customerName}</b>
+                      {b.area?.label ? ` from ${b.area.label}` : ""} wants a {b.tradeTitle.toLowerCase()}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs text-navy-500">Pay to see their phone, address, photos and reply.</p>
+            </div>
+          )}
           <ul className="space-y-3 text-sm text-navy-700">
             <li className="flex items-center gap-3">
               <Briefcase className="h-5 w-5 shrink-0 text-brand-500" /> Get jobs from MD Group in your skills

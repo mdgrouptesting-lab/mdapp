@@ -6,6 +6,8 @@ import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { ClipboardList, Phone, PlusCircle } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { MembershipCard } from "@/components/dashboard/MembershipCard";
+import { CustomerBookings } from "@/components/bookings/HomeBookings";
+import { useIsAppMode } from "@/lib/appMode";
 import { Badge } from "@/components/ui/Badge";
 import { fbDb } from "@/lib/firebase";
 import { useSiteInfo } from "@/components/content/SiteContentProvider";
@@ -25,6 +27,7 @@ const statusText: Record<string, string> = {
 export default function ClientDashboard() {
   const { profile } = useAuth();
   const siteConfig = useSiteInfo();
+  const app = useIsAppMode();
   const [requests, setRequests] = useState<ServiceRequest[] | null>(null);
 
   useEffect(() => {
@@ -57,6 +60,9 @@ export default function ClientDashboard() {
           </Link>
         )}
       </div>
+
+      {/* web app: bookings sent to workers from Home solutions */}
+      {app && <CustomerBookings />}
 
       <MembershipCard profile={profile} />
 
