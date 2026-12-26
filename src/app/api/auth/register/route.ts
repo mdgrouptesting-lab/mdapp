@@ -2,7 +2,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase-admin";
 import { adminEmails, errorResponse, HttpError, requireUser } from "@/lib/server-auth";
 import { isValidIndianPhone } from "@/lib/utils";
-import { isValidPoint, radiusOptions, tradeBySlug } from "@/lib/trades";
+import { parseWorkerFields } from "@/lib/workerProfile";
 
 export const runtime = "nodejs";
 
@@ -43,24 +43,11 @@ export async function POST(req: Request) {
       updatedAt: FieldValue.serverTimestamp(),
     };
     if (requested === "worker") {
-      const skills = Array.isArray(body.skills) ? [...new Set(body.skills.filter((s: unknown) => typeof s === "string" && tradeBySlug(s)))] as string[] : [];
-      const area = body.workArea || {};
-      if (skills.length) {
-        profile.skills = skills;
-        profile.workType = skills.map((s) => tradeBySlug(s)!.title).join(", ").slice(0, 200);
-      } else {
-        profile.workType = clip(body.workType, 60);
-      }
-      if (isValidPoint(area.lat, area.lng)) {
-        profile.workArea = {
-          lat: area.lat,
-          lng: area.lng,
-          label: clip(area.label, 80) || "Work area",
-          radiusKm: radiusOptions.includes(Number(area.radiusKm)) ? Number(area.radiusKm) : 10,
-        };
-      }
+      profile.workType = clip(body.workType, 60);
       profile.experience = clip(body.experience, 40);
       profile.about = clip(body.about, 600);
+      // skills, experience, work area + radius and starting charge (validated)
+      Object.assign(profile, parseWorkerFields(body));
       profile.verification = { status: "not_submitted", idProofUrl: "", workPhotos: [], note: "" };
     }
     await ref.set(profile);

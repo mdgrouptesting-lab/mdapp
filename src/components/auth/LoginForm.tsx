@@ -21,7 +21,7 @@ export function LoginForm() {
   useEffect(() => {
     if (authLoading || !user) return;
     const next = params.get("next");
-    if (next && next.startsWith("/")) router.replace(next);
+    if (next && next.startsWith("/") && !next.startsWith("//")) router.replace(next);
     else router.replace(profile?.role === "admin" ? "/admin" : "/dashboard");
   }, [authLoading, user, profile, params, router]);
 

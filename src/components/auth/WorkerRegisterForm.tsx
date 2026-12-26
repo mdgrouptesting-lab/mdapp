@@ -5,13 +5,13 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { Check, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { authedFetch, fbAuth, firebaseConfigured } from "@/lib/firebase";
 import { useAuth } from "./AuthProvider";
 import { pricing } from "@/lib/config";
-import { experienceOptions, radiusOptions, trades, type GeoPoint } from "@/lib/trades";
-import { cn, isValidIndianPhone } from "@/lib/utils";
-import { TradeBadge } from "@/components/trades/TradeArt";
+import type { GeoPoint } from "@/lib/trades";
+import { isValidIndianPhone } from "@/lib/utils";
+import { ChargeInput, ExperiencePicker, RadiusPicker, SkillPicker } from "@/components/trades/WorkerFields";
 import { Alert } from "@/components/ui/Alert";
 import { Spinner } from "@/components/ui/Spinner";
 
@@ -50,12 +50,12 @@ export function WorkerRegisterForm() {
   const [f, setF] = useState({ name: "", email: "", phone: "", password: "", experience: "", about: "" });
   const [area, setArea] = useState<GeoPoint | null>(null);
   const [radiusKm, setRadiusKm] = useState(10);
+  const [visitCharge, setVisitCharge] = useState("");
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
-  const toggle = (slug: string) => setSkills((s) => (s.includes(slug) ? s.filter((x) => x !== slug) : [...s, slug]));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -83,6 +83,7 @@ export function WorkerRegisterForm() {
           city: area.label,
           skills,
           workArea: { ...area, radiusKm },
+          visitCharge,
         }),
       });
       router.replace("/dashboard/worker");
@@ -106,29 +107,7 @@ export function WorkerRegisterForm() {
   return (
     <form onSubmit={submit} className="space-y-9">
       <Step n={1} title="Your skills" hint="Select every job you can do.">
-        <div className="grid grid-cols-2 gap-2.5">
-          {trades.map((t) => {
-            const on = skills.includes(t.slug);
-            return (
-              <button
-                key={t.slug}
-                type="button"
-                onClick={() => toggle(t.slug)}
-                aria-pressed={on}
-                className={cn(
-                  "relative flex items-center gap-3 rounded-2xl border-2 p-2.5 pr-3 text-left transition active:scale-[.98]",
-                  on ? "border-brand-500 bg-brand-50 shadow-sm" : "border-navy-100 bg-white hover:border-navy-200",
-                )}
-              >
-                <TradeBadge trade={t} className="h-11 w-11" />
-                <span className="min-w-0 flex-1 text-sm font-semibold leading-tight text-navy-900">{t.title}</span>
-                <span className={cn("grid h-5 w-5 shrink-0 place-items-center rounded-full border-2", on ? "border-brand-500 bg-brand-500 text-white" : "border-navy-200")}>
-                  {on && <Check className="h-3 w-3" strokeWidth={3} />}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <SkillPicker value={skills} onChange={setSkills} />
       </Step>
 
       <Step n={2} title="Your details">
@@ -160,18 +139,11 @@ export function WorkerRegisterForm() {
           )}
           <div className="sm:col-span-2">
             <label className="label">Work experience *</label>
-            <div className="flex flex-wrap gap-2">
-              {experienceOptions.map((x) => (
-                <button
-                  key={x}
-                  type="button"
-                  onClick={() => setF((s) => ({ ...s, experience: x }))}
-                  className={cn("rounded-full border px-3.5 py-2 text-sm font-medium transition", f.experience === x ? "border-navy-900 bg-navy-900 text-white" : "border-navy-200 bg-white text-navy-700")}
-                >
-                  {x}
-                </button>
-              ))}
-            </div>
+            <ExperiencePicker value={f.experience} onChange={(experience) => setF((s) => ({ ...s, experience }))} />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="label">Starting / visiting charge (₹)</label>
+            <ChargeInput value={visitCharge} onChange={setVisitCharge} />
           </div>
           <div className="sm:col-span-2">
             <label className="label">About your work</label>
@@ -184,18 +156,7 @@ export function WorkerRegisterForm() {
         <MapPicker value={area} onChange={setArea} radiusKm={radiusKm} />
         <div>
           <span className="label">Working distance</span>
-          <div className="grid grid-cols-5 gap-2">
-            {radiusOptions.map((km) => (
-              <button
-                key={km}
-                type="button"
-                onClick={() => setRadiusKm(km)}
-                className={cn("rounded-xl border-2 py-2.5 text-center text-sm font-bold transition", radiusKm === km ? "border-brand-500 bg-brand-500 text-white" : "border-navy-100 bg-white text-navy-700")}
-              >
-                {km} km
-              </button>
-            ))}
-          </div>
+          <RadiusPicker value={radiusKm} onChange={setRadiusKm} />
           {area && (
             <p className="mt-2 text-sm text-navy-600">
               You will get work within <b>{radiusKm} km</b> of <b>{area.label}</b>.

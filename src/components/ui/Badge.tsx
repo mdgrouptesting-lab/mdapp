@@ -9,6 +9,8 @@ const tones: Record<string, string> = {
   completed: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   closed: "bg-slate-100 text-slate-600 ring-slate-200",
   cancelled: "bg-rose-50 text-rose-700 ring-rose-200",
+  accepted: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  declined: "bg-rose-50 text-rose-700 ring-rose-200",
   active: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   inactive: "bg-slate-100 text-slate-600 ring-slate-200",
   expired: "bg-rose-50 text-rose-700 ring-rose-200",

@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { collection, doc, onSnapshot, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
-import { BadgeCheck, Briefcase, Camera, Clock, MapPin, ShieldAlert, ShieldCheck, Upload, Wrench } from "lucide-react";
+import { BadgeCheck, Briefcase, Camera, Clock, IndianRupee, MapPin, Pencil, ShieldAlert, ShieldCheck, Upload, Wrench } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { MembershipCard } from "@/components/dashboard/MembershipCard";
 import { WorkerPayGate } from "@/components/dashboard/WorkerPayGate";
+import { WorkProfileEditor } from "@/components/dashboard/WorkProfileEditor";
+import { WorkerBookings } from "@/components/bookings/HomeBookings";
+import { useIsAppMode } from "@/lib/appMode";
 import { TradeBadge } from "@/components/trades/TradeArt";
 import { tradeBySlug } from "@/lib/trades";
 import { cn } from "@/lib/utils";
@@ -19,6 +22,7 @@ import { formatDate, isSubscriptionActive, toDate } from "@/lib/utils";
 
 export default function WorkerDashboard() {
   const { profile } = useAuth();
+  const isApp = useIsAppMode();
   const [jobs, setJobs] = useState<ServiceRequest[] | null>(null);
 
   useEffect(() => {
@@ -36,6 +40,7 @@ export default function WorkerDashboard() {
   }, [profile]);
 
   if (!profile) return null;
+  const app = isApp;
   const verified = profile.verification?.status === "verified";
   const active = isSubscriptionActive(profile.subscription);
 
@@ -61,7 +66,9 @@ export default function WorkerDashboard() {
       </div>
 
       <MembershipCard profile={profile} />
-      <WorkProfileCard profile={profile} />
+      {/* web app: customers who booked this worker from Home solutions */}
+      {app && <WorkerBookings />}
+      <WorkProfileCard profile={profile} editable={app} />
       <VerificationCard profile={profile} />
 
       <section className="card p-6">
@@ -91,14 +98,42 @@ export default function WorkerDashboard() {
   );
 }
 
-function WorkProfileCard({ profile }: { profile: UserProfile }) {
+function WorkProfileCard({ profile, editable }: { profile: UserProfile; editable: boolean }) {
+  const [editing, setEditing] = useState(false);
   const skills = (profile.skills ?? []).map(tradeBySlug).filter((t): t is NonNullable<typeof t> => Boolean(t));
-  if (!skills.length && !profile.workArea) return null;
+  const incomplete = !skills.length || !profile.workArea;
+  if (incomplete && !editable) return null;
   return (
     <section className="card p-6">
-      <h2 className="flex items-center gap-2 text-xl font-bold">
-        <Wrench className="h-5 w-5 text-brand-500" /> My work profile
-      </h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-xl font-bold">
+          <Wrench className="h-5 w-5 text-brand-500" /> My work profile
+        </h2>
+        {editable && (
+          <button onClick={() => setEditing(true)} className="btn-outline btn-sm">
+            <Pencil className="h-4 w-4" /> Edit
+          </button>
+        )}
+      </div>
+      {editable && incomplete && (
+        <Alert type="warning" className="mt-4">
+          Add your skills and work area so customers near you can find and book you.
+        </Alert>
+      )}
+      {editing && <WorkProfileEditor profile={profile} open onClose={() => setEditing(false)} />}
+      <p className="mt-3 flex items-center gap-1 text-sm text-navy-600">
+        Starting charge:{" "}
+        <b className="inline-flex items-center">
+          {profile.visitCharge ? (
+            <>
+              <IndianRupee className="h-3.5 w-3.5" />
+              {profile.visitCharge}
+            </>
+          ) : (
+            "on inspection"
+          )}
+        </b>
+      </p>
       {skills.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-2">
           {skills.map((t) => (

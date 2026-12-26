@@ -29,6 +29,8 @@ export type UserProfile = {
   skills?: string[];
   /** where the worker takes jobs: centre point + radius */
   workArea?: { lat: number; lng: number; label: string; radiusKm: number };
+  /** worker's starting / visiting charge in ₹ (null = on inspection) */
+  visitCharge?: number | null;
   experience?: string;
   about?: string;
   subscription: Subscription;
