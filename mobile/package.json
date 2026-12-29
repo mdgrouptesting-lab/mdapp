@@ -41,6 +41,15 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
-    "typescript": "^7.1.2"
+    "typescript": "~6.0.3"
+  },
+  "expo": {
+    "autolinking": {
+      "exclude": [
+        "react-native-worklets",
+        "react-native-reanimated",
+        "react-native-gesture-handler"
+      ]
+    }
   }
 }

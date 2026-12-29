@@ -27,7 +27,7 @@ type Props = { value: GeoPoint | null; onChange: (p: GeoPoint) => void; /** draw
 
 /** Pick a Tripura town, use the phone's location, or tap the map. */
 export function MapPicker({ value, onChange, radiusKm, s }: Props) {
-  const web = useRef<WebView>(null);
+  const web = useRef<WebView<object>>(null);
   const [ready, setReady] = useState(false);
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState("");

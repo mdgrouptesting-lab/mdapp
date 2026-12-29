@@ -33,6 +33,8 @@ eas build --platform android --profile production           # AAB for the Play S
 
 - APK size: each APK holds one processor type, unused code is removed and the contents are compressed (`eas.json`, `app.json`).
   Import icons from `@/lib/icons`, never from `lucide-react-native`, or the whole icon library is packed in.
+- `package.json` keeps `react-native-worklets`, `reanimated` and `gesture-handler` out of the native build: expo-router installs them, the app
+  does not use them, and the installed worklets version breaks the Android build. To use one, install it with `npx expo install` and remove it from `exclude`.
 - `src/lib/{availability,config,services,team,trades,types,utils,workTypes}.ts` and `src/lib/content/*` are copies of
   the website's files. If you change prices, trades or time slots there, copy the file here too.
 - Services, phone number and WhatsApp are read live from `/api/content` (Admin → Website Content).

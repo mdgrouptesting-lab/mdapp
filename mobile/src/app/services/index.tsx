@@ -1,5 +1,5 @@
 import { Check, ChevronRight } from "@/lib/icons";
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import { ScrollView, View } from "react-native";
 import { useSiteContent } from "@/components/ContentProvider";
 import { ServiceIcon } from "@/components/ServiceIcon";
@@ -13,7 +13,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export default function Services() {
   const categories = useSiteContent().services.categories;
   const [filter, setFilter] = useState("all");
-  const list = useRef<ScrollView>(null);
+  const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const shown = filter === "all" ? categories : categories.filter((c) => c.slug === filter);
 
   return (
