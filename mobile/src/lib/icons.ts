@@ -46,7 +46,6 @@ export { default as Flame } from "lucide-react-native/icons/flame";
 export { default as FlaskConical } from "lucide-react-native/icons/flask-conical";
 export { default as Flower2 } from "lucide-react-native/icons/flower-2";
 export { default as Frame } from "lucide-react-native/icons/frame";
-
 export { default as Hammer } from "lucide-react-native/icons/hammer";
 export { default as Hand } from "lucide-react-native/icons/hand";
 export { default as HardHat } from "lucide-react-native/icons/hard-hat";
@@ -109,3 +108,4 @@ export { default as Waves } from "lucide-react-native/icons/waves";
 export { default as Wrench } from "lucide-react-native/icons/wrench";
 export { default as X } from "lucide-react-native/icons/x";
 export { default as Zap } from "lucide-react-native/icons/zap";
+export { default as Grid2x2 } from "lucide-react-native/icons/grid-2-x-2";
