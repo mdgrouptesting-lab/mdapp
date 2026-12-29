@@ -70,7 +70,7 @@ export function PwaAdminShell({ children }: { children: React.ReactNode }) {
   const items = isMain ? [...nav, { href: "/pwa-admin/logins", label: "Logins", Icon: KeyRound }] : nav;
 
   if (user === null) return <Login error={error} />;
-  if (!user || session?.me.uid !== user.uid)
+  if (!user || !session || session.me.uid !== user.uid)
     return (
       <div className="grid min-h-screen place-items-center bg-teal-950 p-6 text-center text-white">
         {error && user ? (

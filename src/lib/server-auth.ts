@@ -58,7 +58,7 @@ export async function requirePwaAdmin(req: Request) {
   const [snap, profile] = await Promise.all([adminDb().collection("pwaAdmins").doc(user.uid).get(), getProfile(user.uid)]);
   const main = profile?.role === "admin";
   if (!main && !snap.exists) throw new HttpError(403, "This is not a PWA admin login. A main admin can create one on the website: Admin → App → Logins.");
-  return { uid: user.uid, email: user.email || "", name: String((main ? profile.name : snap.data()?.name) || "Admin"), main };
+  return { uid: user.uid, email: user.email || "", name: String((main ? profile?.name : snap.data()?.name) || "Admin"), main };
 }
 
 /** Firestore data with every timestamp as milliseconds, ready for JSON. */
