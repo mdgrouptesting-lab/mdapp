@@ -10,8 +10,10 @@ import { WebsiteSettingsNav } from "./WebsiteSettingsNav";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { cn } from "@/lib/utils";
 
+export type AdminNavItem = { href: string; label: string; Icon: LucideIcon };
+
 /** "website-settings" is the group with all website pages, see WebsiteSettingsNav */
-const nav: ("website-settings" | { href: string; label: string; Icon: LucideIcon })[] = [
+const websiteNav: ("website-settings" | AdminNavItem)[] = [
   { href: "/admin-main", label: "Dashboard", Icon: LayoutDashboard },
   { href: "/admin-main/enquiries", label: "Enquiries", Icon: Inbox },
   { href: "/admin-main/requests", label: "Service Requests", Icon: ClipboardList },
@@ -23,7 +25,9 @@ const nav: ("website-settings" | { href: string; label: string; Icon: LucideIcon
   { href: "/admin-main/team", label: "Admins & Roles", Icon: ShieldCheck },
 ];
 
-export function AdminShell({ children }: { children: React.ReactNode }) {
+/** The main admin's sidebar. With `appNav` it shows the app's menu under the toggle instead of the website's; the rest stays the same. */
+export function AdminShell({ children, appNav }: { children: React.ReactNode; appNav?: AdminNavItem[] }) {
+  const nav = appNav ?? websiteNav;
   const pathname = usePathname();
   const router = useRouter();
   const { profile, logout } = useAuth();
@@ -34,8 +38,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <div className="flex h-20 items-center px-6">
         <Logo light />
       </div>
-      <AdminToggle side="website" className="mx-4 mb-4" />
-      <p className="px-6 pb-2 text-[10px] font-bold uppercase tracking-[.2em] text-navy-400">Main website admin</p>
+      <AdminToggle side={appNav ? "app" : "website"} className="mx-4 mb-4" />
+      <p className="px-6 pb-2 text-[10px] font-bold uppercase tracking-[.2em] text-navy-400">{appNav ? "App admin" : "Main website admin"}</p>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3">
         {nav.map((item) => {
           if (item === "website-settings")
@@ -45,7 +49,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </Suspense>
             );
           const { href, label, Icon } = item;
-          const active = href === "/admin-main" ? pathname === href : pathname.startsWith(href);
+          const active = href === "/admin-main" || href === "/pwa-admin" ? pathname === href : pathname.startsWith(href);
           return (
             <Link key={href} href={href} onClick={() => setOpen(false)} className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition", active ? "bg-gradient-to-r from-brand-400 to-brand-600 text-white shadow-glow" : "text-navy-200 hover:bg-white/5 hover:text-white")}>
               <Icon className="h-5 w-5" /> {label}
@@ -90,7 +94,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <button onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu className="h-6 w-6" />
           </button>
-          <span className="font-display font-bold">Main Website Admin</span>
+          <span className="font-display font-bold">{appNav ? "App Admin" : "Main Website Admin"}</span>
         </header>
         <main className="p-4 md:p-8">{children}</main>
       </div>

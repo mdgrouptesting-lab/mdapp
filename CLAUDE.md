@@ -13,7 +13,7 @@ They share one domain, one codebase and one Firebase project, but the use case a
 - Do not mix one admin's shell, login form, pages or navigation in the other. The PWA links only to `/pwa-admin`.
 - Anything a customer sends from the PWA must reach the PWA admin only; anything from the website, the main admin only.
 - The main admin opens only on the website. Inside the PWA or the Android app it is blocked (`WebsiteOnly`); those offer only `/pwa-admin`.
-- On the website, main admins switch between the two panels with the Website / App toggle (`AdminToggle`), without a second login. Each side shows only its own settings. PWA admins never see the toggle or the website side, and inside the app only a PWA admin login works.
+- On the website, main admins switch between the two panels with the Website / App toggle (`AdminToggle`), without a second login. For them the sidebar stays the same on both sides (`AdminShell`); only the menu under the toggle and the page change. PWA admins keep their own `PwaAdminShell` look. Each side shows only its own settings. PWA admins never see the toggle or the website side, and inside the app only a PWA admin login works.
 - In the main admin, everything that edits the website itself is in the sidebar group "Website Settings".
 - A design change asked for one side must not change the other.
 
