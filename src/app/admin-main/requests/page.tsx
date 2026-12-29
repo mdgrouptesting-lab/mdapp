@@ -24,6 +24,7 @@ export default function RequestsPage() {
   const list = useMemo(
     () =>
       (data || []).filter((r) => {
+        if (r.source === "pwa") return false; // handled in the PWA admin
         const okStatus = filter === "all" ? true : filter === "open" ? !["completed", "cancelled"].includes(r.status) : r.status === filter;
         const okQ = !q || `${r.clientName} ${r.clientPhone} ${r.problem} ${r.address}`.toLowerCase().includes(q.toLowerCase());
         return okStatus && okQ;

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, Lock, Send } from "lucide-react";
+import { isAppMode } from "@/lib/appMode";
 import { isValidIndianPhone } from "@/lib/utils";
 import { Spinner } from "@/components/ui/Spinner";
 import { Alert } from "@/components/ui/Alert";
@@ -34,7 +35,7 @@ export function EnquiryForm({ compact = false, defaultService = "", lockService 
     if (!isValidIndianPhone(form.phone)) return setError("Please enter a valid 10-digit mobile number");
     setLoading(true);
     try {
-      const res = await fetch("/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const res = await fetch("/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, source: isAppMode() ? "pwa" : "web" }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not send enquiry");
       setDone(true);

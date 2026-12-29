@@ -43,7 +43,7 @@ async function uploadPhoto(file: File): Promise<string> {
 }
 
 /** Web app: request a home-service worker for one trade (separate from the website's booking form). */
-export function HomeRequestForm({ trade }: { trade: Trade }) {
+export function HomeRequestForm({ trade, service }: { trade: Trade; service?: string }) {
   const { profile } = useAuth();
   const info = useSiteInfo();
   const [f, setF] = useState({ name: profile?.name ?? "", phone: profile?.phone ?? "", address: profile?.address ?? "", problem: "", when: whenOptions[0], website: "" });
@@ -81,7 +81,7 @@ export function HomeRequestForm({ trade }: { trade: Trade }) {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       const user = firebaseConfigured ? fbAuth().currentUser : null;
       if (user) headers.Authorization = `Bearer ${await user.getIdToken()}`;
-      const res = await fetch("/api/home-requests", { method: "POST", headers, body: JSON.stringify({ ...f, trade: trade.slug, location, photos: urls }) });
+      const res = await fetch("/api/home-requests", { method: "POST", headers, body: JSON.stringify({ ...f, ...(service ? { service } : { trade: trade.slug }), location, photos: urls }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Could not send your request");
       setDoneArea(location ?? savedArea());
@@ -97,7 +97,7 @@ export function HomeRequestForm({ trade }: { trade: Trade }) {
     <div className="relative isolate overflow-hidden rounded-b-[32px] px-5 pb-6 pt-5 text-white">
       <TradeTileArt trade={trade} index={Math.max(0, trades.findIndex((t) => t.slug === trade.slug))} />
       <div className="relative mt-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-white/80">Home service request</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-white/80">{service ? "MD Group service" : "Home service request"}</p>
         <h1 className="mt-1 text-2xl font-bold leading-tight">{trade.title}</h1>
         <p className="mt-1 text-sm text-white/85">{trade.short}</p>
       </div>
@@ -115,7 +115,7 @@ export function HomeRequestForm({ trade }: { trade: Trade }) {
           <h2 className="mt-4 text-xl font-bold">Request sent!</h2>
           <p className="mt-2 text-navy-500">MD Group will call you on <b>{f.phone}</b> shortly to confirm the visit.</p>
           <p className="mt-3 font-mono text-xs text-navy-400">Request no. {doneId.slice(0, 8).toUpperCase()}</p>
-          <AvailabilityEstimate trade={trade} area={doneArea} className="mt-5 bg-navy-50/60 shadow-none" />
+          {!service && <AvailabilityEstimate trade={trade} area={doneArea} className="mt-5 bg-navy-50/60 shadow-none" />}
           <div className="mt-6 grid gap-2">
             <Link href="/home" className="btn-primary">
               Back to home solutions
@@ -137,8 +137,8 @@ export function HomeRequestForm({ trade }: { trade: Trade }) {
         <input type="text" name="website" value={f.website} onChange={set("website")} className="hidden" tabIndex={-1} autoComplete="off" />
         <div className="space-y-4 rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(13,27,56,.12)]">
           <div>
-            <label className="label">What is the problem? *</label>
-            <textarea className="input min-h-[110px] resize-y" required value={f.problem} onChange={set("problem")} placeholder={`Tell us what you need the ${trade.title.toLowerCase()} for…`} />
+            <label className="label">{service ? "What do you need? *" : "What is the problem? *"}</label>
+            <textarea className="input min-h-[110px] resize-y" required value={f.problem} onChange={set("problem")} placeholder={service ? "Tell us about your plot, building or project…" : `Tell us what you need the ${trade.title.toLowerCase()} for…`} />
           </div>
           <div>
             <span className="label">When do you need it?</span>
@@ -154,9 +154,9 @@ export function HomeRequestForm({ trade }: { trade: Trade }) {
 
         <div className="space-y-3 rounded-3xl bg-white p-5 shadow-[0_1px_3px_rgba(13,27,56,.12)]">
           <p className="flex items-center gap-2 font-semibold text-navy-900">
-            <Camera className="h-5 w-5 text-brand-500" /> Photos of the problem
+            <Camera className="h-5 w-5 text-brand-500" /> {service ? "Photos of the place" : "Photos of the problem"}
           </p>
-          <p className="-mt-1 text-sm text-navy-500">Optional — a photo of the damaged area helps us send the right worker with the right tools.</p>
+          <p className="-mt-1 text-sm text-navy-500">{service ? "Optional — photos of the site help us prepare." : "Optional — a photo of the damaged area helps us send the right worker with the right tools."}</p>
           <ImagePicker files={photos} onChange={setPhotos} max={4} label="Add photo" />
         </div>
 

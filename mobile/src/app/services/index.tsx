@@ -62,7 +62,7 @@ export default function Services() {
               <View style={[tw`rounded-3xl bg-white`, { boxShadow: shadow.tiny }]}>
                 <View style={tw`overflow-hidden rounded-3xl`}>
                   {category.subsections.map((sub, i) => (
-                    <Tap key={sub.slug} onPress={() => push(`/booking?service=${sub.slug}`)} s={`flex-row items-center px-4 py-3 ${i ? "border-t border-navy-50" : ""}`} style={{ gap: 16 }}>
+                    <Tap key={sub.slug} onPress={() => push(`/home/request?service=${encodeURIComponent(sub.slug)}`)} s={`flex-row items-center px-4 py-3 ${i ? "border-t border-navy-50" : ""}`} style={{ gap: 16 }}>
                       <View style={tw`h-10 w-10 items-center justify-center rounded-xl bg-navy-50`}>
                         <T s="font-mono text-xs font-bold text-navy-600">{pad(i + 1)}</T>
                       </View>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ArrowUpRight, MapPin, MessageCircle, Pencil, Phone, ShieldCheck, Sparkles, Timer, Users, X } from "lucide-react";
 import { useSiteInfo } from "@/components/content/SiteContentProvider";
+import { CompanyServices } from "@/components/app/CompanyServices";
 import { TradeBadge, TradeTileArt } from "@/components/trades/TradeArt";
 import { loadHomeArea, saveHomeArea } from "@/lib/homeArea";
 import { trades, type GeoPoint, type TradeCounts } from "@/lib/trades";
@@ -144,6 +145,8 @@ export function HomeSolutions() {
           </>
         )}
       </section>
+
+      <CompanyServices />
 
       {/* ---------- 2. filter by work ---------- */}
       <section className="pt-5">

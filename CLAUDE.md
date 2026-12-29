@@ -1,0 +1,20 @@
+# MD Group — project rules
+
+## STRICT: the main website and the PWA are two different products
+They share one domain, one codebase and one Firebase project, but the use case and the interface are totally different. Never merge them.
+
+| | Main website | PWA (app mode, `html.app-mode`) and `mobile/` |
+|---|---|---|
+| Purpose | Company website: services, about, enquiries | Customers find help at home, workers find jobs |
+| Admin | `/admin-main` (`src/app/admin-main`, `requireAdmin`) | `/pwa-admin` (`src/app/pwa-admin`, `requirePwaAdmin`) |
+| Admin logins | `users/{uid}.role == "admin"` | `pwaAdmins/{uid}` — own accounts and own sign-in session |
+| Requests | `enquiries`, `serviceRequests` with `source: "web"` | `homeRequests`, `bookings`, `serviceRequests` with `source: "pwa"` |
+
+- Do not reuse one admin's shell, login, pages or navigation in the other. The PWA links only to `/pwa-admin`.
+- Anything a customer sends from the PWA must reach the PWA admin only; anything from the website, the main admin only.
+- A design change asked for one side must not change the other.
+
+## Services
+- `src/lib/trades.ts`: home trades. Shown to customers AND offered as worker skills.
+- MD Group's own services with sub-services (Surveying, Planning, Construction, Soil Testing, Interior): customers only, never in worker screens.
+- The React Native app in `mobile/` mirrors the PWA; copy changes there too.

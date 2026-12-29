@@ -1,5 +1,5 @@
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { Eye, EyeOff } from "lucide-react-native";
+import { Eye, EyeOff, ShieldCheck } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { auth } from "@/lib/firebase";
@@ -67,3 +67,6 @@ export function registerError(e: unknown) {
   const code = (e as { code?: string })?.code;
   return code ? FIREBASE_ERRORS[code] || "Registration failed. Please try again." : e instanceof Error ? e.message : "Registration failed";
 }
+
+/** Opens the PWA admin, which asks for its own email and password. */
+export const AdminLogin = () => <Btn v="outline" size="sm" icon={ShieldCheck} label="Admin login" onPress={() => push("/pwa-admin")} s="self-center" />;

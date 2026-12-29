@@ -149,7 +149,7 @@ export async function POST(req: Request) {
       Problem: problem,
       Suggestions: data.suggestions || "—",
       "Preferred time": [data.preferredDate, data.timeSlot].filter(Boolean).join(" · "),
-    }, data.photos);
+    }, data.photos, "/pwa-admin");
     return Response.json({ ok: true, id: ref.id });
   } catch (e) {
     return errorResponse(e);

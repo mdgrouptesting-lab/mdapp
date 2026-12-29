@@ -7,6 +7,17 @@ const nextConfig = {
       { protocol: "https", hostname: "*.firebasestorage.app" },
     ],
   },
+  // the main website and the PWA each have their own admin panel
+  async redirects() {
+    return [
+      { source: "/admin", destination: "/admin-main", permanent: false },
+      { source: "/admin/main", destination: "/admin-main", permanent: false },
+      { source: "/admin/home-requests", destination: "/pwa-admin/requests", permanent: false },
+      { source: "/admin/:path*", destination: "/admin-main/:path*", permanent: false },
+      { source: "/pwa/admin", destination: "/pwa-admin", permanent: false },
+      { source: "/pwaadmin", destination: "/pwa-admin", permanent: false },
+    ];
+  },
   serverExternalPackages: ["firebase-admin", "razorpay", "nodemailer"],
 };
 

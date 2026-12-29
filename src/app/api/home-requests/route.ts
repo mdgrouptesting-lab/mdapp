@@ -2,7 +2,9 @@ import { FieldValue } from "firebase-admin/firestore";
 import { adminAuth, adminDb } from "@/lib/firebase-admin";
 import { notifyCompany } from "@/lib/mail";
 import { errorResponse, HttpError } from "@/lib/server-auth";
-import { isValidPoint, tradeBySlug } from "@/lib/trades";
+import { findSubsection, subsectionLabel } from "@/lib/content/helpers";
+import { getSiteContent } from "@/lib/content/server";
+import { COMPANY_SERVICE, isValidPoint, tradeBySlug } from "@/lib/trades";
 import { isValidIndianPhone } from "@/lib/utils";
 
 export const runtime = "nodejs";
@@ -19,11 +21,14 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => ({}));
     if (body.website) return Response.json({ ok: true }); // honeypot for bots
 
-    const trade = tradeBySlug(clip(body.trade, 40));
+    // either a home trade (workers see it) or one of MD Group's own services (only the PWA admin sees it)
+    const company = body.service ? findSubsection((await getSiteContent()).services, clip(body.service, 120)) : undefined;
+    const trade = company ? { slug: COMPANY_SERVICE, title: subsectionLabel(company.category, company.subsection) } : tradeBySlug(clip(body.trade, 40));
     if (!trade) throw new HttpError(400, "Please choose a service");
     const data: Record<string, unknown> = {
       trade: trade.slug,
       tradeTitle: trade.title,
+      service: company?.subsection.slug ?? null,
       name: clip(body.name, 80),
       phone: clip(body.phone, 20),
       address: clip(body.address, 300),
@@ -57,7 +62,7 @@ export async function POST(req: Request) {
       When: data.when as string,
       Map: where ? `https://maps.google.com/?q=${where.lat},${where.lng}` : "—",
       Photos: String((data.photos as string[]).length || "—"),
-    }, data.photos as string[]);
+    }, data.photos as string[], "/pwa-admin");
 
     return Response.json({ ok: true, id: ref.id });
   } catch (e) {

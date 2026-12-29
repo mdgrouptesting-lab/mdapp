@@ -41,10 +41,31 @@ export function errorResponse(e: unknown) {
   return Response.json({ error: message }, { status });
 }
 
-/** Signed-in user whose profile role is admin, or a 401/403 error. */
+/** Signed-in user whose profile role is admin (main website admin), or a 401/403 error. */
 export async function requireAdmin(req: Request) {
   const user = await requireUser(req);
   const profile = await getProfile(user.uid);
   if (profile?.role !== "admin") throw new HttpError(403, "Admins only");
   return user;
+}
+
+/**
+ * Signed-in PWA admin, or a 401/403 error. PWA admins live in `pwaAdmins/{uid}` and are never main website
+ * admins (and the other way round) — the two panels do not share logins.
+ */
+export async function requirePwaAdmin(req: Request) {
+  const user = await requireUser(req);
+  const snap = await adminDb().collection("pwaAdmins").doc(user.uid).get();
+  if (!snap.exists) throw new HttpError(403, "This is not a PWA admin login. Create one in the main website admin under PWA Admin Logins.");
+  if ((await getProfile(user.uid))?.role === "admin") throw new HttpError(403, "Main website admins need a separate login for the PWA admin.");
+  return { uid: user.uid, email: user.email || "", name: String(snap.data()?.name || "PWA admin") };
+}
+
+/** Firestore data with every timestamp as milliseconds, ready for JSON. */
+export function plain(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(plain);
+  if (!v || typeof v !== "object") return v;
+  const t = v as { toMillis?: () => number };
+  if (typeof t.toMillis === "function") return t.toMillis();
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)]));
 }

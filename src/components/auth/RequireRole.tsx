@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "./AuthProvider";
+import { isAppMode } from "@/lib/appMode";
 import type { Role } from "@/lib/types";
 import { Spinner } from "@/components/ui/Spinner";
 
@@ -15,7 +16,7 @@ export function RequireRole({ roles, children }: { roles: Role[]; children: Reac
   useEffect(() => {
     if (loading) return;
     if (!user) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-    else if (profile && !roles.includes(profile.role)) router.replace(profile.role === "admin" ? "/admin" : "/dashboard");
+    else if (profile && !roles.includes(profile.role)) router.replace(profile.role === "admin" ? (isAppMode() ? "/pwa-admin" : "/admin-main") : "/dashboard");
   }, [loading, user, profile, roles, router, pathname]);
 
   if (loading || !user) return <FullPageLoader />;

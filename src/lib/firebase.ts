@@ -1,6 +1,6 @@
 "use client";
 
-import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
+import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL, type FirebaseStorage } from "firebase/storage";
@@ -16,14 +16,14 @@ const firebaseConfig = {
 
 export const firebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 
-let _app: FirebaseApp | undefined;
-function app() {
-  if (!_app) _app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-  return _app;
-}
+const PWA_ADMIN = "pwa-admin";
+const appNamed = (name = "[DEFAULT]"): FirebaseApp => getApps().find((a) => a.name === name) ?? initializeApp(firebaseConfig, name);
+const app = () => appNamed();
 
 /* Lazy getters so the site still builds/renders before .env is filled in. */
 export const fbAuth = (): Auth => getAuth(app());
+/** The PWA admin has its own sign-in session, separate from customers, workers and the main website admin. */
+export const fbPwaAdminAuth = (): Auth => getAuth(appNamed(PWA_ADMIN));
 export const fbDb = (): Firestore => getFirestore(app());
 export const fbStorage = (): FirebaseStorage => getStorage(app());
 
@@ -40,8 +40,8 @@ export async function uploadImage(file: File, folder: string): Promise<string> {
 }
 
 /** fetch() wrapper that attaches the signed-in user's Firebase ID token. */
-export async function authedFetch(input: string, init: RequestInit = {}) {
-  const user = fbAuth().currentUser;
+export async function authedFetch(input: string, init: RequestInit = {}, auth: Auth = fbAuth()) {
+  const user = auth.currentUser;
   if (!user) throw new Error("Please log in first");
   const token = await user.getIdToken();
   const res = await fetch(input, {
@@ -52,3 +52,6 @@ export async function authedFetch(input: string, init: RequestInit = {}) {
   if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
   return data;
 }
+
+/** authedFetch() with the PWA admin's own session. */
+export const pwaAdminFetch = (input: string, init: RequestInit = {}) => authedFetch(input, init, fbPwaAdminAuth());

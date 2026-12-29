@@ -34,6 +34,8 @@ export async function POST(req: Request) {
       description: clip(body.description, 2000),
       preferredTime: clip(body.preferredTime, 60),
       images,
+      /** reports from the PWA are handled in the PWA admin only */
+      source: body.source === "pwa" ? "pwa" : "web",
       status: "new",
       assignedWorkerId: null,
       assignedWorkerName: null,
@@ -61,6 +63,7 @@ export async function POST(req: Request) {
         "Request ID": ref.id,
       },
       images,
+      data.source === "pwa" ? "/pwa-admin" : "/admin-main",
     );
     return Response.json({ ok: true, id: ref.id });
   } catch (e) {

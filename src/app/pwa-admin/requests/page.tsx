@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Clock, MapPin, Phone, RefreshCw } from "lucide-react";
-import { Empty, PageTitle } from "@/components/admin/AdminShell";
+import { Empty, PageTitle } from "@/components/pwa-admin/ui";
 import { TradeBadge } from "@/components/trades/TradeArt";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
-import { authedFetch } from "@/lib/firebase";
-import { tradeBySlug, trades } from "@/lib/trades";
+import { pwaAdminFetch } from "@/lib/firebase";
+import { COMPANY_SERVICE, tradeBySlug, trades } from "@/lib/trades";
 import { cn, formatDate } from "@/lib/utils";
 
 type HomeRequest = {
@@ -37,7 +37,7 @@ export default function HomeRequestsPage() {
 
   const load = useCallback(() => {
     setError("");
-    authedFetch("/api/admin/home-requests")
+    pwaAdminFetch("/api/pwa-admin/requests")
       .then((d: { items: HomeRequest[] }) => setItems(d.items))
       .catch((e) => {
         setError(e instanceof Error ? e.message : "Could not load requests");
@@ -50,7 +50,7 @@ export default function HomeRequestsPage() {
   async function update(id: string, patch: Partial<Pick<HomeRequest, "status" | "adminNote">>) {
     setItems((list) => list?.map((r) => (r.id === id ? { ...r, ...patch } : r)) ?? list);
     try {
-      await authedFetch("/api/admin/home-requests", { method: "PATCH", body: JSON.stringify({ id, ...patch }) });
+      await pwaAdminFetch("/api/pwa-admin/requests", { method: "PATCH", body: JSON.stringify({ id, ...patch }) });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Update failed");
       load();
@@ -62,8 +62,8 @@ export default function HomeRequestsPage() {
   return (
     <div className="max-w-5xl">
       <PageTitle
-        title="Home requests"
-        subtitle="Requests from the web app's Home Solutions screen."
+        title="Service requests"
+        subtitle="Home solutions, MD Group services and site visits requested in the app."
         action={
           <button onClick={load} className="btn-outline btn-sm">
             <RefreshCw className="h-4 w-4" /> Refresh
@@ -81,6 +81,7 @@ export default function HomeRequestsPage() {
         </select>
         <select className="input h-10 w-auto py-0 text-sm" value={trade} onChange={(e) => setTrade(e.target.value)}>
           <option value="all">All services</option>
+          <option value={COMPANY_SERVICE}>MD Group services</option>
           {trades.map((t) => (
             <option key={t.slug} value={t.slug}>
               {t.title}
@@ -92,7 +93,7 @@ export default function HomeRequestsPage() {
       {items === null ? (
         <Empty text="Loading…" />
       ) : shown.length === 0 ? (
-        <Empty text="No home requests yet." />
+        <Empty text="No requests yet." />
       ) : (
         <ul className="space-y-4">
           {shown.map((r) => {

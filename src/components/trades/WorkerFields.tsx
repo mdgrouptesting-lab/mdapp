@@ -5,7 +5,7 @@ import { experienceOptions, radiusOptions, trades } from "@/lib/trades";
 import { cn } from "@/lib/utils";
 import { TradeBadge } from "./TradeArt";
 
-/** Tap-to-select skill tiles (the 10 trades). */
+/** Tap-to-select skill tiles (all home trades). */
 export function SkillPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const toggle = (slug: string) => onChange(value.includes(slug) ? value.filter((x) => x !== slug) : [...value, slug]);
   return (

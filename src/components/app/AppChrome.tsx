@@ -47,7 +47,7 @@ function useRoleGuard(pathname: string) {
 function useDestinations(): Destination[] {
   const { profile } = useAuth();
   if (profile?.role === "worker") return workerDestinations;
-  const accountHref = profile ? (profile.role === "admin" ? "/admin" : "/dashboard") : "/login";
+  const accountHref = profile ? (profile.role === "admin" ? "/pwa-admin" : "/dashboard") : "/login";
   return [
     { href: "/home", label: "Home", Icon: Home, match: (p) => p.startsWith("/home") },
     { href: "/services", label: "Services", Icon: LayoutGrid, match: (p) => p.startsWith("/services") },
@@ -57,7 +57,7 @@ function useDestinations(): Destination[] {
       href: accountHref,
       label: "Account",
       Icon: UserRound,
-      match: (p) => ["/dashboard", "/login", "/register", "/admin", "/membership"].some((r) => p.startsWith(r)),
+      match: (p) => ["/dashboard", "/login", "/register", "/membership"].some((r) => p.startsWith(r)),
     },
   ];
 }
@@ -198,7 +198,7 @@ export function AppChrome({ bottomNav = true }: { bottomNav?: boolean }) {
             <Phone className="relative h-[22px] w-[22px]" />
           </a>
           <Link
-            href={profile ? (profile.role === "admin" ? "/admin" : profile.role === "worker" ? "/dashboard/profile" : "/dashboard") : "/login"}
+            href={profile ? (profile.role === "admin" ? "/pwa-admin" : profile.role === "worker" ? "/dashboard/profile" : "/dashboard") : "/login"}
             data-ripple
             aria-label="Account"
             className="grid h-12 w-12 shrink-0 place-items-center rounded-full"

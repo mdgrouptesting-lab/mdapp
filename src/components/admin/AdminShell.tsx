@@ -3,23 +3,23 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { ClipboardList, CreditCard, FileText, Globe, HardHat, House, Inbox, LayoutDashboard, LogOut, Menu, PanelsTopLeft, ShieldCheck, Tags, Users, X } from "lucide-react";
+import { ClipboardList, CreditCard, FileText, Globe, HardHat, Inbox, LayoutDashboard, LogOut, Menu, PanelsTopLeft, ShieldCheck, Smartphone, Tags, Users, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { cn } from "@/lib/utils";
 
 const nav = [
-  { href: "/admin", label: "Dashboard", Icon: LayoutDashboard },
-  { href: "/admin/enquiries", label: "Enquiries", Icon: Inbox },
-  { href: "/admin/requests", label: "Service Requests", Icon: ClipboardList },
-  { href: "/admin/home-requests", label: "Home Requests", Icon: House },
-  { href: "/admin/clients", label: "Clients", Icon: Users },
-  { href: "/admin/workers", label: "Workers", Icon: HardHat },
-  { href: "/admin/payments", label: "Payments", Icon: CreditCard },
-  { href: "/admin/content", label: "Website Content", Icon: PanelsTopLeft },
-  { href: "/admin/blog", label: "Blog Posts", Icon: FileText },
-  { href: "/admin/work-types", label: "Work Types", Icon: Tags },
-  { href: "/admin/team", label: "Admins & Roles", Icon: ShieldCheck },
+  { href: "/admin-main", label: "Dashboard", Icon: LayoutDashboard },
+  { href: "/admin-main/enquiries", label: "Enquiries", Icon: Inbox },
+  { href: "/admin-main/requests", label: "Service Requests", Icon: ClipboardList },
+  { href: "/admin-main/clients", label: "Clients", Icon: Users },
+  { href: "/admin-main/workers", label: "Workers", Icon: HardHat },
+  { href: "/admin-main/payments", label: "Payments", Icon: CreditCard },
+  { href: "/admin-main/content", label: "Website Content", Icon: PanelsTopLeft },
+  { href: "/admin-main/blog", label: "Blog Posts", Icon: FileText },
+  { href: "/admin-main/work-types", label: "Work Types", Icon: Tags },
+  { href: "/admin-main/team", label: "Admins & Roles", Icon: ShieldCheck },
+  { href: "/admin-main/pwa-admins", label: "PWA Admin Logins", Icon: Smartphone },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -33,10 +33,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <div className="flex h-20 items-center px-6">
         <Logo light />
       </div>
-      <p className="px-6 pb-2 text-[10px] font-bold uppercase tracking-[.2em] text-navy-400">Admin panel</p>
+      <p className="px-6 pb-2 text-[10px] font-bold uppercase tracking-[.2em] text-navy-400">Main website admin</p>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3">
         {nav.map(({ href, label, Icon }) => {
-          const active = href === "/admin" ? pathname === href : pathname.startsWith(href);
+          const active = href === "/admin-main" ? pathname === href : pathname.startsWith(href);
           return (
             <Link key={href} href={href} onClick={() => setOpen(false)} className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition", active ? "bg-gradient-to-r from-brand-400 to-brand-600 text-white shadow-glow" : "text-navy-200 hover:bg-white/5 hover:text-white")}>
               <Icon className="h-5 w-5" /> {label}
@@ -81,7 +81,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <button onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu className="h-6 w-6" />
           </button>
-          <span className="font-display font-bold">MD Group Admin</span>
+          <span className="font-display font-bold">Main Website Admin</span>
         </header>
         <main className="p-4 md:p-8">{children}</main>
       </div>

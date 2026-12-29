@@ -45,10 +45,10 @@ function useDestinations(): Destination[] {
     { href: "/services", label: "Services", Icon: LayoutGrid, match: (p) => p.startsWith("/services") },
     { href: "/booking", label: "Book", Icon: CalendarCheck, match: (p) => p.startsWith("/booking") },
     { href: "/blog", label: "Updates", Icon: Newspaper, match: (p) => p.startsWith("/blog") },
-    { href: accountHref(profile?.role), label: "Account", Icon: UserRound, match: (p) => under(p, ["/dashboard", "/login", "/register", "/admin"]) },
+    { href: accountHref(profile?.role), label: "Account", Icon: UserRound, match: (p) => under(p, ["/dashboard", "/login", "/register"]) },
   ];
 }
-const accountHref = (role?: string) => (role === "admin" ? "/admin" : role === "worker" ? "/dashboard/profile" : role === "client" ? "/dashboard/client" : "/login");
+const accountHref = (role?: string) => (role === "admin" ? "/pwa-admin" : role === "worker" ? "/dashboard/profile" : role === "client" ? "/dashboard/client" : "/login");
 
 const exactTitles: Record<string, string> = {
   "/home": "Home solutions",
@@ -67,10 +67,10 @@ const exactTitles: Record<string, string> = {
   "/dashboard/worker/requests": "Job requests",
   "/dashboard/worker/calendar": "My calendar",
   "/dashboard/profile": "Profile",
-  "/admin": "Admin",
+  "/pwa-admin": "PWA Admin",
 };
 /** Screens that are a top-level destination show the app logo instead of a back arrow. */
-const rootScreens = new Set(["/home", "/services", "/booking", "/blog", "/login", "/dashboard", "/dashboard/client", "/dashboard/worker", "/dashboard/worker/requests", "/dashboard/worker/calendar", "/dashboard/profile", "/admin"]);
+const rootScreens = new Set(["/home", "/services", "/booking", "/blog", "/login", "/dashboard", "/dashboard/client", "/dashboard/worker", "/dashboard/worker/requests", "/dashboard/worker/calendar", "/dashboard/profile"]);
 
 function titleFor(p: string) {
   if (exactTitles[p]) return exactTitles[p];

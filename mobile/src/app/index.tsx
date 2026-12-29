@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react-native";
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AdminLogin } from "@/components/AuthForms";
 import { useAuth } from "@/components/AuthProvider";
 import { HomeGraphic, WorkGraphic } from "@/components/LandingArt";
 import { Blueprint, Gradient, Ic, LogoMark, Row, T } from "@/components/ui";
@@ -71,6 +72,9 @@ export default function Landing() {
           </Pressable>
         </Row>
       )}
+      <View style={tw`mt-3`}>
+        <AdminLogin />
+      </View>
     </ScrollView>
   );
 }

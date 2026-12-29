@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { siteConfig } from "@/lib/config";
@@ -137,6 +137,11 @@ export function AppLanding() {
           </Link>
         </p>
       )}
+      <p className="mt-3 text-center">
+        <Link href="/pwa-admin" className="inline-flex items-center gap-1.5 rounded-full border border-navy-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-navy-600">
+          <ShieldCheck className="h-3.5 w-3.5" /> Admin login
+        </Link>
+      </p>
     </div>
   );
 }

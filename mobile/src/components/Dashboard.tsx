@@ -41,7 +41,7 @@ export function RequireRole({ roles, children }: { roles: Role[]; children: (pro
   useEffect(() => {
     if (loading || !focused) return;
     if (!user) replace(`/login?next=${encodeURIComponent(pathname)}`);
-    else if (profile && !allowed) replace(profile.role === "admin" ? "/admin" : "/dashboard");
+    else if (profile && !allowed) replace(profile.role === "admin" ? "/pwa-admin" : "/dashboard");
   }, [loading, focused, user, profile, allowed, pathname]);
 
   if (loading || !user) return <FullPageLoader />;

@@ -1,6 +1,6 @@
 import { FieldValue, type Timestamp } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase-admin";
-import { errorResponse, HttpError, requireAdmin } from "@/lib/server-auth";
+import { errorResponse, HttpError, requirePwaAdmin } from "@/lib/server-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +9,7 @@ const STATUSES = ["new", "contacted", "assigned", "completed", "cancelled"] as c
 /** Home-solution requests from the web app, newest first. */
 export async function GET(req: Request) {
   try {
-    await requireAdmin(req);
+    await requirePwaAdmin(req);
     const snap = await adminDb().collection("homeRequests").orderBy("createdAt", "desc").limit(300).get();
     const items = snap.docs.map((d) => {
       const data = d.data();
@@ -24,7 +24,7 @@ export async function GET(req: Request) {
 /** Update status / admin note: { id, status?, adminNote? } */
 export async function PATCH(req: Request) {
   try {
-    const admin = await requireAdmin(req);
+    const admin = await requirePwaAdmin(req);
     const body = await req.json().catch(() => ({}));
     const id = String(body.id || "");
     if (!id) throw new HttpError(400, "Missing request id");

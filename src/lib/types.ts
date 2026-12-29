@@ -72,6 +72,8 @@ export type ServiceRequest = {
   description: string;
   preferredTime?: string;
   images: string[];
+  /** where it was reported — PWA reports are handled in the PWA admin only */
+  source?: "pwa" | "web";
   status: RequestStatus;
   assignedWorkerId?: string | null;
   assignedWorkerName?: string | null;

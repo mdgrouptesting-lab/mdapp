@@ -8,7 +8,7 @@ const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ENTITIES[
  * Sends a notification email to the company if SMTP is configured.
  * Never throws — the record is already saved in Firestore and visible in the Admin panel.
  */
-export async function notifyCompany(subject: string, fields: Record<string, unknown>, images: string[] = []) {
+export async function notifyCompany(subject: string, fields: Record<string, unknown>, images: string[] = [], panel: "/admin-main" | "/pwa-admin" = "/admin-main") {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, COMPANY_NOTIFY_EMAIL } = process.env;
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !COMPANY_NOTIFY_EMAIL) return false;
   try {
@@ -37,7 +37,7 @@ export async function notifyCompany(subject: string, fields: Record<string, unkn
         <h2 style="color:#0d1b38">${esc(subject)}</h2>
         <table style="border-collapse:collapse;width:100%">${rows}</table>
         ${imgs ? `<p style="margin-top:16px"><b>Photos:</b></p><div>${imgs}</div>` : ""}
-        ${site ? `<p style="margin-top:20px"><a href="${esc(site)}/admin" style="background:#f98207;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Open Admin Panel</a></p>` : ""}
+        ${site ? `<p style="margin-top:20px"><a href="${esc(site)}${panel}" style="background:#f98207;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Open Admin Panel</a></p>` : ""}
       </div>`,
     });
     return true;

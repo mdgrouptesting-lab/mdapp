@@ -1,6 +1,7 @@
 import {
-  AirVent, BrickWall, CloudRain, Drill, Droplets, Fan, Flame, Grid2x2, Hammer, HardHat, Layers, Lightbulb, Paintbrush, PaintRoller,
-  Ruler, Snowflake, Sparkles, Umbrella, Wrench, Zap, type LucideIcon,
+  AirVent, AppWindow, BatteryCharging, Boxes, BrickWall, Bug, Building2, Cctv, CloudRain, Construction, Cylinder, Drill, Droplet, Droplets, Fan, Fence, Flame,
+  FlaskConical, Flower2, Frame, Grid2x2, Hammer, HardHat, House, Lamp, Layers, Lightbulb, Link2, Map as MapIcon, MapPin, Paintbrush, PaintRoller, PenTool, Rows3,
+  Ruler, ShieldCheck, Shovel, Snowflake, Sofa, Sparkles, SprayCan, Sun, Toilet, Tractor, Trash2, Umbrella, Warehouse, Waves, Wrench, Zap, type LucideIcon,
 } from "lucide-react-native";
 import { View } from "react-native";
 import { shadow, tw } from "@/lib/tw";
@@ -19,6 +20,29 @@ const art: Record<string, [LucideIcon, LucideIcon]> = {
   "ac-appliance": [AirVent, Snowflake],
   "false-ceiling": [Layers, Fan],
   waterproofing: [Umbrella, CloudRain],
+  cleaning: [SprayCan, Sparkles],
+  "pest-control": [Bug, ShieldCheck],
+  "glass-aluminium": [AppWindow, Frame],
+  borewell: [Waves, Drill],
+  "water-tank": [Cylinder, Droplet],
+  drainage: [Toilet, Waves],
+  gardening: [Shovel, Flower2],
+  cctv: [Cctv, ShieldCheck],
+  solar: [Sun, BatteryCharging],
+  flooring: [Rows3, Ruler],
+  "rod-binder": [Fence, Link2],
+  shuttering: [Boxes, HardHat],
+  roofing: [Warehouse, CloudRain],
+  demolition: [Construction, Trash2],
+  excavation: [Tractor, Shovel],
+  // MD Group's own services, by category icon
+  "svc-map": [MapIcon, MapPin],
+  "svc-ruler": [Ruler, PenTool],
+  "svc-building": [Building2, HardHat],
+  "svc-flask": [FlaskConical, Layers],
+  "svc-layers": [Layers, Shovel],
+  "svc-sofa": [Sofa, Lamp],
+  "svc-home": [House, Hammer],
 };
 const iconsOf = (slug: string) => art[slug] ?? ([Wrench, Sparkles] as const);
 

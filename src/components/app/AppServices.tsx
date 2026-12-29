@@ -63,7 +63,7 @@ export function AppServices() {
             <ul className="overflow-hidden rounded-3xl bg-white shadow-[0_1px_2px_rgba(13,27,56,.12)]">
               {category.subsections.map((sub, i) => (
                 <li key={sub.slug} className="border-b border-navy-50 last:border-b-0">
-                  <Link href={`/booking?service=${sub.slug}`} data-ripple className="flex items-center gap-4 px-4 py-3">
+                  <Link href={`/home/request?service=${encodeURIComponent(sub.slug)}`} data-ripple className="flex items-center gap-4 px-4 py-3">
                     <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-navy-50 font-mono text-xs font-bold text-navy-600">{pad(i + 1)}</span>
                     <span className="relative min-w-0 flex-1">
                       <span className="block truncate text-base font-medium text-navy-900">{sub.title}</span>

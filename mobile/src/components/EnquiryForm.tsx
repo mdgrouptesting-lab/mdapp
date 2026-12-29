@@ -31,7 +31,7 @@ export function EnquiryForm({ service = "" }: { service?: string }) {
     if (!f.requirement.trim()) return setError("Please describe your requirement");
     setBusy(true);
     try {
-      await api("/api/enquiry", { method: "POST", body: f });
+      await api("/api/enquiry", { method: "POST", body: { ...f, source: "pwa" } });
       setDone(true);
       setF(empty);
     } catch (e) {

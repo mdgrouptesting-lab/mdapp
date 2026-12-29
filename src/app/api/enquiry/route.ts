@@ -2,6 +2,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase-admin";
 import { notifyCompany } from "@/lib/mail";
 import { errorResponse, HttpError } from "@/lib/server-auth";
+import { COMPANY_SERVICE } from "@/lib/trades";
 import { isValidIndianPhone } from "@/lib/utils";
 
 export const runtime = "nodejs";
@@ -27,9 +28,14 @@ export async function POST(req: Request) {
     if (!data.address) throw new HttpError(400, "Please enter your address");
     if (!data.requirement) throw new HttpError(400, "Please describe your requirement");
 
+    // PWA enquiries go to the PWA admin's requests, website enquiries to the main admin — never mixed
+    const fromPwa = body.source === "pwa";
+    const record = fromPwa
+      ? { trade: COMPANY_SERVICE, tradeTitle: data.service, name: data.name, phone: data.phone, email: data.email, address: data.address, problem: data.requirement, when: "As soon as possible", photos: [], location: null, uid: null }
+      : data;
     const ref = await adminDb()
-      .collection("enquiries")
-      .add({ ...data, status: "new", createdAt: FieldValue.serverTimestamp() });
+      .collection(fromPwa ? "homeRequests" : "enquiries")
+      .add({ ...record, status: "new", createdAt: FieldValue.serverTimestamp() });
 
     await notifyCompany(`New enquiry: ${data.service} — ${data.name}`, {
       Name: data.name,
@@ -38,7 +44,7 @@ export async function POST(req: Request) {
       Address: data.address,
       Service: data.service,
       Requirement: data.requirement,
-    });
+    }, [], fromPwa ? "/pwa-admin" : "/admin-main");
 
     return Response.json({ ok: true, id: ref.id });
   } catch (e) {

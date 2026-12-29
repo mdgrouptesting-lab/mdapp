@@ -40,7 +40,7 @@ export function Navbar() {
   }, [pathname]);
 
   const solid = scrolled || open;
-  const dashHref = profile?.role === "admin" ? "/admin" : "/dashboard";
+  const dashHref = profile?.role === "admin" ? "/admin-main" : "/dashboard";
   const currentCategory = serviceCategories.find((category) => category.slug === activeCategory) ?? serviceCategories[0];
 
   return (

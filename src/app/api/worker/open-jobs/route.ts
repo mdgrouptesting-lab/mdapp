@@ -116,7 +116,7 @@ export async function POST(req: Request) {
       Customer: `${r.name} (${r.phone})`,
       Address: r.address,
       Problem: r.problem,
-    });
+    }, [], "/pwa-admin");
     return Response.json({ ok: true, bookingId: bookingRef.id });
   } catch (e) {
     return errorResponse(e);

@@ -2,7 +2,7 @@ import { useIsFocused, useLocalSearchParams } from "expo-router";
 import { sendPasswordResetEmail, signInWithEmailAndPassword } from "firebase/auth";
 import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
-import { AuthPage, PasswordInput, TextLink } from "@/components/AuthForms";
+import { AdminLogin, AuthPage, PasswordInput, TextLink } from "@/components/AuthForms";
 import { useAuth } from "@/components/AuthProvider";
 import { Btn, Field, Input, Notice, T } from "@/components/ui";
 import { auth } from "@/lib/firebase";
@@ -26,7 +26,7 @@ export default function Login() {
   useEffect(() => {
     if (loading || !user || !focused) return;
     if (next) returnTo(next);
-    else replace(profile?.role === "admin" ? "/admin" : "/dashboard");
+    else replace(profile?.role === "admin" ? "/pwa-admin" : "/dashboard");
   }, [loading, user, profile, next, focused]);
 
   async function submit() {
@@ -75,6 +75,7 @@ export default function Login() {
         ) : (
           <TextLink lead="New here?" label="Create an account" href={`/register/client${next ? `?next=${encodeURIComponent(next)}` : ""}`} />
         )}
+        <AdminLogin />
       </View>
     </AuthPage>
   );

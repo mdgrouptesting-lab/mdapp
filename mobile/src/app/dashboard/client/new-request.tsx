@@ -53,7 +53,7 @@ function Form({ profile }: { profile: UserProfile }) {
         urls.push(await uploadPhoto(files[i], `requests/${profile.uid}`));
       }
       setBusy("Sending to MD Group…");
-      await authedApi("/api/requests", { method: "POST", body: { ...f, images: urls } });
+      await authedApi("/api/requests", { method: "POST", body: { ...f, images: urls, source: "pwa" } });
       setDone(true);
     } catch (e) {
       setError(errorText(e, "Could not submit"));

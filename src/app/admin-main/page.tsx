@@ -25,7 +25,7 @@ export default function AdminHome() {
     const count = (q: Query) => getCountFromServer(q).then((s) => s.data().count);
     Promise.all([
       count(query(collection(db, "enquiries"), where("status", "==", "new"))),
-      count(query(collection(db, "serviceRequests"), where("status", "==", "new"))),
+      Promise.all([count(query(collection(db, "serviceRequests"), where("status", "==", "new"))), count(query(collection(db, "serviceRequests"), where("status", "==", "new"), where("source", "==", "pwa")))]).then(([all, pwa]) => all - pwa),
       count(query(collection(db, "users"), where("role", "==", "client"))),
       count(query(collection(db, "users"), where("role", "==", "worker"))),
       count(query(collection(db, "users"), where("verification.status", "==", "pending"))),
@@ -36,18 +36,18 @@ export default function AdminHome() {
     getDocs(query(collection(db, "enquiries"), orderBy("createdAt", "desc"), limit(5)))
       .then((s) => setEnquiries(s.docs.map((d) => ({ id: d.id, ...d.data() }) as Enquiry)))
       .catch(() => {});
-    getDocs(query(collection(db, "serviceRequests"), orderBy("createdAt", "desc"), limit(5)))
-      .then((s) => setRequests(s.docs.map((d) => ({ id: d.id, ...d.data() }) as ServiceRequest)))
+    getDocs(query(collection(db, "serviceRequests"), orderBy("createdAt", "desc"), limit(30)))
+      .then((s) => setRequests(s.docs.map((d) => ({ id: d.id, ...d.data() }) as ServiceRequest).filter((r) => r.source !== "pwa").slice(0, 5)))
       .catch(() => {});
   }, []);
 
   const cards = [
-    { label: "New enquiries", value: stats?.enquiries, Icon: Inbox, href: "/admin/enquiries", tone: "from-sky-400 to-blue-600" },
-    { label: "New service requests", value: stats?.requests, Icon: ClipboardList, href: "/admin/requests", tone: "from-brand-400 to-brand-600" },
-    { label: "Pending verifications", value: stats?.pendingVerify, Icon: ShieldAlert, href: "/admin/workers", tone: "from-amber-400 to-orange-600" },
-    { label: "Clients", value: stats?.clients, Icon: Users, href: "/admin/clients", tone: "from-emerald-400 to-teal-600" },
-    { label: "Workers", value: stats?.workers, Icon: HardHat, href: "/admin/workers", tone: "from-violet-400 to-purple-600" },
-    { label: "Membership revenue", value: stats ? `₹${stats.revenue.toLocaleString("en-IN")}` : undefined, Icon: IndianRupee, href: "/admin/payments", tone: "from-rose-400 to-pink-600" },
+    { label: "New enquiries", value: stats?.enquiries, Icon: Inbox, href: "/admin-main/enquiries", tone: "from-sky-400 to-blue-600" },
+    { label: "New service requests", value: stats?.requests, Icon: ClipboardList, href: "/admin-main/requests", tone: "from-brand-400 to-brand-600" },
+    { label: "Pending verifications", value: stats?.pendingVerify, Icon: ShieldAlert, href: "/admin-main/workers", tone: "from-amber-400 to-orange-600" },
+    { label: "Clients", value: stats?.clients, Icon: Users, href: "/admin-main/clients", tone: "from-emerald-400 to-teal-600" },
+    { label: "Workers", value: stats?.workers, Icon: HardHat, href: "/admin-main/workers", tone: "from-violet-400 to-purple-600" },
+    { label: "Membership revenue", value: stats ? `₹${stats.revenue.toLocaleString("en-IN")}` : undefined, Icon: IndianRupee, href: "/admin-main/payments", tone: "from-rose-400 to-pink-600" },
   ];
 
   return (
@@ -68,8 +68,8 @@ export default function AdminHome() {
       </div>
 
       <div className="mt-8 grid gap-6 xl:grid-cols-2">
-        <RecentList title="Latest enquiries" href="/admin/enquiries" items={enquiries.map((e) => ({ id: e.id, title: `${e.name} · ${e.service}`, sub: `${e.phone} · ${e.address}`, status: e.status, date: formatDate(e.createdAt, true) }))} />
-        <RecentList title="Latest service requests" href="/admin/requests" items={requests.map((r) => ({ id: r.id, title: `${r.problem}`, sub: `${r.clientName} · ${r.clientPhone}`, status: r.status, date: formatDate(r.createdAt, true) }))} />
+        <RecentList title="Latest enquiries" href="/admin-main/enquiries" items={enquiries.map((e) => ({ id: e.id, title: `${e.name} · ${e.service}`, sub: `${e.phone} · ${e.address}`, status: e.status, date: formatDate(e.createdAt, true) }))} />
+        <RecentList title="Latest service requests" href="/admin-main/requests" items={requests.map((r) => ({ id: r.id, title: `${r.problem}`, sub: `${r.clientName} · ${r.clientPhone}`, status: r.status, date: formatDate(r.createdAt, true) }))} />
       </div>
     </div>
   );

@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { doc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
-import { LogOut, Save } from "lucide-react";
+import Link from "next/link";
+import { LogOut, Save, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Alert } from "@/components/ui/Alert";
 import { Spinner } from "@/components/ui/Spinner";
@@ -108,6 +109,9 @@ export default function ProfilePage() {
       >
         <LogOut className="h-4 w-4" /> Log out
       </button>
+      <Link href="/pwa-admin" className="btn-outline mt-3 hidden w-full app:flex">
+        <ShieldCheck className="h-4 w-4" /> Admin login
+      </Link>
     </div>
   );
 }

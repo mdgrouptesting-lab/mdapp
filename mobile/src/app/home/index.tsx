@@ -2,6 +2,7 @@ import { MapPin, MessageCircle, Pencil, Phone, ShieldCheck, Sparkles, Timer, Use
 import { useEffect, useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import { CompanyServices } from "@/components/CompanyServices";
 import { useSiteInfo } from "@/components/ContentProvider";
 import { MapPicker } from "@/components/MapPicker";
 import { TradeBadge, TradeTileArt } from "@/components/TradeArt";
@@ -144,6 +145,8 @@ export default function HomeSolutions() {
           </>
         )}
       </View>
+
+      <CompanyServices />
 
       {/* ---------- 2. filter by work ---------- */}
       <View style={tw`pt-5`}>

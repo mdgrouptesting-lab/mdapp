@@ -43,6 +43,21 @@ const jobHoursByTrade: Record<string, number> = {
   mason: 8,
   "false-ceiling": 8,
   waterproofing: 6,
+  cleaning: 4,
+  "pest-control": 3,
+  "glass-aluminium": 6,
+  borewell: 8,
+  "water-tank": 3,
+  drainage: 4,
+  gardening: 4,
+  cctv: 4,
+  solar: 6,
+  flooring: 8,
+  "rod-binder": 8,
+  shuttering: 8,
+  roofing: 8,
+  demolition: 8,
+  excavation: 8,
 };
 export const jobHoursFor = (trade?: string) => (trade && jobHoursByTrade[trade]) || 3;
 

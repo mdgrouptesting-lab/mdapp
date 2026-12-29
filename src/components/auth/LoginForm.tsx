@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { sendPasswordResetEmail, signInWithEmailAndPassword } from "firebase/auth";
 import { fbAuth, firebaseConfigured } from "@/lib/firebase";
+import { isAppMode } from "@/lib/appMode";
 import { useAuth } from "./AuthProvider";
+import { ShieldCheck } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Spinner } from "@/components/ui/Spinner";
 
@@ -36,7 +38,7 @@ export function LoginForm() {
     if (authLoading || !user) return;
     const next = params.get("next");
     if (next && next.startsWith("/") && !next.startsWith("//")) router.replace(next);
-    else router.replace(profile?.role === "admin" ? "/admin" : "/dashboard");
+    else router.replace(profile?.role === "admin" ? (isAppMode() ? "/pwa-admin" : "/admin-main") : "/dashboard");
   }, [authLoading, user, profile, params, router]);
 
   async function submit(e: React.FormEvent) {
@@ -88,6 +90,11 @@ export function LoginForm() {
           className="font-semibold text-brand-600"
         >
           {side === "worker" ? "Join as a worker" : "Create an account"}
+        </Link>
+      </p>
+      <p className="hidden text-center app:block">
+        <Link href="/pwa-admin" className="inline-flex items-center gap-1.5 rounded-full border border-navy-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-navy-600">
+          <ShieldCheck className="h-3.5 w-3.5" /> Admin login
         </Link>
       </p>
     </form>

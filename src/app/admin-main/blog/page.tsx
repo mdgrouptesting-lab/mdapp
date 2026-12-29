@@ -18,7 +18,7 @@ export default function AdminBlogPage() {
         title="Blog posts"
         subtitle="Write articles, project updates and tips for your website."
         action={
-          <Link href="/admin/blog/new" className="btn-primary">
+          <Link href="/admin-main/blog/new" className="btn-primary">
             <Plus className="h-4 w-4" /> New post
           </Link>
         }
@@ -44,7 +44,7 @@ export default function AdminBlogPage() {
                 </div>
                 <p className="mt-3 flex-1 font-bold leading-snug">{p.title}</p>
                 <div className="mt-4 flex items-center gap-2 border-t border-navy-100 pt-4">
-                  <Link href={`/admin/blog/${p.id}`} className="btn-dark btn-sm">
+                  <Link href={`/admin-main/blog/${p.id}`} className="btn-dark btn-sm">
                     <Pencil className="h-4 w-4" /> Edit
                   </Link>
                   <button onClick={() => updateDoc(doc(fbDb(), "posts", p.id), { published: !p.published, updatedAt: serverTimestamp() })} className="btn-outline btn-sm">

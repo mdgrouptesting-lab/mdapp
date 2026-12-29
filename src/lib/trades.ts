@@ -1,5 +1,5 @@
 /**
- * The 10 home-service trades. Workers pick these as skills when they register,
+ * The 25 home-service trades. Workers pick these as skills when they register,
  * customers pick one on the Home Solutions screen — same slugs, so requests can be matched to workers.
  */
 export type Trade = {
@@ -23,9 +23,36 @@ export const trades: Trade[] = [
   { slug: "ac-appliance", title: "AC & Appliance Repair", short: "AC, fridge, washing machine & more", tile: "from-cyan-300 via-cyan-500 to-sky-700", glow: "bg-cyan-100" },
   { slug: "false-ceiling", title: "POP / False Ceiling", short: "POP, gypsum & PVC ceilings", tile: "from-violet-400 via-violet-500 to-purple-700", glow: "bg-violet-200" },
   { slug: "waterproofing", title: "Waterproofing", short: "Roof & wall seepage, damp walls", tile: "from-indigo-400 via-blue-600 to-navy-800", glow: "bg-blue-200" },
+  { slug: "cleaning", title: "Home Cleaning", short: "Deep cleaning of kitchen, bathroom & full house", tile: "from-lime-400 via-green-500 to-emerald-700", glow: "bg-lime-200" },
+  { slug: "pest-control", title: "Pest Control", short: "Termites, cockroaches, mosquitoes & rats", tile: "from-red-400 via-red-600 to-rose-800", glow: "bg-red-200" },
+  { slug: "glass-aluminium", title: "Glass & Aluminium Work", short: "Sliding windows, partitions & glass doors", tile: "from-sky-300 via-indigo-400 to-indigo-700", glow: "bg-sky-200" },
+  { slug: "borewell", title: "Borewell & Water Pump", short: "Boring, motor fitting & pump repair", tile: "from-blue-400 via-blue-600 to-indigo-800", glow: "bg-blue-200" },
+  { slug: "water-tank", title: "Water Tank Service", short: "Tank cleaning, fitting & leak repair", tile: "from-cyan-400 via-teal-500 to-teal-800", glow: "bg-cyan-200" },
+  { slug: "drainage", title: "Drainage & Septic Tank", short: "Blocked drains, septic tank & sewer lines", tile: "from-stone-400 via-stone-600 to-stone-800", glow: "bg-stone-200" },
+  { slug: "gardening", title: "Gardening & Landscaping", short: "Lawn, plants, trimming & garden design", tile: "from-green-400 via-emerald-600 to-green-800", glow: "bg-green-200" },
+  { slug: "cctv", title: "CCTV & Security", short: "Cameras, video doorbells & smart locks", tile: "from-zinc-500 via-zinc-700 to-zinc-900", glow: "bg-sky-300" },
+  { slug: "solar", title: "Solar & Inverter", short: "Solar panels, inverters & batteries", tile: "from-yellow-400 via-amber-500 to-orange-700", glow: "bg-yellow-200" },
+  { slug: "flooring", title: "Wooden & Vinyl Flooring", short: "Laminate, wood, vinyl & carpet floors", tile: "from-orange-300 via-amber-600 to-yellow-900", glow: "bg-orange-200" },
+  { slug: "rod-binder", title: "Rod Binder / Steel Fixer", short: "Rod cutting, bending & binding for RCC", tile: "from-slate-400 via-slate-600 to-slate-800", glow: "bg-slate-200" },
+  { slug: "shuttering", title: "Shuttering / Centering", short: "Formwork for slabs, beams & columns", tile: "from-yellow-500 via-orange-600 to-red-700", glow: "bg-yellow-200" },
+  { slug: "roofing", title: "Roofing & Sheds", short: "Tin, tile & polycarbonate roofs and sheds", tile: "from-rose-400 via-rose-600 to-red-800", glow: "bg-rose-200" },
+  { slug: "demolition", title: "Demolition & Debris", short: "Breaking walls, removal & site clearing", tile: "from-neutral-500 via-neutral-700 to-neutral-900", glow: "bg-orange-300" },
+  { slug: "excavation", title: "Excavation / Earthwork", short: "Digging, land filling & levelling", tile: "from-amber-500 via-yellow-700 to-stone-800", glow: "bg-amber-200" },
 ];
 
 export const tradeBySlug = (slug: string) => trades.find((t) => t.slug === slug);
+
+/** `trade` value of requests for MD Group's own services. It is not a worker skill, so workers never see them. */
+export const COMPANY_SERVICE = "company";
+
+/** Shows one of MD Group's own sub-services with the same artwork as a trade. */
+export const companyTrade = (category: { title: string; icon: string }, sub: { title: string; short: string }): Trade => ({
+  slug: `svc-${category.icon}`,
+  title: sub.title,
+  short: sub.short,
+  tile: "from-navy-600 via-navy-800 to-navy-950",
+  glow: "bg-orange-300",
+});
 
 export const experienceOptions = ["Less than 1 year", "1-3 years", "3-5 years", "5-10 years", "10+ years"];
 

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useAuth } from "@/components/AuthProvider";
 import { AvailabilityEstimate } from "@/components/AvailabilityEstimate";
-import { useSiteInfo } from "@/components/ContentProvider";
+import { useSiteContent, useSiteInfo } from "@/components/ContentProvider";
 import { MapPicker } from "@/components/MapPicker";
 import { NotFound } from "@/components/NotFound";
 import { ImagePicker } from "@/components/Photos";
@@ -12,11 +12,12 @@ import { TradeHeader } from "@/components/TradeHeader";
 import { B, Btn, errorText, Field, Ic, Input, Notice, openUrl, Row, Screen, Soft, T, Tap } from "@/components/ui";
 import { PillPicker } from "@/components/WorkerFields";
 import { api } from "@/lib/api";
+import { findSubsection } from "@/lib/content/helpers";
 import { auth } from "@/lib/firebase";
 import { returnTo } from "@/lib/nav";
 import { uploadRequestPhoto, type Photo } from "@/lib/photos";
 import { loadHomeArea } from "@/lib/storage";
-import { tradeBySlug, type GeoPoint } from "@/lib/trades";
+import { companyTrade, tradeBySlug, type GeoPoint } from "@/lib/trades";
 import { tw } from "@/lib/tw";
 import { isValidIndianPhone } from "@/lib/utils";
 
@@ -24,8 +25,11 @@ const whenOptions = ["As soon as possible", "Today", "Tomorrow", "This week"];
 
 /** Ask MD Group to find a worker for one trade — no login needed. */
 export default function HomeRequest() {
-  const { trade: slug } = useLocalSearchParams<{ trade?: string }>();
-  const trade = tradeBySlug(slug ?? "");
+  const { trade: slug, service = "" } = useLocalSearchParams<{ trade?: string; service?: string }>();
+  const { services } = useSiteContent();
+  const found = service ? findSubsection(services, service) : undefined;
+  const trade = found ? companyTrade(found.category, found.subsection) : tradeBySlug(slug ?? "");
+  const eyebrow = found ? "MD Group service" : "Home service request";
   const { profile } = useAuth();
   const info = useSiteInfo();
   const [f, setF] = useState({ name: "", phone: "", address: "", problem: "", when: whenOptions[0] });
@@ -58,7 +62,7 @@ export default function HomeRequest() {
         urls.push(await uploadRequestPhoto(photos[i]));
       }
       setBusy("Sending request…");
-      const data = await api<{ id?: string }>("/api/home-requests", { method: "POST", token: await auth.currentUser?.getIdToken(), body: { ...f, trade: trade!.slug, location, photos: urls } });
+      const data = await api<{ id?: string }>("/api/home-requests", { method: "POST", token: await auth.currentUser?.getIdToken(), body: { ...f, ...(found ? { service } : { trade: trade!.slug }), location, photos: urls } });
       setDoneId(String(data.id || "sent"));
     } catch (e) {
       setError(errorText(e, "Something went wrong"));
@@ -69,7 +73,7 @@ export default function HomeRequest() {
   if (doneId)
     return (
       <Screen key="done">
-        <TradeHeader trade={trade} eyebrow="Home service request" />
+        <TradeHeader trade={trade} eyebrow={eyebrow} />
         <Soft s="mx-4 mt-6 items-center p-6">
           <View style={tw`h-16 w-16 items-center justify-center rounded-full bg-emerald-100`}>
             <Ic i={CheckCircle2} size={36} c="emerald-600" />
@@ -79,7 +83,7 @@ export default function HomeRequest() {
             MD Group will call you on <B>{f.phone}</B> shortly to confirm the visit.
           </T>
           <T s="mt-3 font-mono text-xs text-navy-400">Request no. {doneId.slice(0, 8).toUpperCase()}</T>
-          <AvailabilityEstimate trade={trade} area={location} />
+          {!found && <AvailabilityEstimate trade={trade} area={location} />}
           <View style={[tw`mt-6 w-full`, { gap: 8 }]}>
             <Btn label="Back to home solutions" onPress={() => returnTo("/home")} />
             {!!info.phoneHref && <Btn v="outline" icon={Phone} label="Call MD Group" onPress={() => openUrl(info.phoneHref)} />}
@@ -90,11 +94,11 @@ export default function HomeRequest() {
 
   return (
     <Screen>
-      <TradeHeader trade={trade} eyebrow="Home service request" />
+      <TradeHeader trade={trade} eyebrow={eyebrow} />
       <View style={[tw`mx-4 mt-5`, { gap: 16 }]}>
         <Soft style={{ gap: 16 }}>
-          <Field label="What is the problem? *">
-            <Input multiline minHeight={110} value={f.problem} onChangeText={set("problem")} placeholder={`Tell us what you need the ${trade.title.toLowerCase()} for…`} />
+          <Field label={found ? "What do you need? *" : "What is the problem? *"}>
+            <Input multiline minHeight={110} value={f.problem} onChangeText={set("problem")} placeholder={found ? "Tell us about your plot, building or project…" : `Tell us what you need the ${trade.title.toLowerCase()} for…`} />
           </Field>
           <Field label="When do you need it?">
             <PillPicker options={whenOptions} value={f.when} onChange={set("when")} />
@@ -104,9 +108,9 @@ export default function HomeRequest() {
         <Soft>
           <Row style={{ gap: 8 }}>
             <Ic i={Camera} size={20} c="brand-500" />
-            <T s="font-semibold">Photos of the problem</T>
+            <T s="font-semibold">{found ? "Photos of the place" : "Photos of the problem"}</T>
           </Row>
-          <T s="mb-3 mt-2 text-sm text-navy-500">Optional — a photo of the damaged area helps us send the right worker with the right tools.</T>
+          <T s="mb-3 mt-2 text-sm text-navy-500">{found ? "Optional — photos of the site help us prepare." : "Optional — a photo of the damaged area helps us send the right worker with the right tools."}</T>
           <ImagePicker files={photos} onChange={setPhotos} max={4} label="Add photo" />
         </Soft>
 

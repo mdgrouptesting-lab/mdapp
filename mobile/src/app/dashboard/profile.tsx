@@ -2,9 +2,11 @@ import { doc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { LogOut, Save } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
+import { AdminLogin } from "@/components/AuthForms";
 import { DashboardScreen, useSignOut } from "@/components/Dashboard";
 import { Btn, Card, errorText, Field, Input, Notice, Select, T } from "@/components/ui";
 import { db } from "@/lib/firebase";
+import { tw } from "@/lib/tw";
 import type { UserProfile } from "@/lib/types";
 import { useWorkTypes } from "@/lib/useWorkTypes";
 import { isValidIndianPhone } from "@/lib/utils";
@@ -78,6 +80,9 @@ function Form({ profile }: { profile: UserProfile }) {
         <Btn icon={Save} label="Save changes" busy={busy} onPress={save} />
       </Card>
       <Btn v="outline" icon={LogOut} label="Log out" textS="text-rose-600" onPress={signOut} s="mt-6" />
+      <View style={tw`mt-3`}>
+        <AdminLogin />
+      </View>
     </View>
   );
 }
