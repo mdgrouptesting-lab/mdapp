@@ -19,4 +19,4 @@ They share one domain, one codebase and one Firebase project, but the use case a
 ## Services
 - `src/lib/trades.ts`: home trades. Shown to customers AND offered as worker skills.
 - MD Group's own services with sub-services (Surveying, Planning, Construction, Soil Testing, Interior): customers only, never in worker screens.
-- The React Native app in `mobile/` mirrors the PWA; copy changes there too.
+- The React Native app in `mobile/` mirrors the PWA; copy changes there too. Exception: its loading screens use the animated MD logo (`LogoLoader`), only in the Android / iOS app.

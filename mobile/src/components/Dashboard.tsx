@@ -13,11 +13,11 @@ import { daysLeft, formatDate, isSubscriptionActive } from "@/lib/utils";
 import { useAuth } from "./AuthProvider";
 import { useSiteInfo } from "./ContentProvider";
 import { PayButton } from "./Payment";
-import { B, Blueprint, Btn, Dots, Glow, Gradient, Ic, Notice, openUrl, Row, Screen, Spinner, T, Tap } from "./ui";
+import { B, Blueprint, Btn, Dots, Glow, Gradient, Ic, Notice, openUrl, Row, Screen, T, Tap, LogoLoader } from "./ui";
 
 export const FullPageLoader = () => (
   <View style={[tw`flex-1 items-center justify-center`, { backgroundColor: APP_BG }]}>
-    <Spinner big c="brand-500" />
+    <LogoLoader width={128} />
   </View>
 );
 

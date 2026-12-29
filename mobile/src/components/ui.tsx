@@ -204,9 +204,37 @@ export function LogoMark({ size }: { size: number }) {
 /* ---------------------------------------------------------------- feedback */
 
 export const Spinner = ({ c = "navy-900", big, s }: { c?: string; big?: boolean; s?: string }) => <ActivityIndicator accessibilityLabel="Loading" size={big ? "large" : "small"} color={color(c)} style={tw.style(s)} />;
+
+/** The MD logo building itself up from the ground, again and again. Used for every screen that is loading. */
+export function LogoLoader({ width = 96, onReady }: { width?: number; onReady?: () => void }) {
+  const height = Math.round((width * 226) / 512); // shape of md-mark.png
+  const p = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const a = Animated.loop(
+      Animated.sequence([
+        Animated.timing(p, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
+        Animated.delay(350),
+        Animated.timing(p, { toValue: 0, duration: 450, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
+      ]),
+    );
+    a.start();
+    return () => a.stop();
+  }, [p]);
+  // the window slides up while the logo inside slides down, so the logo stands still and is uncovered from below
+  const slide = (from: number) => ({ transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [from, 0] }) }] });
+  const logo = require("@assets/brand/md-mark.png");
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading" style={{ width, height, overflow: "hidden" }}>
+      <Image source={logo} onLoad={onReady} fadeDuration={0} style={{ width, height, opacity: 0.18 }} resizeMode="contain" />
+      <Animated.View style={[{ position: "absolute", left: 0, top: 0, width, height, overflow: "hidden" }, slide(height)]}>
+        <Animated.Image source={logo} fadeDuration={0} style={[{ width, height }, slide(-height)]} resizeMode="contain" />
+      </Animated.View>
+    </View>
+  );
+}
 export const Loading = ({ s = "py-10" }: { s?: string }) => (
   <View style={tw.style("items-center justify-center", s)}>
-    <Spinner />
+    <LogoLoader />
   </View>
 );
 
