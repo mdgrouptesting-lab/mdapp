@@ -50,15 +50,15 @@ export async function requireAdmin(req: Request) {
 }
 
 /**
- * Signed-in PWA admin, or a 401/403 error. PWA admins live in `pwaAdmins/{uid}` and are never main website
- * admins (and the other way round) — the two panels do not share logins.
+ * Someone allowed to manage the app, or a 401/403 error: a PWA admin (`pwaAdmins/{uid}`), or a main admin
+ * who used the Website / App toggle (`main: true`). PWA admins never pass requireAdmin().
  */
 export async function requirePwaAdmin(req: Request) {
   const user = await requireUser(req);
-  const snap = await adminDb().collection("pwaAdmins").doc(user.uid).get();
-  if (!snap.exists) throw new HttpError(403, "This is not a PWA admin login. Create one in the main website admin under PWA Admin Logins.");
-  if ((await getProfile(user.uid))?.role === "admin") throw new HttpError(403, "Main website admins need a separate login for the PWA admin.");
-  return { uid: user.uid, email: user.email || "", name: String(snap.data()?.name || "PWA admin") };
+  const [snap, profile] = await Promise.all([adminDb().collection("pwaAdmins").doc(user.uid).get(), getProfile(user.uid)]);
+  const main = profile?.role === "admin";
+  if (!main && !snap.exists) throw new HttpError(403, "This is not a PWA admin login. A main admin can create one on the website: Admin → App → Logins.");
+  return { uid: user.uid, email: user.email || "", name: String((main ? profile.name : snap.data()?.name) || "Admin"), main };
 }
 
 /** Firestore data with every timestamp as milliseconds, ready for JSON. */

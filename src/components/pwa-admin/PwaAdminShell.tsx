@@ -4,14 +4,17 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
-import { ArrowLeft, CalendarCheck, HardHat, Inbox, LayoutGrid, LogOut, Smartphone, TriangleAlert, Users } from "lucide-react";
+import { ArrowLeft, CalendarCheck, HardHat, Inbox, KeyRound, LayoutGrid, LogOut, Smartphone, TriangleAlert, Users } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Spinner } from "@/components/ui/Spinner";
-import { fbPwaAdminAuth, firebaseConfigured } from "@/lib/firebase";
+import { AdminToggle } from "@/components/admin/AdminToggle";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { isAppMode } from "@/lib/appMode";
+import { fbPwaAdminAuth, firebaseConfigured, setPwaAdminIsMain } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
 
 export type PwaStats = { requests: number; bookings: number; problems: number; workers: number; pendingWorkers: number; customers: number };
-type Session = { me: { name: string; email: string }; stats: PwaStats };
+type Session = { me: { uid: string; name: string; email: string; main: boolean }; stats: PwaStats };
 
 const SessionContext = createContext<Session | null>(null);
 export const usePwaAdmin = () => useContext(SessionContext)!;
@@ -25,46 +28,55 @@ const nav = [
   { href: "/pwa-admin/customers", label: "Customers", Icon: Users },
 ];
 
-/** The PWA's own admin panel: own look, own logins, own session. Nothing is shared with the main website admin. */
+/** The PWA's own admin panel: own look, own logins, own session. On the website a main admin can also switch to it. */
 export function PwaAdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const { user: siteUser, profile, loading, logout } = useAuth();
+  const [website, setWebsite] = useState<boolean | null>(null);
+  const [own, setOwn] = useState<User | null | undefined>(undefined);
   const [session, setSession] = useState<Session | null>(null);
   const [error, setError] = useState("");
+  useEffect(() => setWebsite(!isAppMode()), []);
+
+  // in the app only a PWA admin login counts; on the website a signed-in main admin comes straight in
+  const main = website && !loading && profile?.role === "admin" ? siteUser : null;
+  const user = website === null || (website && loading) ? undefined : (main ?? own);
+  const isMain = Boolean(main);
 
   useEffect(() => {
-    if (!firebaseConfigured) return setUser(null);
-    return onAuthStateChanged(fbPwaAdminAuth(), (u) => {
-      setUser(u);
-      if (!u) setSession(null);
-    });
+    if (!firebaseConfigured) return setOwn(null);
+    return onAuthStateChanged(fbPwaAdminAuth(), setOwn);
   }, []);
 
-  const open = useCallback(async (u: User) => {
+  const open = useCallback(async (u: User, viaMain: boolean) => {
     setError("");
+    setPwaAdminIsMain(viaMain);
     try {
-      const res = await fetch("/api/pwa-admin/me", { headers: { Authorization: `Bearer ${await u.getIdToken()}` } });
+      const res = await fetch(`/api/pwa-admin/me${viaMain ? "" : "?own=1"}`, { headers: { Authorization: `Bearer ${await u.getIdToken()}` } });
       const data = await res.json().catch(() => ({}));
       if (res.ok) return setSession(data);
       setError(data.error || "Could not open the PWA admin");
-      if (res.status === 401 || res.status === 403) await signOut(fbPwaAdminAuth());
+      if (!viaMain && (res.status === 401 || res.status === 403)) await signOut(fbPwaAdminAuth());
     } catch {
       setError("No internet connection. Please try again.");
     }
   }, []);
   // also refreshes the numbers when moving between screens
   useEffect(() => {
-    if (user) void open(user);
-  }, [user, open, pathname]);
+    if (user) void open(user, isMain);
+  }, [user, isMain, open, pathname]);
+
+  const leave = () => (isMain ? logout() : signOut(fbPwaAdminAuth()));
+  const items = isMain ? [...nav, { href: "/pwa-admin/logins", label: "Logins", Icon: KeyRound }] : nav;
 
   if (user === null) return <Login error={error} />;
-  if (!user || !session)
+  if (!user || session?.me.uid !== user.uid)
     return (
       <div className="grid min-h-screen place-items-center bg-teal-950 p-6 text-center text-white">
         {error && user ? (
           <div>
             <p>{error}</p>
-            <button onClick={() => open(user)} className="mt-4 rounded-full bg-teal-500 px-5 py-2 text-sm font-semibold">
+            <button onClick={() => open(user, isMain)} className="mt-4 rounded-full bg-teal-500 px-5 py-2 text-sm font-semibold">
               Try again
             </button>
           </div>
@@ -86,17 +98,21 @@ export function PwaAdminShell({ children }: { children: React.ReactNode }) {
               <p className="font-semibold leading-tight">PWA Admin</p>
               <p className="truncate text-xs text-teal-200">{session.me.email}</p>
             </div>
-            <Link href="/" className="rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold">
-              Open app
-            </Link>
-            <button onClick={() => signOut(fbPwaAdminAuth())} aria-label="Log out" className="grid h-10 w-10 place-items-center rounded-full bg-white/10">
+            {isMain ? (
+              <AdminToggle side="app" className="shrink-0" />
+            ) : (
+              <Link href="/" className="rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold">
+                Open app
+              </Link>
+            )}
+            <button onClick={leave} aria-label="Log out" className="grid h-10 w-10 place-items-center rounded-full bg-white/10">
               <LogOut className="h-4 w-4" />
             </button>
           </div>
         </header>
         {/* bottom bar on phones, pill tabs on larger screens */}
-        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-teal-100 bg-white pb-[var(--safe-bottom,0px)] md:static md:mx-auto md:flex md:max-w-6xl md:gap-2 md:border-0 md:bg-transparent md:px-4 md:pt-5">
-          {nav.map(({ href, label, Icon }) => {
+        <nav style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }} className="fixed inset-x-0 bottom-0 z-40 grid border-t border-teal-100 bg-white pb-[var(--safe-bottom,0px)] md:static md:mx-auto md:flex md:max-w-6xl md:gap-2 md:border-0 md:bg-transparent md:px-4 md:pt-5">
+          {items.map(({ href, label, Icon }) => {
             const on = href === "/pwa-admin" ? pathname === href : pathname.startsWith(href);
             return (
               <Link

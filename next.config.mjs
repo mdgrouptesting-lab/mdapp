@@ -13,6 +13,7 @@ const nextConfig = {
       { source: "/admin", destination: "/admin-main", permanent: false },
       { source: "/admin/main", destination: "/admin-main", permanent: false },
       { source: "/admin/home-requests", destination: "/pwa-admin/requests", permanent: false },
+      { source: "/admin-main/pwa-admins", destination: "/pwa-admin/logins", permanent: false },
       { source: "/admin/:path*", destination: "/admin-main/:path*", permanent: false },
       { source: "/pwa/admin", destination: "/pwa-admin", permanent: false },
       { source: "/pwaadmin", destination: "/pwa-admin", permanent: false },

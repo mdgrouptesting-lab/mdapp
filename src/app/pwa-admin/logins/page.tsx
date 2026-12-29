@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ExternalLink, Smartphone, UserMinus, UserPlus } from "lucide-react";
-import { Empty, PageTitle } from "@/components/admin/AdminShell";
+import { Smartphone, UserMinus, UserPlus } from "lucide-react";
+import { Empty, PageTitle } from "@/components/pwa-admin/ui";
 import { Alert } from "@/components/ui/Alert";
 import { Spinner } from "@/components/ui/Spinner";
 import { authedFetch } from "@/lib/firebase";
@@ -58,13 +58,8 @@ export default function PwaAdminsPage() {
   return (
     <div className="max-w-3xl">
       <PageTitle
-        title="PWA admin logins"
-        subtitle="The PWA has its own admin panel with its own logins. They do not open this panel."
-        action={
-          <a href="/pwa-admin" target="_blank" className="btn-outline btn-sm">
-            <ExternalLink className="h-4 w-4" /> Open PWA admin
-          </a>
-        }
+        title="App admin logins"
+        subtitle="For staff who only manage the app. These logins never open the website settings."
       />
       <form onSubmit={create} className="mb-4 grid gap-3 rounded-2xl bg-white p-5 shadow-card sm:grid-cols-2">
         <input className="input" required placeholder="Name" value={f.name} onChange={set("name")} />

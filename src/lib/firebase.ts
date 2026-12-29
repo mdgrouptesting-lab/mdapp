@@ -53,5 +53,7 @@ export async function authedFetch(input: string, init: RequestInit = {}, auth: A
   return data;
 }
 
-/** authedFetch() with the PWA admin's own session. */
-export const pwaAdminFetch = (input: string, init: RequestInit = {}) => authedFetch(input, init, fbPwaAdminAuth());
+/** who is using the PWA admin: its own login, or a main admin who switched over on the website */
+let pwaAdminIsMain = false;
+export const setPwaAdminIsMain = (main: boolean) => void (pwaAdminIsMain = main);
+export const pwaAdminFetch = (input: string, init: RequestInit = {}) => authedFetch(input, init, pwaAdminIsMain ? fbAuth() : fbPwaAdminAuth());

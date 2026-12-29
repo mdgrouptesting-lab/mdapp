@@ -1,6 +1,6 @@
 import type { Query } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase-admin";
-import { errorResponse, requirePwaAdmin } from "@/lib/server-auth";
+import { errorResponse, HttpError, requirePwaAdmin } from "@/lib/server-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +8,8 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   try {
     const me = await requirePwaAdmin(req);
+    // the login form at /pwa-admin is for PWA admin accounts; main admins come in through the toggle on the website
+    if (me.main && new URL(req.url).searchParams.has("own")) throw new HttpError(403, "Main admins open this from the website: Admin → App. In the app, use a PWA admin login.");
     const db = adminDb();
     const count = (q: Query) => q.count().get().then((s) => s.data().count);
     const users = db.collection("users");

@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
-import { ClipboardList, CreditCard, Globe, HardHat, Inbox, LayoutDashboard, LogOut, Menu, ShieldCheck, Smartphone, Tags, Users, X, type LucideIcon } from "lucide-react";
+import { ClipboardList, CreditCard, Globe, HardHat, Inbox, LayoutDashboard, LogOut, Menu, ShieldCheck, Tags, Users, X, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { AdminToggle } from "./AdminToggle";
 import { WebsiteSettingsNav } from "./WebsiteSettingsNav";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,6 @@ const nav: ("website-settings" | { href: string; label: string; Icon: LucideIcon
   "website-settings",
   { href: "/admin-main/work-types", label: "Work Types", Icon: Tags },
   { href: "/admin-main/team", label: "Admins & Roles", Icon: ShieldCheck },
-  { href: "/admin-main/pwa-admins", label: "PWA Admin Logins", Icon: Smartphone },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -34,6 +34,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <div className="flex h-20 items-center px-6">
         <Logo light />
       </div>
+      <AdminToggle side="website" className="mx-4 mb-4" />
       <p className="px-6 pb-2 text-[10px] font-bold uppercase tracking-[.2em] text-navy-400">Main website admin</p>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3">
         {nav.map((item) => {
