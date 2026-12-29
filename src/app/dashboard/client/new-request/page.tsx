@@ -10,7 +10,6 @@ import { MembershipCard } from "@/components/dashboard/MembershipCard";
 import { Alert } from "@/components/ui/Alert";
 import { Spinner } from "@/components/ui/Spinner";
 import { authedFetch, uploadImage } from "@/lib/firebase";
-import { isAppMode } from "@/lib/appMode";
 import { problemTypes } from "@/lib/workTypes";
 import { isSubscriptionActive } from "@/lib/utils";
 
@@ -49,7 +48,7 @@ export default function NewRequestPage() {
         urls.push(await uploadImage(files[i], `requests/${profile!.uid}`));
       }
       setStatus("Sending to MD Group…");
-      await authedFetch("/api/requests", { method: "POST", body: JSON.stringify({ ...f, images: urls, source: isAppMode() ? "pwa" : "web" }) });
+      await authedFetch("/api/requests", { method: "POST", body: JSON.stringify({ ...f, images: urls }) });
       setDone(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not submit");

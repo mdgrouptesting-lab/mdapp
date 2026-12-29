@@ -18,8 +18,6 @@ export type Verification = {
 
 export type UserProfile = {
   uid: string;
-  /** which admin manages this account: "pwa" = app admin only, anything else = main website admin only */
-  source?: "web" | "pwa";
   role: Role;
   name: string;
   email: string;
@@ -74,8 +72,6 @@ export type ServiceRequest = {
   description: string;
   preferredTime?: string;
   images: string[];
-  /** where it was reported — PWA reports are handled in the PWA admin only */
-  source?: "pwa" | "web";
   status: RequestStatus;
   assignedWorkerId?: string | null;
   assignedWorkerName?: string | null;
@@ -111,5 +107,3 @@ export type Post = {
   createdAt?: TimestampLike;
   updatedAt?: TimestampLike;
 };
-
-export type WorkType = { id: string; name: string; active: boolean; order?: number };

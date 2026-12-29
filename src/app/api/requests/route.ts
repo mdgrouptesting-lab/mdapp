@@ -1,6 +1,7 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase-admin";
 import { notifyCompany } from "@/lib/mail";
+import { postOrigin } from "@/lib/origin";
 import { errorResponse, getProfile, HttpError, requireUser } from "@/lib/server-auth";
 import { isSubscriptionActive } from "@/lib/utils";
 
@@ -34,8 +35,7 @@ export async function POST(req: Request) {
       description: clip(body.description, 2000),
       preferredTime: clip(body.preferredTime, 60),
       images,
-      /** reports from the PWA are handled in the PWA admin only */
-      source: body.source === "pwa" ? "pwa" : "web",
+      ...postOrigin(req, "pwa"),
       status: "new",
       assignedWorkerId: null,
       assignedWorkerName: null,
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
         "Request ID": ref.id,
       },
       images,
-      data.source === "pwa" ? "/pwa-admin" : "/admin-main",
+      "/pwa-admin",
     );
     return Response.json({ ok: true, id: ref.id });
   } catch (e) {

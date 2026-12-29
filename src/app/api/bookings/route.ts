@@ -1,6 +1,7 @@
 import { FieldValue, type DocumentData, type Timestamp } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase-admin";
 import { notifyCompany } from "@/lib/mail";
+import { postOrigin } from "@/lib/origin";
 import { errorResponse, getProfile, HttpError, requireUser } from "@/lib/server-auth";
 import { isValidPoint, timeSlots, tradeBySlug, type Booking, type BookingStatus } from "@/lib/trades";
 import { isSubscriptionActive, isValidIndianPhone } from "@/lib/utils";
@@ -130,6 +131,7 @@ export async function POST(req: Request) {
       timeSlot: timeSlots.includes(body.timeSlot) ? body.timeSlot : timeSlots[timeSlots.length - 1],
       photos: (Array.isArray(body.photos) ? body.photos : []).filter(isStorageUrl).slice(0, 4),
       status: "pending" as BookingStatus,
+      ...postOrigin(req, "pwa"),
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
     };

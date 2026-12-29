@@ -1,10 +1,12 @@
 import { Check, ChevronRight } from "@/lib/icons";
 import { useRef, useState, type ComponentRef } from "react";
-import { ScrollView, View } from "react-native";
+import { Linking, ScrollView, View } from "react-native";
 import { useSiteContent } from "@/components/ContentProvider";
-import { ServiceIcon } from "@/components/ServiceIcon";
-import { Hex, Ic, Row, T, Tap } from "@/components/ui";
+import { ServicePhoto } from "@/components/TradeArt";
+import { Ic, Row, T, Tap } from "@/components/ui";
+import { SITE_URL } from "@/lib/api";
 import { push } from "@/lib/nav";
+import { servicePhoto } from "@/lib/servicePhotos";
 import { shadow, tw } from "@/lib/tw";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -42,13 +44,12 @@ export default function Services() {
       </View>
       <ScrollView ref={list} showsVerticalScrollIndicator={false} contentContainerStyle={tw`pb-6`}>
         {shown.map((category) => {
-          const even = categories.indexOf(category) % 2 === 0;
           return (
             <View key={category.slug} style={tw`px-2 pt-2`}>
               <Row s="px-3 py-2" style={{ gap: 12 }}>
-                <Hex w={44} h={40} bg={even ? "navy-800" : "brand-500"}>
-                  <ServiceIcon name={category.icon} size={20} c={even ? "brand-300" : "#fff"} />
-                </Hex>
+                <View style={tw`h-12 w-12 overflow-hidden rounded-2xl bg-navy-100`}>
+                  <ServicePhoto src={servicePhoto(category.slug)} />
+                </View>
                 <View style={{ flex: 1 }}>
                   <T accessibilityRole="header" numberOfLines={1} s="text-base font-medium">
                     {category.title}
@@ -63,8 +64,8 @@ export default function Services() {
                 <View style={tw`overflow-hidden rounded-3xl`}>
                   {category.subsections.map((sub, i) => (
                     <Tap key={sub.slug} onPress={() => push(`/home/request?service=${encodeURIComponent(sub.slug)}`)} s={`flex-row items-center px-4 py-3 ${i ? "border-t border-navy-50" : ""}`} style={{ gap: 16 }}>
-                      <View style={tw`h-10 w-10 items-center justify-center rounded-xl bg-navy-50`}>
-                        <T s="font-mono text-xs font-bold text-navy-600">{pad(i + 1)}</T>
+                      <View style={tw`h-14 w-14 overflow-hidden rounded-2xl bg-navy-100`}>
+                        <ServicePhoto src={servicePhoto(sub.slug, category.slug)} />
                       </View>
                       <View style={{ flex: 1 }}>
                         <T numberOfLines={1} s="text-base font-medium">
@@ -82,6 +83,9 @@ export default function Services() {
             </View>
           );
         })}
+        <Tap onPress={() => void Linking.openURL(`${SITE_URL}/photo-credits`)} s="mt-4 self-center px-4 py-2">
+          <T s="text-xs text-navy-400">Photo credits</T>
+        </Tap>
       </ScrollView>
     </View>
   );

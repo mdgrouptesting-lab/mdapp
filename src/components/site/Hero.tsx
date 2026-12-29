@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, HardHat, Phone, ShieldCheck, Star, TrendingUp, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Phone, ShieldCheck, Star, TrendingUp, Users } from "lucide-react";
 import { HeroIllustration } from "./HeroIllustration";
 import { RotatingWord } from "./RotatingWord";
 import { getSiteContent, getSiteInfo } from "@/lib/content/server";
@@ -47,8 +47,8 @@ export async function Hero() {
             <Link href="/contact#enquiry" className="btn-primary px-7 py-4 text-base">
               Get a Free Quote <ArrowRight className="h-5 w-5" />
             </Link>
-            <Link href="/register/worker" className="btn-ghost-light px-7 py-4 text-base">
-              <HardHat className="h-5 w-5" /> Join as Worker
+            <Link href="/services" className="btn-ghost-light px-7 py-4 text-base">
+              Our Services
             </Link>
           </div>
 

@@ -4,6 +4,7 @@ import { pricing } from "@/lib/config";
 import { adminDb } from "@/lib/firebase-admin";
 import { notifyCompany } from "@/lib/mail";
 import { razorpay } from "@/lib/razorpay";
+import { postOrigin } from "@/lib/origin";
 import { errorResponse, HttpError, requireUser } from "@/lib/server-auth";
 
 export const runtime = "nodejs";
@@ -60,6 +61,7 @@ export async function POST(req: Request) {
         orderId: razorpay_order_id,
         paymentId: razorpay_payment_id,
         status: "paid",
+        ...postOrigin(req, "pwa"),
         createdAt: FieldValue.serverTimestamp(),
       });
       return { already: false, user };

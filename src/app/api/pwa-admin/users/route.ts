@@ -9,12 +9,12 @@ export const dynamic = "force-dynamic";
 
 const YEAR_MS = 365 * 86400000;
 
-/** App members only. ?role=worker | client — newest first, with `active` = membership paid. */
+/** ?role=worker | client — newest first, with `active` = membership paid. */
 export async function GET(req: Request) {
   try {
     await requirePwaAdmin(req);
     const role = new URL(req.url).searchParams.get("role") === "worker" ? "worker" : "client";
-    const snap = await adminDb().collection("users").where("role", "==", role).where("source", "==", "pwa").limit(1000).get();
+    const snap = await adminDb().collection("users").where("role", "==", role).limit(1000).get();
     const items = snap.docs
       .map((d) => ({ ...(plain(d.data()) as { createdAt?: number }), id: d.id, active: isSubscriptionActive((d.data() as UserProfile).subscription) }))
       .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
@@ -24,13 +24,13 @@ export async function GET(req: Request) {
   }
 }
 
-/** { id, action: verify | reject | activate | deactivate | move, note? } — move hands the account to the website admin (main admins only) */
+/** { id, action: verify | reject | activate | deactivate, note? } */
 export async function PATCH(req: Request) {
   try {
     const admin = await requirePwaAdmin(req);
     const { id, action, note } = await req.json().catch(() => ({}));
     const profile = id ? await getProfile(String(id)) : null;
-    if (!profile || profile.role === "admin" || profile.source !== "pwa") throw new HttpError(404, "Member not found");
+    if (!profile || profile.role === "admin") throw new HttpError(404, "Member not found");
     const db = adminDb();
     const ref = db.collection("users").doc(String(id));
     const updatedAt = FieldValue.serverTimestamp();
@@ -38,9 +38,6 @@ export async function PATCH(req: Request) {
     if (action === "verify" || action === "reject") {
       if (profile.role !== "worker") throw new HttpError(400, "Only workers are verified");
       await ref.update({ "verification.status": action === "verify" ? "verified" : "rejected", "verification.note": String(note ?? "").slice(0, 300), updatedAt });
-    } else if (action === "move") {
-      if (!admin.main) throw new HttpError(403, "Only a main admin can move an account to the website");
-      await ref.update({ source: "web", updatedAt });
     } else if (action === "deactivate") {
       await ref.update({ "subscription.status": "inactive", updatedAt });
     } else if (action === "activate") {

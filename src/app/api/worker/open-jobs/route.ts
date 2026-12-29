@@ -2,6 +2,7 @@ import { FieldValue, type DocumentData, type Timestamp } from "firebase-admin/fi
 import { adminDb } from "@/lib/firebase-admin";
 import { addDays, todayYmd } from "@/lib/availability";
 import { notifyCompany } from "@/lib/mail";
+import { postOrigin } from "@/lib/origin";
 import { errorResponse, getProfile, HttpError, requireUser } from "@/lib/server-auth";
 import { distanceKm, isValidPoint, placeFromAddress, timeSlots, type BookingStatus, type GeoPoint, type OpenRequest } from "@/lib/trades";
 import { isSubscriptionActive } from "@/lib/utils";
@@ -102,6 +103,7 @@ export async function POST(req: Request) {
         photos: Array.isArray(r.photos) ? r.photos : [],
         status: "accepted" as BookingStatus,
         source: "home-request",
+        ...postOrigin(req, "pwa"),
         homeRequestId: id,
         createdAt: r.createdAt ?? FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),

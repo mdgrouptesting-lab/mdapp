@@ -197,7 +197,7 @@ export function HomeSolutions() {
                 data-ripple
                 className="group relative isolate flex aspect-[1/1.08] flex-col overflow-hidden rounded-[26px] p-3.5 text-white shadow-[0_10px_24px_-12px_rgba(13,27,56,.55)] transition-transform duration-200 active:scale-[.97]"
               >
-                <TradeTileArt trade={t} index={trades.indexOf(t)} />
+                <TradeTileArt trade={t} />
                 <span className="relative mt-auto">
                   {area && (
                     <span className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-white/25 px-2 py-0.5 text-[11px] font-bold ring-1 ring-white/40 backdrop-blur-sm">

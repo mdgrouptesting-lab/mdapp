@@ -1,17 +1,12 @@
 import Link from "next/link";
-import {
-  ArrowRight, Award, CalendarCheck, CheckCircle2, ClipboardList, Clock, FileDown, FileSearch, HardHat, Hammer,
-  IndianRupee, Mail, MapPin, Phone, ShieldCheck, Smartphone, Upload, Wrench,
-} from "lucide-react";
+import { ArrowRight, Award, CheckCircle2, ClipboardList, Clock, FileDown, FileSearch, HardHat, Hammer, IndianRupee, Mail, MapPin, Phone, ShieldCheck, Smartphone } from "lucide-react";
 import { Counter } from "./Counter";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 import { ServiceCategoryCards } from "./ServiceCategoryCards";
 import { EnquiryForm } from "./EnquiryForm";
 import Image from "next/image";
-import { pricing } from "@/lib/config";
 import { getSiteContent, getSiteInfo } from "@/lib/content/server";
-import { defaultWorkTypes } from "@/lib/workTypes";
 import type { Post } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 
@@ -133,7 +128,7 @@ export async function AboutPreview() {
 
 export function ProcessSection() {
   const steps = [
-    { Icon: Phone, title: "Enquire or report", text: "Send an enquiry or upload photos of your problem from the app." },
+    { Icon: Phone, title: "Enquire", text: "Send an enquiry or call us and tell us what you need." },
     { Icon: FileSearch, title: "Site visit & testing", text: "Our engineer visits, surveys and tests soil or materials if needed." },
     { Icon: ClipboardList, title: "Plan & estimate", text: "You get drawings, a clear estimate and timeline before work starts." },
     { Icon: HardHat, title: "Build & handover", text: "Verified workers execute; company verifies every stage and hands over." },
@@ -165,89 +160,18 @@ export function ProcessSection() {
   );
 }
 
+/** Pointer to the app: customers and workers use the app, never the website. */
 export function AppSection() {
   return (
-    <section className="section bg-white">
+    <section className="bg-white py-12">
       <div className="container">
-        <SectionHeading eyebrow="MD Group App" title={<>One app for <span className="text-brand-500">clients</span> and <span className="text-brand-500">workers</span></>} subtitle="Install MD Group on your phone from the browser — report problems, track your requests and get work, all in one place." />
-        <div className="mt-14 grid gap-6 lg:grid-cols-2">
-          <Reveal>
-            <div className="relative h-full overflow-hidden rounded-[2rem] border border-navy-100 bg-gradient-to-br from-sky-50 to-white p-8 md:p-10">
-              <span className="eyebrow border-sky-200 bg-sky-100 text-sky-700">For clients</span>
-              <h3 className="mt-4 text-3xl font-bold">Got a problem at home or site?</h3>
-              <ul className="mt-6 space-y-4">
-                {[
-                  { Icon: Upload, t: "Upload photos and choose your problem" },
-                  { Icon: Phone, t: "Company receives it instantly and calls you" },
-                  { Icon: ShieldCheck, t: "Verified worker is sent — you pay the company, never the worker" },
-                  { Icon: CalendarCheck, t: "Track status until the job is complete" },
-                ].map(({ Icon, t }) => (
-                  <li key={t} className="flex items-center gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-sky-600 shadow-sm">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="font-medium text-navy-700">{t}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <Link href="/register/client" className="btn-dark">
-                  Register as Client <ArrowRight className="h-4 w-4" />
-                </Link>
-                <p className="flex items-center text-sm text-navy-500">
-                  <IndianRupee className="h-4 w-4" />
-                  <b className="text-navy-900">{pricing.client.amount}</b>&nbsp;one-time · lifetime
-                </p>
-              </div>
-            </div>
-          </Reveal>
-          <Reveal delay={150}>
-            <div className="relative h-full overflow-hidden rounded-[2rem] bg-navy-950 p-8 text-white md:p-10">
-              <div className="blueprint-grid absolute inset-0 opacity-50" />
-              <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-500/30 blur-3xl" />
-              <div className="relative">
-                <span className="eyebrow border-white/20 bg-white/10 text-brand-200">For workers</span>
-                <h3 className="mt-4 text-3xl font-bold">Skilled? Get regular work with MD Group.</h3>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {defaultWorkTypes.slice(0, 10).map((w) => (
-                    <span key={w} className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm text-navy-100">
-                      {w}
-                    </span>
-                  ))}
-                  <span className="rounded-full border border-brand-400/40 bg-brand-500/15 px-3 py-1.5 text-sm text-brand-200">+ more</span>
-                </div>
-                <ul className="mt-6 space-y-3 text-navy-200">
-                  {["Register & upload ID + work photos", "Company verifies your profile", "Get assigned jobs, upload completion photos", "Payment handled by the company"].map((t) => (
-                    <li key={t} className="flex items-center gap-2">
-                      <Wrench className="h-4 w-4 text-brand-400" /> {t}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <Link href="/register/worker" className="btn-primary">
-                    Register as Worker <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <p className="flex items-center text-sm text-navy-300">
-                    <IndianRupee className="h-4 w-4" />
-                    <b className="text-white">{pricing.worker.amount}</b>&nbsp;/ year · renewable
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
         <Reveal>
-          <div className="mt-6 flex flex-col items-center justify-between gap-4 rounded-3xl border border-dashed border-navy-200 p-6 text-center md:flex-row md:text-left">
-            <div className="flex items-center gap-4">
-              <Smartphone className="h-10 w-10 text-brand-500" />
-              <div>
-                <p className="font-bold">Install the MD Group app</p>
-                <p className="text-sm text-navy-500">On your phone open this website → browser menu → “Add to Home screen” / “Install app”.</p>
-              </div>
+          <div className="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-navy-200 p-6 text-center md:flex-row md:text-left">
+            <Smartphone className="h-10 w-10 shrink-0 text-brand-500" />
+            <div>
+              <p className="font-bold">Need a repair at home, or looking for work?</p>
+              <p className="text-sm text-navy-500">Use the MD Group app. On your phone open this website → browser menu → “Add to Home screen” / “Install app”.</p>
             </div>
-            <Link href="/membership" className="btn-outline shrink-0">
-              Compare plans
-            </Link>
           </div>
         </Reveal>
       </div>

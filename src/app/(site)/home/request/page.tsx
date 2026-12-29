@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { WebsiteRedirect } from "@/components/app/WebsiteRedirect";
 import { HomeRequestForm } from "@/components/app/HomeRequestForm";
 import { findSubsection } from "@/lib/content/helpers";
 import { getSiteContent } from "@/lib/content/server";
@@ -17,6 +18,7 @@ export default async function HomeRequestPage({ searchParams }: Props) {
   if (!trade) notFound();
   return (
     <div className="mx-auto max-w-xl pt-20 app:pt-0">
+      <WebsiteRedirect to="/" />
       <HomeRequestForm trade={trade} service={found?.subsection.slug} />
     </div>
   );

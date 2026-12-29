@@ -1,3 +1,5 @@
+import { servicePhoto } from "./servicePhotos";
+
 /**
  * The 25 home-service trades. Workers pick these as skills when they register,
  * customers pick one on the Home Solutions screen — same slugs, so requests can be matched to workers.
@@ -10,6 +12,8 @@ export type Trade = {
   /** tile colours (full class names so Tailwind keeps them) */
   tile: string;
   glow: string;
+  /** photo to use when it is not the slug's own, see lib/servicePhotos */
+  photo?: string;
 };
 
 export const trades: Trade[] = [
@@ -46,12 +50,13 @@ export const tradeBySlug = (slug: string) => trades.find((t) => t.slug === slug)
 export const COMPANY_SERVICE = "company";
 
 /** Shows one of MD Group's own sub-services with the same artwork as a trade. */
-export const companyTrade = (category: { title: string; icon: string }, sub: { title: string; short: string }): Trade => ({
+export const companyTrade = (category: { slug: string; title: string; icon: string }, sub: { slug: string; title: string; short: string }): Trade => ({
   slug: `svc-${category.icon}`,
   title: sub.title,
   short: sub.short,
   tile: "from-navy-600 via-navy-800 to-navy-950",
   glow: "bg-orange-300",
+  photo: servicePhoto(sub.slug, category.slug),
 });
 
 export const experienceOptions = ["Less than 1 year", "1-3 years", "3-5 years", "5-10 years", "10+ years"];

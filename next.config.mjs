@@ -10,6 +10,11 @@ const nextConfig = {
   // the main website and the PWA each have their own admin panel
   async redirects() {
     return [
+      // customers, workers, jobs and payments exist only in the app admin
+      { source: "/admin-main/clients", destination: "/pwa-admin/customers", permanent: false },
+      { source: "/admin-main/workers", destination: "/pwa-admin/workers", permanent: false },
+      { source: "/admin-main/payments", destination: "/pwa-admin/payments", permanent: false },
+      { source: "/admin-main/requests", destination: "/pwa-admin/problems", permanent: false },
       { source: "/admin", destination: "/admin-main", permanent: false },
       { source: "/admin/main", destination: "/admin-main", permanent: false },
       { source: "/admin/home-requests", destination: "/pwa-admin/requests", permanent: false },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CLIENT_HEADER } from "./origin";
 
 /**
  * Is the site running as the web app (installed PWA, APK wrapper, or ?app=1)?
@@ -22,6 +23,8 @@ export function isAppMode(): boolean {
   );
 }
 
+/** Sent with every post, see lib/origin. */
+export const clientHeader = () => ({ [CLIENT_HEADER]: isAppMode() ? "pwa" : "website" });
 
 /** React hook: true in the web app (decided after mount, so server and first render match). */
 export function useIsAppMode() {

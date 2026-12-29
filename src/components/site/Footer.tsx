@@ -50,12 +50,9 @@ export async function Footer() {
               ["/about", "About MD Group"],
               ["/about#team", "Our team"],
               ["/about#projects", "Our projects"],
-              ["/membership", "Membership plans"],
-              ["/register/client", "Client registration"],
-              ["/register/worker", "Worker registration"],
               ["/blog", "Blog & updates"],
               ["/contact", "Contact & enquiry"],
-              ["/login", "Login"],
+              ["/login", "Admin login"],
             ].map(([href, label]) => (
               <li key={href}>
                 <Link href={href} className="transition hover:text-brand-300">

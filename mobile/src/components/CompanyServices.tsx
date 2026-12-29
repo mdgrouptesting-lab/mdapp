@@ -2,10 +2,11 @@ import { ChevronDown, ChevronRight, X } from "@/lib/icons";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { push } from "@/lib/nav";
+import { servicePhoto } from "@/lib/servicePhotos";
 import { shadow, tw } from "@/lib/tw";
 import { useSiteContent } from "./ContentProvider";
-import { ServiceIcon } from "./ServiceIcon";
-import { Blueprint, Gradient, Hex, Ic, Row, T, Tap } from "./ui";
+import { PhotoShade, ServicePhoto } from "./TradeArt";
+import { Gradient, Ic, Row, T, Tap } from "./ui";
 
 /** MD Group's own services for customers: tap one to see its sub-services, tap a sub-service to request it. */
 export function CompanyServices() {
@@ -31,11 +32,9 @@ export function CompanyServices() {
             <View key={c.slug} style={{ borderRadius: 24, boxShadow: on ? "0 0 0 4px #ffd98f" : undefined }}>
               <Tap accessibilityState={{ expanded: on }} onPress={() => setOpen(on ? "" : c.slug)} ripple="rgba(255,255,255,.2)" s="w-36 rounded-3xl p-3.5">
                 <Gradient c={i % 2 ? "from-orange-500 to-orange-700" : "from-navy-600 to-navy-900"} />
-                <Blueprint opacity={0.4} />
-                <Hex w={48} h={44} bg={i % 2 ? "navy-900" : "brand-500"}>
-                  <ServiceIcon name={c.icon} size={20} c={i % 2 ? "brand-300" : "#fff"} />
-                </Hex>
-                <T numberOfLines={1} s="mt-3 text-[15px] leading-5 font-bold text-white">
+                <ServicePhoto src={servicePhoto(c.slug)} />
+                <PhotoShade />
+                <T numberOfLines={1} s="mt-20 text-[15px] leading-5 font-bold text-white">
                   {c.title}
                 </T>
                 <Row s="mt-0.5 justify-between">
@@ -58,9 +57,11 @@ export function CompanyServices() {
               <Ic i={X} size={20} />
             </Tap>
           </View>
-          {active.subsections.map((s, i) => (
+          {active.subsections.map((s) => (
             <Tap key={s.slug} onPress={() => push(`/home/request?service=${encodeURIComponent(s.slug)}`)} s="flex-row items-center rounded-2xl px-3 py-2.5" style={{ gap: 12 }}>
-              <T s="font-mono text-xs font-bold text-brand-600">{String(i + 1).padStart(2, "0")}</T>
+              <View style={tw`h-14 w-14 overflow-hidden rounded-2xl bg-navy-100`}>
+                <ServicePhoto src={servicePhoto(s.slug, active.slug)} />
+              </View>
               <View style={{ flex: 1 }}>
                 <T numberOfLines={1} s="text-sm font-semibold">
                   {s.title}

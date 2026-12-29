@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { BadgeCheck, Briefcase, CalendarCheck, CalendarPlus, Clock, IndianRupee, MapPin, Navigation, SearchX, Send } from "lucide-react";
 import { dayLabel } from "@/lib/availability";
 import { TradeBadge, TradeTileArt } from "@/components/trades/TradeArt";
-import { tradeBySlug, trades, type GeoPoint, type PublicWorker, type Trade } from "@/lib/trades";
+import { tradeBySlug, type GeoPoint, type PublicWorker, type Trade } from "@/lib/trades";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/Spinner";
 
@@ -177,8 +177,8 @@ export function FindWorkers({ trade }: { trade: Trade }) {
   return (
     <div className="pb-8">
       <div className="relative isolate overflow-hidden rounded-b-[32px] px-5 pb-6 pt-5 text-white">
-        <TradeTileArt trade={trade} index={Math.max(0, trades.findIndex((t) => t.slug === trade.slug))} />
-        <div className="relative mt-4">
+        <TradeTileArt trade={trade} />
+        <div className="relative mt-20">
           <p className="text-xs font-semibold uppercase tracking-wider text-white/80">Find a worker near you</p>
           <h1 className="mt-1 text-2xl font-bold leading-tight">{trade.title}</h1>
           <p className="mt-1 text-sm text-white/85">{trade.short}</p>

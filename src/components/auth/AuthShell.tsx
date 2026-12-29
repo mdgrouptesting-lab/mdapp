@@ -3,7 +3,7 @@ import { CheckCircle2 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { AppChrome, AppFrame } from "@/components/app/AppChrome";
 
-export function AuthShell({ title, subtitle, children, points }: { title: string; subtitle: string; children: React.ReactNode; points?: string[] }) {
+export function AuthShell({ title, subtitle, children, points }: { title: React.ReactNode; subtitle: React.ReactNode; children: React.ReactNode; points?: string[] }) {
   return (
     <>
     <AppChrome />

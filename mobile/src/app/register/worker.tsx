@@ -62,7 +62,7 @@ export default function RegisterWorker() {
       if (!finishing) await createAccount(f.name, f.email, f.password);
       await authedApi("/api/auth/register", {
         method: "POST",
-        body: { role: "worker", source: "pwa", name: f.name, phone: f.phone, experience: f.experience, about: f.about, city: area.label, skills, workArea: { ...area, radiusKm }, visitCharge, availability },
+        body: { role: "worker", name: f.name, phone: f.phone, experience: f.experience, about: f.about, city: area.label, skills, workArea: { ...area, radiusKm }, visitCharge, availability },
       });
       returnTo("/dashboard/worker");
     } catch (e) {

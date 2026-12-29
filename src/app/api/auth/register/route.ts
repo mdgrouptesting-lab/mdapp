@@ -1,5 +1,6 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase-admin";
+import { postOrigin } from "@/lib/origin";
 import { adminEmails, errorResponse, HttpError, requireUser } from "@/lib/server-auth";
 import { isValidIndianPhone } from "@/lib/utils";
 import { parseWorkerFields } from "@/lib/workerProfile";
@@ -32,8 +33,7 @@ export async function POST(req: Request) {
 
     const profile: Record<string, unknown> = {
       uid: decoded.uid,
-      // decides which admin manages the account; Android builds older than this field send no source and no Origin header
-      source: body.source === "pwa" || (!body.source && !req.headers.get("origin")) ? "pwa" : "web",
+      ...postOrigin(req, "pwa"),
       role,
       name,
       email,

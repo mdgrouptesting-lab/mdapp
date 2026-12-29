@@ -1,6 +1,7 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { paymentMode, pricing } from "@/lib/config";
 import { adminDb } from "@/lib/firebase-admin";
+import { postOrigin } from "@/lib/origin";
 import { errorResponse, HttpError, requireUser } from "@/lib/server-auth";
 
 export const runtime = "nodejs";
@@ -43,6 +44,7 @@ export async function POST(req: Request) {
       orderId: "test",
       paymentId,
       status: "demo",
+      ...postOrigin(req, "pwa"),
       createdAt: FieldValue.serverTimestamp(),
     });
     return Response.json({ ok: true, paymentId, amount: pricing[plan].amount });

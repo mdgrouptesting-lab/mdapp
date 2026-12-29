@@ -13,7 +13,6 @@ const links = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/services", label: "Services", mega: true },
-  { href: "/membership", label: "Join Us" },
   { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact" },
 ];
@@ -26,7 +25,8 @@ export function Navbar() {
   const [activeCategory, setActiveCategory] = useState(serviceCategories[0]?.slug ?? "");
   const [mobileCategory, setMobileCategory] = useState<string | null>(null);
   const pathname = usePathname();
-  const { user, profile } = useAuth();
+  const { profile } = useAuth();
+  const admin = profile?.role === "admin"; // the website has no customer or worker accounts
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -40,7 +40,6 @@ export function Navbar() {
   }, [pathname]);
 
   const solid = scrolled || open;
-  const dashHref = profile?.role === "admin" ? "/admin-main" : "/dashboard";
   const currentCategory = serviceCategories.find((category) => category.slug === activeCategory) ?? serviceCategories[0];
 
   return (
@@ -118,19 +117,14 @@ export function Navbar() {
           <a href={siteConfig.phoneHref} className={cn("flex items-center gap-2 px-2 text-sm font-semibold", solid ? "text-navy-700" : "text-white")}>
             <Phone className="h-4 w-4 text-brand-500" /> {siteConfig.phone}
           </a>
-          {user ? (
-            <Link href={dashHref} className="btn-primary btn-sm px-4 py-2.5">
+          {admin ? (
+            <Link href="/admin-main" className="btn-primary btn-sm px-4 py-2.5">
               <LayoutDashboard className="h-4 w-4" /> Dashboard
             </Link>
           ) : (
-            <>
-              <Link href="/login" className={cn("btn-sm btn px-4 py-2.5", solid ? "text-navy-800 hover:bg-navy-50" : "text-white hover:bg-white/10")}>
-                Login
-              </Link>
-              <Link href="/contact#enquiry" className="btn-primary btn-sm px-4 py-2.5">
-                Get a Quote
-              </Link>
-            </>
+            <Link href="/contact#enquiry" className="btn-primary btn-sm px-4 py-2.5">
+              Get a Quote
+            </Link>
           )}
         </div>
 
@@ -173,19 +167,14 @@ export function Navbar() {
               ))}
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              {user ? (
-                <Link href={dashHref} className="btn-primary col-span-2">
+              {admin ? (
+                <Link href="/admin-main" className="btn-primary col-span-2">
                   Dashboard
                 </Link>
               ) : (
-                <>
-                  <Link href="/login" className="btn-outline">
-                    Login
-                  </Link>
-                  <Link href="/membership" className="btn-primary">
-                    Register
-                  </Link>
-                </>
+                <Link href="/contact#enquiry" className="btn-primary col-span-2">
+                  Get a Quote
+                </Link>
               )}
               <a href={siteConfig.phoneHref} className="btn-dark col-span-2">
                 <Phone className="h-4 w-4" /> Call {siteConfig.phone}

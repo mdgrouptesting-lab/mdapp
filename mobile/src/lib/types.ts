@@ -107,5 +107,3 @@ export type Post = {
   createdAt?: TimestampLike;
   updatedAt?: TimestampLike;
 };
-
-export type WorkType = { id: string; name: string; active: boolean; order?: number };

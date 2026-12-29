@@ -192,7 +192,7 @@ export default function HomeSolutions() {
             return (
               <View key={t.slug} style={{ borderRadius: 26, boxShadow: shadow.tile }}>
                 <Tap onPress={() => push(`/home/${t.slug}`)} accessibilityLabel={`${t.title}: ${t.short}`} ripple="rgba(255,255,255,.2)" s="rounded-[26px] p-3.5" style={{ aspectRatio: 1 / 1.08 }}>
-                  <TradeTileArt trade={t} index={trades.indexOf(t)} />
+                  <TradeTileArt trade={t} />
                   <View style={tw`mt-auto`}>
                     {area && (
                       <Row s="mb-1.5 self-start rounded-full border border-white/40 bg-white/25 px-2 py-0.5" style={{ gap: 4 }}>

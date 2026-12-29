@@ -71,7 +71,7 @@ export function PostEditor({ id }: { id?: string }) {
         updatedAt: serverTimestamp(),
       };
       if (id) await updateDoc(doc(fbDb(), "posts", id), data);
-      else await addDoc(collection(fbDb(), "posts"), { ...data, createdAt: serverTimestamp() });
+      else await addDoc(collection(fbDb(), "posts"), { ...data, postedFrom: "website", createdAt: serverTimestamp() });
       router.push("/admin-main/blog");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Save failed");

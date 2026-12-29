@@ -9,9 +9,10 @@ import { useSiteInfo } from "@/components/content/SiteContentProvider";
 import { TradeTileArt } from "@/components/trades/TradeArt";
 import { ImagePicker } from "@/components/dashboard/ImagePicker";
 import { AvailabilityEstimate, savedArea } from "@/components/app/AvailabilityEstimate";
+import { clientHeader } from "@/lib/appMode";
 import { fbAuth, firebaseConfigured, uploadImage } from "@/lib/firebase";
 import { compressImage } from "@/lib/compressImage";
-import { trades, type GeoPoint, type Trade } from "@/lib/trades";
+import { type GeoPoint, type Trade } from "@/lib/trades";
 import { cn, isValidIndianPhone } from "@/lib/utils";
 import { Alert } from "@/components/ui/Alert";
 import { Spinner } from "@/components/ui/Spinner";
@@ -78,7 +79,7 @@ export function HomeRequestForm({ trade, service }: { trade: Trade; service?: st
         urls.push(await uploadPhoto(photos[i]!));
       }
       setBusyText("Sending request…");
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      const headers: Record<string, string> = { "Content-Type": "application/json", ...clientHeader() };
       const user = firebaseConfigured ? fbAuth().currentUser : null;
       if (user) headers.Authorization = `Bearer ${await user.getIdToken()}`;
       const res = await fetch("/api/home-requests", { method: "POST", headers, body: JSON.stringify({ ...f, ...(service ? { service } : { trade: trade.slug }), location, photos: urls }) });
@@ -95,8 +96,8 @@ export function HomeRequestForm({ trade, service }: { trade: Trade; service?: st
 
   const header = (
     <div className="relative isolate overflow-hidden rounded-b-[32px] px-5 pb-6 pt-5 text-white">
-      <TradeTileArt trade={trade} index={Math.max(0, trades.findIndex((t) => t.slug === trade.slug))} />
-      <div className="relative mt-4">
+      <TradeTileArt trade={trade} />
+      <div className="relative mt-20">
         <p className="text-xs font-semibold uppercase tracking-wider text-white/80">{service ? "MD Group service" : "Home service request"}</p>
         <h1 className="mt-1 text-2xl font-bold leading-tight">{trade.title}</h1>
         <p className="mt-1 text-sm text-white/85">{trade.short}</p>

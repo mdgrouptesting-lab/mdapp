@@ -22,7 +22,7 @@ export default function TeamPage() {
     e.preventDefault();
     setMsg(null);
     const snap = await getDocs(query(collection(fbDb(), "users"), where("email", "==", email.trim().toLowerCase()), limit(1)));
-    if (snap.empty) return setMsg({ ok: false, t: "No registered user with this email. Ask them to register first." });
+    if (snap.empty) return setMsg({ ok: false, t: "No registered user with this email. Ask them to create an account in the app first." });
     const d = snap.docs[0];
     const data = d.data() as U;
     if (data.role === "admin") return setMsg({ ok: false, t: "Already an admin." });

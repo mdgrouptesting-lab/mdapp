@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check, ChevronRight } from "lucide-react";
-import { ServiceIcon } from "@/components/site/ServiceIcon";
+import { ServicePhoto } from "@/components/trades/TradeArt";
+import { servicePhoto } from "@/lib/servicePhotos";
 import { useSiteContent } from "@/components/content/SiteContentProvider";
 import { cn } from "@/lib/utils";
 
@@ -47,12 +48,11 @@ export function AppServices() {
       </div>
 
       {shown.map((category) => {
-        const ci = serviceCategories.indexOf(category);
         return (
           <section key={category.slug} className="px-2 pt-2">
             <div className="flex items-center gap-3 px-3 py-2">
-              <span className={cn("hex grid h-10 w-11 shrink-0 place-items-center", ci % 2 === 0 ? "bg-navy-800 text-brand-300" : "bg-brand-500 text-white")}>
-                <ServiceIcon name={category.icon} className="h-5 w-5" />
+              <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-navy-100">
+                <ServicePhoto src={servicePhoto(category.slug)} />
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="truncate text-base font-medium text-navy-900">{category.title}</h2>
@@ -61,10 +61,12 @@ export function AppServices() {
               <span className="shrink-0 rounded-full bg-navy-100 px-2 py-0.5 font-mono text-[11px] font-bold text-navy-700">{pad(category.subsections.length)}</span>
             </div>
             <ul className="overflow-hidden rounded-3xl bg-white shadow-[0_1px_2px_rgba(13,27,56,.12)]">
-              {category.subsections.map((sub, i) => (
+              {category.subsections.map((sub) => (
                 <li key={sub.slug} className="border-b border-navy-50 last:border-b-0">
                   <Link href={`/home/request?service=${encodeURIComponent(sub.slug)}`} data-ripple className="flex items-center gap-4 px-4 py-3">
-                    <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-navy-50 font-mono text-xs font-bold text-navy-600">{pad(i + 1)}</span>
+                    <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-navy-100">
+                      <ServicePhoto src={servicePhoto(sub.slug, category.slug)} />
+                    </span>
                     <span className="relative min-w-0 flex-1">
                       <span className="block truncate text-base font-medium text-navy-900">{sub.title}</span>
                       <span className="mt-0.5 line-clamp-1 block text-sm text-navy-500">{sub.short}</span>
@@ -77,6 +79,11 @@ export function AppServices() {
           </section>
         );
       })}
+      <p className="px-4 pt-4 text-center">
+        <Link href="/photo-credits" className="text-xs text-navy-400 underline-offset-2 hover:underline">
+          Photo credits
+        </Link>
+      </p>
     </div>
   );
 }

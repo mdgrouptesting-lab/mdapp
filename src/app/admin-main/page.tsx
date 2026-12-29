@@ -3,57 +3,42 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { collection, getCountFromServer, getDocs, limit, orderBy, query, where, type Query } from "firebase/firestore";
-import { ArrowRight, ClipboardList, HardHat, IndianRupee, Inbox, ShieldAlert, Users } from "lucide-react";
+import { ArrowRight, FileText, Inbox, MailOpen } from "lucide-react";
 import { PageTitle } from "@/components/admin/AdminShell";
 import { Badge } from "@/components/ui/Badge";
 import { fbDb } from "@/lib/firebase";
 import { useAuth } from "@/components/auth/AuthProvider";
-import type { Enquiry, ServiceRequest } from "@/lib/types";
+import type { Enquiry } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 
-type Stats = { enquiries: number; requests: number; clients: number; workers: number; pendingVerify: number; revenue: number };
+type Stats = { fresh: number; enquiries: number; posts: number };
 
+/** Website only: enquiries and content. Customers, workers, bookings and payments belong to the app admin. */
 export default function AdminHome() {
   const { profile } = useAuth();
   const [stats, setStats] = useState<Stats | null>(null);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
-  const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [err, setErr] = useState("");
 
   useEffect(() => {
     const db = fbDb();
     const count = (q: Query) => getCountFromServer(q).then((s) => s.data().count);
-    // everything from the app is counted in the app admin only
-    const website = (name: string, field: string, value: string) =>
-      Promise.all([count(query(collection(db, name), where(field, "==", value))), count(query(collection(db, name), where(field, "==", value), where("source", "==", "pwa")))]).then(([all, pwa]) => all - pwa);
     Promise.all([
       count(query(collection(db, "enquiries"), where("status", "==", "new"))),
-      website("serviceRequests", "status", "new"),
-      website("users", "role", "client"),
-      website("users", "role", "worker"),
-      website("users", "verification.status", "pending"),
-      Promise.all([getDocs(collection(db, "payments")), getDocs(query(collection(db, "users"), where("source", "==", "pwa")))]).then(([payments, appUsers]) => {
-        const app = new Set(appUsers.docs.map((d) => d.id));
-        return payments.docs.reduce((sum, d) => sum + (app.has(d.data().uid) ? 0 : Number(d.data().amount) || 0), 0);
-      }),
+      count(collection(db, "enquiries")),
+      count(query(collection(db, "posts"), where("published", "==", true))),
     ])
-      .then(([enquiries, requests, clients, workers, pendingVerify, revenue]) => setStats({ enquiries, requests, clients, workers, pendingVerify, revenue }))
+      .then(([fresh, enquiries, posts]) => setStats({ fresh, enquiries, posts }))
       .catch((e) => setErr(e.message));
-    getDocs(query(collection(db, "enquiries"), orderBy("createdAt", "desc"), limit(5)))
+    getDocs(query(collection(db, "enquiries"), orderBy("createdAt", "desc"), limit(8)))
       .then((s) => setEnquiries(s.docs.map((d) => ({ id: d.id, ...d.data() }) as Enquiry)))
-      .catch(() => {});
-    getDocs(query(collection(db, "serviceRequests"), orderBy("createdAt", "desc"), limit(30)))
-      .then((s) => setRequests(s.docs.map((d) => ({ id: d.id, ...d.data() }) as ServiceRequest).filter((r) => r.source !== "pwa").slice(0, 5)))
       .catch(() => {});
   }, []);
 
   const cards = [
-    { label: "New enquiries", value: stats?.enquiries, Icon: Inbox, href: "/admin-main/enquiries", tone: "from-sky-400 to-blue-600" },
-    { label: "New service requests", value: stats?.requests, Icon: ClipboardList, href: "/admin-main/requests", tone: "from-brand-400 to-brand-600" },
-    { label: "Pending verifications", value: stats?.pendingVerify, Icon: ShieldAlert, href: "/admin-main/workers", tone: "from-amber-400 to-orange-600" },
-    { label: "Clients", value: stats?.clients, Icon: Users, href: "/admin-main/clients", tone: "from-emerald-400 to-teal-600" },
-    { label: "Workers", value: stats?.workers, Icon: HardHat, href: "/admin-main/workers", tone: "from-violet-400 to-purple-600" },
-    { label: "Membership revenue", value: stats ? `₹${stats.revenue.toLocaleString("en-IN")}` : undefined, Icon: IndianRupee, href: "/admin-main/payments", tone: "from-rose-400 to-pink-600" },
+    { label: "New enquiries", value: stats?.fresh, Icon: Inbox, href: "/admin-main/enquiries", tone: "from-sky-400 to-blue-600" },
+    { label: "All enquiries", value: stats?.enquiries, Icon: MailOpen, href: "/admin-main/enquiries", tone: "from-brand-400 to-brand-600" },
+    { label: "Published blog posts", value: stats?.posts, Icon: FileText, href: "/admin-main/blog", tone: "from-emerald-400 to-teal-600" },
   ];
 
   return (
@@ -73,9 +58,8 @@ export default function AdminHome() {
         ))}
       </div>
 
-      <div className="mt-8 grid gap-6 xl:grid-cols-2">
+      <div className="mt-8">
         <RecentList title="Latest enquiries" href="/admin-main/enquiries" items={enquiries.map((e) => ({ id: e.id, title: `${e.name} · ${e.service}`, sub: `${e.phone} · ${e.address}`, status: e.status, date: formatDate(e.createdAt, true) }))} />
-        <RecentList title="Latest service requests" href="/admin-main/requests" items={requests.map((r) => ({ id: r.id, title: `${r.problem}`, sub: `${r.clientName} · ${r.clientPhone}`, status: r.status, date: formatDate(r.createdAt, true) }))} />
       </div>
     </div>
   );

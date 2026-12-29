@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
-import { ClipboardList, CreditCard, Globe, HardHat, Inbox, LayoutDashboard, LogOut, Menu, ShieldCheck, Tags, Users, X, type LucideIcon } from "lucide-react";
+import { Globe, Inbox, LayoutDashboard, LogOut, Menu, ShieldCheck, X, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { AdminToggle } from "./AdminToggle";
 import { WebsiteSettingsNav } from "./WebsiteSettingsNav";
@@ -16,12 +16,7 @@ export type AdminNavItem = { href: string; label: string; Icon: LucideIcon };
 const websiteNav: ("website-settings" | AdminNavItem)[] = [
   { href: "/admin-main", label: "Dashboard", Icon: LayoutDashboard },
   { href: "/admin-main/enquiries", label: "Enquiries", Icon: Inbox },
-  { href: "/admin-main/requests", label: "Service Requests", Icon: ClipboardList },
-  { href: "/admin-main/clients", label: "Clients", Icon: Users },
-  { href: "/admin-main/workers", label: "Workers", Icon: HardHat },
-  { href: "/admin-main/payments", label: "Payments", Icon: CreditCard },
   "website-settings",
-  { href: "/admin-main/work-types", label: "Work Types", Icon: Tags },
   { href: "/admin-main/team", label: "Admins & Roles", Icon: ShieldCheck },
 ];
 

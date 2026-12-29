@@ -4,10 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronRight, X } from "lucide-react";
 import { useSiteContent } from "@/components/content/SiteContentProvider";
-import { ServiceIcon } from "@/components/site/ServiceIcon";
+import { ServicePhoto } from "@/components/trades/TradeArt";
+import { servicePhoto } from "@/lib/servicePhotos";
 import { cn } from "@/lib/utils";
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * MD Group's own services (Surveying, Planning, Construction, Soil Testing, Interior) for customers.
@@ -47,11 +46,9 @@ export function CompanyServices() {
                 on ? "ring-4 ring-brand-300" : "ring-0",
               )}
             >
-              <span aria-hidden="true" className="blueprint-grid absolute inset-0 opacity-40" />
-              <span className={cn("hex relative grid h-11 w-12 place-items-center", i % 2 ? "bg-navy-900 text-brand-300" : "bg-brand-500 text-white")}>
-                <ServiceIcon name={c.icon} className="h-5 w-5" />
-              </span>
-              <span className="relative mt-3 block truncate text-[15px] font-bold">{c.title}</span>
+              <ServicePhoto src={servicePhoto(c.slug)} />
+              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-950/95 via-navy-950/45 to-transparent" />
+              <span className="relative mt-20 block truncate text-[15px] font-bold">{c.title}</span>
               <span className="relative mt-0.5 flex items-center justify-between text-[11px] text-white/85">
                 {c.subsections.length} services <ChevronDown className={cn("h-4 w-4 transition", on && "rotate-180")} />
               </span>
@@ -72,10 +69,12 @@ export function CompanyServices() {
             </button>
           </div>
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3">
-            {active.subsections.map((s, i) => (
+            {active.subsections.map((s) => (
               <li key={s.slug}>
                 <Link href={`/home/request?service=${encodeURIComponent(s.slug)}`} data-ripple className="flex items-center gap-3 rounded-2xl px-3 py-2.5 hover:bg-brand-50">
-                  <span className="font-mono text-xs font-bold text-brand-600">{pad(i + 1)}</span>
+                  <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-navy-100">
+                    <ServicePhoto src={servicePhoto(s.slug, active.slug)} />
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold text-navy-900">{s.title}</span>
                     <span className="block truncate text-xs text-navy-500">{s.short}</span>

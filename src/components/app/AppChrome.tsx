@@ -73,6 +73,7 @@ const exactTitles: Record<string, string> = {
   "/about": "About us",
   "/contact": "Contact us",
   "/membership": "Membership",
+  "/photo-credits": "Photo credits",
   "/login": "Sign in",
   "/register/client": "Create account",
   "/register/worker": "Join as worker",

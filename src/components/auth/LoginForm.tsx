@@ -83,7 +83,7 @@ export function LoginForm() {
       <button disabled={loading} className="btn-primary w-full py-4 text-base">
         {loading && <Spinner />} Log in
       </button>
-      <p className="pt-2 text-center text-sm text-navy-500">
+      <p className="hidden pt-2 text-center text-sm text-navy-500 app:block">
         {side === "worker" ? "New worker?" : "New here?"}{" "}
         <Link
           href={side === "worker" ? "/register/worker" : `/register/client${params.get("next") ? `?next=${encodeURIComponent(params.get("next")!)}` : ""}`}

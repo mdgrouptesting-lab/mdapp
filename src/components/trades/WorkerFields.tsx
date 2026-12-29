@@ -3,7 +3,7 @@
 import { Check, IndianRupee } from "lucide-react";
 import { experienceOptions, radiusOptions, trades } from "@/lib/trades";
 import { cn } from "@/lib/utils";
-import { TradeBadge } from "./TradeArt";
+import { TradeTileArt } from "./TradeArt";
 
 /** Tap-to-select skill tiles (all home trades). */
 export function SkillPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
@@ -19,13 +19,13 @@ export function SkillPicker({ value, onChange }: { value: string[]; onChange: (v
             onClick={() => toggle(t.slug)}
             aria-pressed={on}
             className={cn(
-              "relative flex items-center gap-3 rounded-2xl border-2 p-2.5 pr-3 text-left transition active:scale-[.98]",
-              on ? "border-brand-500 bg-brand-50 shadow-sm" : "border-navy-100 bg-white hover:border-navy-200",
+              "group relative isolate flex aspect-[4/3] items-end overflow-hidden rounded-2xl p-3 text-left text-white transition active:scale-[.98]",
+              on ? "ring-4 ring-brand-500" : "ring-1 ring-navy-100",
             )}
           >
-            <TradeBadge trade={t} className="h-11 w-11" />
-            <span className="min-w-0 flex-1 text-sm font-semibold leading-tight text-navy-900">{t.title}</span>
-            <span className={cn("grid h-5 w-5 shrink-0 place-items-center rounded-full border-2", on ? "border-brand-500 bg-brand-500 text-white" : "border-navy-200")}>
+            <TradeTileArt trade={t} />
+            <span className="relative min-w-0 flex-1 text-sm font-bold leading-tight">{t.title}</span>
+            <span className={cn("absolute right-2.5 top-2.5 grid h-6 w-6 place-items-center rounded-full border-2 border-white", on ? "bg-brand-500 text-white" : "bg-navy-950/30")}>
               {on && <Check className="h-3 w-3" strokeWidth={3} />}
             </span>
           </button>

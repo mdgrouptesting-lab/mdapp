@@ -1,6 +1,7 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { adminAuth, adminDb } from "@/lib/firebase-admin";
 import { notifyCompany } from "@/lib/mail";
+import { postOrigin } from "@/lib/origin";
 import { errorResponse, HttpError } from "@/lib/server-auth";
 import { findSubsection, subsectionLabel } from "@/lib/content/helpers";
 import { getSiteContent } from "@/lib/content/server";
@@ -50,7 +51,7 @@ export async function POST(req: Request) {
     const token = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
     if (token) data.uid = await adminAuth().verifyIdToken(token).then((d) => d.uid).catch(() => null);
 
-    const ref = await adminDb().collection("homeRequests").add({ ...data, createdAt: FieldValue.serverTimestamp() });
+    const ref = await adminDb().collection("homeRequests").add({ ...data, ...postOrigin(req, "pwa"), createdAt: FieldValue.serverTimestamp() });
 
     const where = data.location as { lat: number; lng: number } | null;
     await notifyCompany(`New home request: ${trade.title} — ${data.name}`, {

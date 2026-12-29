@@ -2,7 +2,7 @@ import { Check, IndianRupee } from "@/lib/icons";
 import { View } from "react-native";
 import { experienceOptions, radiusOptions, trades } from "@/lib/trades";
 import { tw } from "@/lib/tw";
-import { TradeBadge } from "./TradeArt";
+import { TradeTileArt } from "./TradeArt";
 import { Choice, Grid, Ic, Input, T, Tap } from "./ui";
 
 /** Tap-to-select skill tiles (the 10 trades). */
@@ -16,12 +16,13 @@ export function SkillPicker({ value, onChange }: { value: string[]; onChange: (v
             key={t.slug}
             accessibilityState={{ selected: on }}
             onPress={() => onChange(on ? value.filter((x) => x !== t.slug) : [...value, t.slug])}
-            s={`flex-row items-center rounded-2xl border-2 p-2.5 ${on ? "border-brand-500 bg-brand-50" : "border-navy-100 bg-white"}`}
-            style={{ gap: 10, minHeight: 68 }}
+            ripple="rgba(255,255,255,.2)"
+            s={`justify-end overflow-hidden rounded-2xl border-4 p-2.5 ${on ? "border-brand-500" : "border-white"}`}
+            style={{ aspectRatio: 4 / 3 }}
           >
-            <TradeBadge trade={t} size={44} />
-            <T s="flex-1 text-sm font-semibold leading-tight">{t.title}</T>
-            <View style={tw.style("h-5 w-5 items-center justify-center rounded-full border-2", on ? "border-brand-500 bg-brand-500" : "border-navy-200")}>{on && <Ic i={Check} size={12} c="#fff" w={3} />}</View>
+            <TradeTileArt trade={t} />
+            <T s="text-sm font-bold leading-tight text-white">{t.title}</T>
+            <View style={tw.style("absolute right-2 top-2 h-6 w-6 items-center justify-center rounded-full border-2 border-white", on ? "bg-brand-500" : "bg-black/30")}>{on && <Ic i={Check} size={12} c="#fff" w={3} />}</View>
           </Tap>
         );
       })}
