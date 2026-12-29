@@ -1,5 +1,5 @@
 import { doc, serverTimestamp, updateDoc } from "firebase/firestore";
-import { LogOut, Save } from "lucide-react-native";
+import { LogOut, Save } from "@/lib/icons";
 import { useState } from "react";
 import { View } from "react-native";
 import { AdminLogin } from "@/components/AuthForms";

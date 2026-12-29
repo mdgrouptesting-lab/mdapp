@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarClock, CalendarX2, Check, ChevronDown, Clock, Hand, Inbox, Lightbulb, MapPin, MessageCircle, Navigation, Phone, RefreshCw, X, type LucideIcon } from "lucide-react-native";
+import { ArrowRight, CalendarClock, CalendarX2, Check, ChevronDown, Clock, Hand, Inbox, Lightbulb, MapPin, MessageCircle, Navigation, Phone, RefreshCw, X, type LucideIcon } from "@/lib/icons";
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { addDays, dayLabel, todayYmd } from "@/lib/availability";

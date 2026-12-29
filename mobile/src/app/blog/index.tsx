@@ -1,4 +1,4 @@
-import { ArrowRight, HardHat, Newspaper } from "lucide-react-native";
+import { ArrowRight, HardHat, Newspaper } from "@/lib/icons";
 import { useCallback, useEffect, useState } from "react";
 import { Image, RefreshControl, View } from "react-native";
 import { Blueprint, Btn, Gradient, Ic, Loading, Row, Screen, T, Tap } from "@/components/ui";

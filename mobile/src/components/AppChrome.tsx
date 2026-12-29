@@ -1,5 +1,5 @@
 import { usePathname } from "expo-router";
-import { ArrowLeft, CalendarCheck, CalendarDays, House, Inbox, LayoutDashboard, LayoutGrid, Newspaper, Phone, UserRound, type LucideIcon } from "lucide-react-native";
+import { ArrowLeft, CalendarCheck, CalendarDays, House, Inbox, LayoutDashboard, LayoutGrid, Newspaper, Phone, UserRound, type LucideIcon } from "@/lib/icons";
 import { useEffect } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

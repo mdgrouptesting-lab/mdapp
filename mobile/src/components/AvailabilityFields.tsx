@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react-native";
+import { ChevronLeft, ChevronRight } from "@/lib/icons";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { addDays, dayLabel, hourOptions, hoursOn, shortDayOptions, todayYmd, weekdayOf, weekdayShort, weekOrder, type Availability } from "@/lib/availability";

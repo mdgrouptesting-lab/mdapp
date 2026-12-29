@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { BadgeCheck, Briefcase, CalendarCheck, CalendarPlus, Clock, MapPin, Navigation, SearchX, Send, type LucideIcon } from "lucide-react-native";
+import { BadgeCheck, Briefcase, CalendarCheck, CalendarPlus, Clock, MapPin, Navigation, SearchX, Send, type LucideIcon } from "@/lib/icons";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { MapPicker } from "@/components/MapPicker";

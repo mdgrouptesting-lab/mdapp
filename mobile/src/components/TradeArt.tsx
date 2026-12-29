@@ -2,7 +2,7 @@ import {
   AirVent, AppWindow, BatteryCharging, Boxes, BrickWall, Bug, Building2, Cctv, CloudRain, Construction, Cylinder, Drill, Droplet, Droplets, Fan, Fence, Flame,
   FlaskConical, Flower2, Frame, Grid2x2, Hammer, HardHat, House, Lamp, Layers, Lightbulb, Link2, Map as MapIcon, MapPin, Paintbrush, PaintRoller, PenTool, Rows3,
   Ruler, ShieldCheck, Shovel, Snowflake, Sofa, Sparkles, SprayCan, Sun, Toilet, Tractor, Trash2, Umbrella, Warehouse, Waves, Wrench, Zap, type LucideIcon,
-} from "lucide-react-native";
+} from "@/lib/icons";
 import { View } from "react-native";
 import { shadow, tw } from "@/lib/tw";
 import type { Trade } from "@/lib/trades";

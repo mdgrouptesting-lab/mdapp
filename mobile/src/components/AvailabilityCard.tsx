@@ -1,4 +1,4 @@
-import { CalendarDays, Pencil, Save, Sparkles } from "lucide-react-native";
+import { CalendarDays, Pencil, Save, Sparkles } from "@/lib/icons";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { dayLabel, describeWeek, freeHours, hoursOn, nextFreeDay, normalizeAvailability, todayYmd, type Availability, type OpenJob } from "@/lib/availability";

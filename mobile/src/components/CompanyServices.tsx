@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, X } from "lucide-react-native";
+import { ChevronDown, ChevronRight, X } from "@/lib/icons";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { push } from "@/lib/nav";

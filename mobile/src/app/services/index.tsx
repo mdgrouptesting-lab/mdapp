@@ -1,4 +1,4 @@
-import { Check, ChevronRight } from "lucide-react-native";
+import { Check, ChevronRight } from "@/lib/icons";
 import { useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useSiteContent } from "@/components/ContentProvider";

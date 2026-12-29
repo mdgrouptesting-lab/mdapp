@@ -1,4 +1,4 @@
-import { CheckCircle2, Lock, Send } from "lucide-react-native";
+import { CheckCircle2, Lock, Send } from "@/lib/icons";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { api } from "@/lib/api";

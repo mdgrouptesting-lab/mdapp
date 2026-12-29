@@ -1,5 +1,5 @@
 import * as Location from "expo-location";
-import { LocateFixed, MapPin } from "lucide-react-native";
+import { LocateFixed, MapPin } from "@/lib/icons";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { WebView } from "react-native-webview";

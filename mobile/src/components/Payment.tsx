@@ -1,4 +1,4 @@
-import { Building2, Check, ChevronRight, CreditCard, Lock, ShieldCheck, Smartphone, Wallet, X } from "lucide-react-native";
+import { Building2, Check, ChevronRight, CreditCard, Lock, ShieldCheck, Smartphone, Wallet, X } from "@/lib/icons";
 import { useState } from "react";
 import { KeyboardAvoidingView, Linking, Modal, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

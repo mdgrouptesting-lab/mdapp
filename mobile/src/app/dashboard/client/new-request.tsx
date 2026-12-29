@@ -1,4 +1,4 @@
-import { CheckCircle2, Send } from "lucide-react-native";
+import { CheckCircle2, Send } from "@/lib/icons";
 import { useState } from "react";
 import { View } from "react-native";
 import { DashboardScreen, MembershipCard } from "@/components/Dashboard";

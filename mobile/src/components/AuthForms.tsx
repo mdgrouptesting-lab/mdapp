@@ -1,5 +1,5 @@
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { Eye, EyeOff, ShieldCheck } from "lucide-react-native";
+import { Eye, EyeOff, ShieldCheck } from "@/lib/icons";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { auth } from "@/lib/firebase";

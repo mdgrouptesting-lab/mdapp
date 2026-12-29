@@ -11,23 +11,54 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "in.co.creativelink.mdapp",
-      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "in.co.creativelink.mdapp",
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#ffffff" }
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      }
     },
     "plugins": [
       "expo-router",
       "expo-font",
-      ["expo-splash-screen", { "image": "./assets/icon-512.png", "imageWidth": 160, "backgroundColor": "#0d1b38" }],
-      ["expo-image-picker", {
-        "photosPermission": "MD Group uses your photos so you can show the problem or your completed work.",
-        "cameraPermission": "MD Group uses the camera to take photos of the problem or your completed work.",
-        "microphonePermission": false
-      }],
-      ["expo-location", { "locationWhenInUsePermission": "MD Group uses your location to find workers and jobs near you." }],
-      "@react-native-community/datetimepicker"
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon-512.png",
+          "imageWidth": 160,
+          "backgroundColor": "#0d1b38"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MD Group uses your photos so you can show the problem or your completed work.",
+          "cameraPermission": "MD Group uses the camera to take photos of the problem or your completed work.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "MD Group uses your location to find workers and jobs near you."
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "useLegacyPackaging": true,
+            "enableBundleCompression": true
+          }
+        }
+      ]
     ]
   }
 }

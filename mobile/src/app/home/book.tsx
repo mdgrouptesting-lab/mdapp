@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { BadgeCheck, Camera, CheckCircle2, ClipboardList, LogIn, MapPin, Send, UserPlus } from "lucide-react-native";
+import { BadgeCheck, Camera, CheckCircle2, ClipboardList, LogIn, MapPin, Send, UserPlus } from "@/lib/icons";
 import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import { useAuth } from "@/components/AuthProvider";

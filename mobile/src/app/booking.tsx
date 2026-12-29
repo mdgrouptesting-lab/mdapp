@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { ArrowRight, CalendarCheck } from "lucide-react-native";
+import { ArrowRight, CalendarCheck } from "@/lib/icons";
 import { View } from "react-native";
 import { useSiteContent } from "@/components/ContentProvider";
 import { EnquiryForm } from "@/components/EnquiryForm";

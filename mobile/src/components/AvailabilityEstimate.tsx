@@ -1,4 +1,4 @@
-import { CalendarClock, Hourglass, Users, type LucideIcon } from "lucide-react-native";
+import { CalendarClock, Hourglass, Users, type LucideIcon } from "@/lib/icons";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { api } from "@/lib/api";

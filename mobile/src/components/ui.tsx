@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { ChevronDown, X, type LucideIcon } from "lucide-react-native";
+import { ChevronDown, X, type LucideIcon } from "@/lib/icons";
 import { Children, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator, Alert as NativeAlert, Animated, Easing, Image, KeyboardAvoidingView, Linking, Modal, PanResponder, Platform, Pressable, ScrollView,

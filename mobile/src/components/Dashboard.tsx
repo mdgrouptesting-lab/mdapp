@@ -1,5 +1,5 @@
 import { router, useFocusEffect, useIsFocused, usePathname } from "expo-router";
-import { BadgeCheck, BellRing, Briefcase, Crown, Lock, LockKeyhole, LogOut, MapPinned, Phone, UserRound, type LucideIcon } from "lucide-react-native";
+import { BadgeCheck, BellRing, Briefcase, Crown, Lock, LockKeyhole, LogOut, MapPinned, Phone, UserRound, type LucideIcon } from "@/lib/icons";
 import { useCallback, useEffect, useState } from "react";
 import { BackHandler, Modal, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

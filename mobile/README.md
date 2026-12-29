@@ -24,12 +24,15 @@ Needs a free account at https://expo.dev — the build runs on Expo's servers, n
 ```bash
 npm install -g eas-cli
 eas login
-eas build --platform android --profile preview      # APK to install directly
-eas build --platform android --profile production   # AAB for the Play Store
+eas build --platform android --profile preview              # small APK, phones from about 2017 on
+eas build --platform android --profile preview-old-phones   # small APK for old 32-bit phones
+eas build --platform android --profile production           # AAB for the Play Store
 ```
 
 ## Good to know
 
+- APK size: each APK holds one processor type, unused code is removed and the contents are compressed (`eas.json`, `app.json`).
+  Import icons from `@/lib/icons`, never from `lucide-react-native`, or the whole icon library is packed in.
 - `src/lib/{availability,config,services,team,trades,types,utils,workTypes}.ts` and `src/lib/content/*` are copies of
   the website's files. If you change prices, trades or time slots there, copy the file here too.
 - Services, phone number and WhatsApp are read live from `/api/content` (Admin → Website Content).

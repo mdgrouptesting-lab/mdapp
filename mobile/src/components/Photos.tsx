@@ -1,5 +1,5 @@
 import * as Picker from "expo-image-picker";
-import { ImagePlus, X } from "lucide-react-native";
+import { ImagePlus, X } from "@/lib/icons";
 import { Alert, Image, Pressable, View } from "react-native";
 import type { Photo } from "@/lib/photos";
 import { tw } from "@/lib/tw";

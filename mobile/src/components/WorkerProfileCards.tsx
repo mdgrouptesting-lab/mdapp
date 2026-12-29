@@ -1,4 +1,4 @@
-import { Camera, Clock, MapPin, Pencil, Save, ShieldAlert, ShieldCheck, Upload, Wrench } from "lucide-react-native";
+import { Camera, Clock, MapPin, Pencil, Save, ShieldAlert, ShieldCheck, Upload, Wrench } from "@/lib/icons";
 import { doc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { useState } from "react";
 import { Image, Pressable, ScrollView, View } from "react-native";

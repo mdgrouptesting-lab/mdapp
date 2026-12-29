@@ -1,4 +1,4 @@
-import { MapPin, MessageCircle, Pencil, Phone, ShieldCheck, Sparkles, Timer, Users, X, type LucideIcon } from "lucide-react-native";
+import { MapPin, MessageCircle, Pencil, Phone, ShieldCheck, Sparkles, Timer, Users, X, type LucideIcon } from "@/lib/icons";
 import { useEffect, useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 import Svg, { Path } from "react-native-svg";

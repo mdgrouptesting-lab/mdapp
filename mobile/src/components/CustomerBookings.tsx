@@ -1,4 +1,4 @@
-import { CalendarClock, ClipboardList, Phone, RefreshCw, X } from "lucide-react-native";
+import { CalendarClock, ClipboardList, Phone, RefreshCw, X } from "@/lib/icons";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { authedApi } from "@/lib/firebase";

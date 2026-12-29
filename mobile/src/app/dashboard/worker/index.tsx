@@ -1,4 +1,4 @@
-import { BadgeCheck, Briefcase } from "lucide-react-native";
+import { BadgeCheck, Briefcase } from "@/lib/icons";
 import { View } from "react-native";
 import { DashboardScreen, MembershipCard } from "@/components/Dashboard";
 import { JobBoard, JobTotals, SegmentStats, UpcomingTimeline, useWorkerJobs } from "@/components/WorkerJobs";

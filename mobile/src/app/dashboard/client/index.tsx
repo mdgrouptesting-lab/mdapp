@@ -1,4 +1,4 @@
-import { ClipboardList, Phone, PlusCircle } from "lucide-react-native";
+import { ClipboardList, Phone, PlusCircle } from "@/lib/icons";
 import { Image, View } from "react-native";
 import { useSiteInfo } from "@/components/ContentProvider";
 import { CustomerBookings } from "@/components/CustomerBookings";

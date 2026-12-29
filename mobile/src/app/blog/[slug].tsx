@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { ArrowLeft, Calendar, User } from "lucide-react-native";
+import { ArrowLeft, Calendar, User } from "@/lib/icons";
 import { useEffect, useState } from "react";
 import { Image, View } from "react-native";
 import { NotFound } from "@/components/NotFound";

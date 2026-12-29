@@ -1,4 +1,4 @@
-import { Check, IndianRupee } from "lucide-react-native";
+import { Check, IndianRupee } from "@/lib/icons";
 import { View } from "react-native";
 import { experienceOptions, radiusOptions, trades } from "@/lib/trades";
 import { tw } from "@/lib/tw";

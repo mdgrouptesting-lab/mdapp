@@ -1,4 +1,4 @@
-import { Building2, FlaskConical, House, Layers, Map, Ruler, Sofa, type LucideIcon } from "lucide-react-native";
+import { Building2, FlaskConical, House, Layers, Map, Ruler, Sofa, type LucideIcon } from "@/lib/icons";
 import type { Service } from "@/lib/services";
 import { Ic } from "./ui";
 
