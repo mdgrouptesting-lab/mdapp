@@ -12,6 +12,8 @@ They share one domain, one codebase and one Firebase project, but the use case a
 
 - Do not reuse one admin's shell, login, pages or navigation in the other. The PWA links only to `/pwa-admin`.
 - Anything a customer sends from the PWA must reach the PWA admin only; anything from the website, the main admin only.
+- The main admin opens only on the website. Inside the PWA or the Android app it is blocked (`WebsiteOnly`); those offer only `/pwa-admin`.
+- In the main admin, everything that edits the website itself is in the sidebar group "Website Settings".
 - A design change asked for one side must not change the other.
 
 ## Services

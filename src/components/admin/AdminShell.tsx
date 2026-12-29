@@ -2,21 +2,22 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
-import { ClipboardList, CreditCard, FileText, Globe, HardHat, Inbox, LayoutDashboard, LogOut, Menu, PanelsTopLeft, ShieldCheck, Smartphone, Tags, Users, X } from "lucide-react";
+import { Suspense, useState } from "react";
+import { ClipboardList, CreditCard, Globe, HardHat, Inbox, LayoutDashboard, LogOut, Menu, ShieldCheck, Smartphone, Tags, Users, X, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { WebsiteSettingsNav } from "./WebsiteSettingsNav";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { cn } from "@/lib/utils";
 
-const nav = [
+/** "website-settings" is the group with all website pages, see WebsiteSettingsNav */
+const nav: ("website-settings" | { href: string; label: string; Icon: LucideIcon })[] = [
   { href: "/admin-main", label: "Dashboard", Icon: LayoutDashboard },
   { href: "/admin-main/enquiries", label: "Enquiries", Icon: Inbox },
   { href: "/admin-main/requests", label: "Service Requests", Icon: ClipboardList },
   { href: "/admin-main/clients", label: "Clients", Icon: Users },
   { href: "/admin-main/workers", label: "Workers", Icon: HardHat },
   { href: "/admin-main/payments", label: "Payments", Icon: CreditCard },
-  { href: "/admin-main/content", label: "Website Content", Icon: PanelsTopLeft },
-  { href: "/admin-main/blog", label: "Blog Posts", Icon: FileText },
+  "website-settings",
   { href: "/admin-main/work-types", label: "Work Types", Icon: Tags },
   { href: "/admin-main/team", label: "Admins & Roles", Icon: ShieldCheck },
   { href: "/admin-main/pwa-admins", label: "PWA Admin Logins", Icon: Smartphone },
@@ -35,7 +36,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </div>
       <p className="px-6 pb-2 text-[10px] font-bold uppercase tracking-[.2em] text-navy-400">Main website admin</p>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3">
-        {nav.map(({ href, label, Icon }) => {
+        {nav.map((item) => {
+          if (item === "website-settings")
+            return (
+              <Suspense key={item}>
+                <WebsiteSettingsNav onNavigate={() => setOpen(false)} />
+              </Suspense>
+            );
+          const { href, label, Icon } = item;
           const active = href === "/admin-main" ? pathname === href : pathname.startsWith(href);
           return (
             <Link key={href} href={href} onClick={() => setOpen(false)} className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition", active ? "bg-gradient-to-r from-brand-400 to-brand-600 text-white shadow-glow" : "text-navy-200 hover:bg-white/5 hover:text-white")}>

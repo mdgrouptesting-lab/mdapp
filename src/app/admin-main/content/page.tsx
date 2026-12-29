@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ExternalLink, RotateCcw, Save } from "lucide-react";
 import { PageTitle } from "@/components/admin/AdminShell";
 import { AboutEditor, HomeEditor, ServicesEditor, SettingsEditor, TeamEditor } from "@/components/admin/content/sections";
@@ -19,9 +20,20 @@ const tabs: { key: ContentSection; label: string; preview: string }[] = [
 ];
 
 export default function ContentPage() {
+  return (
+    <Suspense>
+      <ContentEditor />
+    </Suspense>
+  );
+}
+
+/** The open section is in the address (?tab=), so the sidebar can link to it. */
+function ContentEditor() {
+  const router = useRouter();
+  const wanted = useSearchParams().get("tab");
+  const tab = tabs.find((t) => t.key === wanted)?.key ?? "settings";
   const [saved, setSaved] = useState<SiteContent | null>(null);
   const [draft, setDraft] = useState<SiteContent | null>(null);
-  const [tab, setTab] = useState<ContentSection>("settings");
   const [busy, setBusy] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
 
@@ -33,6 +45,8 @@ export default function ContentPage() {
       })
       .catch((e) => setMsg({ ok: false, t: e instanceof Error ? e.message : "Could not load content" }));
   }, []);
+
+  useEffect(() => setMsg(null), [tab]);
 
   const dirty = (k: ContentSection) => Boolean(saved && draft && JSON.stringify(saved[k]) !== JSON.stringify(draft[k]));
   const anyDirty = tabs.some((t) => dirty(t.key));
@@ -83,17 +97,14 @@ export default function ContentPage() {
 
   return (
     <div className="max-w-4xl pb-28">
-      <PageTitle title="Website content" subtitle="Edit services, team photos, the home-page tagline, phone numbers and the about page. Changes go live when you save." />
+      <PageTitle title="Website settings" subtitle="Edit services, team photos, the home-page tagline, phone numbers and the about page. Changes go live when you save." />
 
       <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
         {tabs.map((t) => (
           <button
             key={t.key}
             type="button"
-            onClick={() => {
-              setTab(t.key);
-              setMsg(null);
-            }}
+            onClick={() => router.replace(`/admin-main/content?tab=${t.key}`)}
             className={cn("flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition", tab === t.key ? "bg-navy-900 text-white" : "bg-white text-navy-700 shadow-sm hover:bg-navy-100")}
           >
             {t.label}
