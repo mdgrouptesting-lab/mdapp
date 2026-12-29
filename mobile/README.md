@@ -1,0 +1,37 @@
+# MD Group — React Native app (Expo)
+
+Native Android / iOS version of the MD Group web app: same screens, colours and texts.
+
+- **Backend:** `https://mdapp.creativelink.co.in/api/*` (the website in the parent folder)
+- **Firebase:** project `md-android-app-f7480` — the same accounts and data as the website
+
+## Run on a phone
+
+```bash
+cd mobile
+npm install
+npx expo start
+```
+
+Scan the QR code with the **Expo Go** app (Android) or the Camera app (iPhone).
+
+To use another backend: `EXPO_PUBLIC_API_URL=https://your-site npx expo start`
+
+## Build an APK
+
+Needs a free account at https://expo.dev — the build runs on Expo's servers, no Android Studio required.
+
+```bash
+npm install -g eas-cli
+eas login
+eas build --platform android --profile preview      # APK to install directly
+eas build --platform android --profile production   # AAB for the Play Store
+```
+
+## Good to know
+
+- `src/lib/{availability,config,services,team,trades,types,utils,workTypes}.ts` and `src/lib/content/*` are copies of
+  the website's files. If you change prices, trades or time slots there, copy the file here too.
+- Services, phone number and WhatsApp are read live from `/api/content` (Admin → Website Content).
+- Payments follow `paymentMode` in `src/lib/config.ts`, like the website: `"demo"` charges nothing. When the website
+  switches to `"razorpay"`, change it here too and release a new version.

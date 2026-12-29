@@ -1,0 +1,64 @@
+import { Check, IndianRupee } from "lucide-react-native";
+import { View } from "react-native";
+import { experienceOptions, radiusOptions, trades } from "@/lib/trades";
+import { tw } from "@/lib/tw";
+import { TradeBadge } from "./TradeArt";
+import { Choice, Grid, Ic, Input, T, Tap } from "./ui";
+
+/** Tap-to-select skill tiles (the 10 trades). */
+export function SkillPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  return (
+    <Grid cols={2} gap={10}>
+      {trades.map((t) => {
+        const on = value.includes(t.slug);
+        return (
+          <Tap
+            key={t.slug}
+            accessibilityState={{ selected: on }}
+            onPress={() => onChange(on ? value.filter((x) => x !== t.slug) : [...value, t.slug])}
+            s={`flex-row items-center rounded-2xl border-2 p-2.5 ${on ? "border-brand-500 bg-brand-50" : "border-navy-100 bg-white"}`}
+            style={{ gap: 10, minHeight: 68 }}
+          >
+            <TradeBadge trade={t} size={44} />
+            <T s="flex-1 text-sm font-semibold leading-tight">{t.title}</T>
+            <View style={tw.style("h-5 w-5 items-center justify-center rounded-full border-2", on ? "border-brand-500 bg-brand-500" : "border-navy-200")}>{on && <Ic i={Check} size={12} c="#fff" w={3} />}</View>
+          </Tap>
+        );
+      })}
+    </Grid>
+  );
+}
+
+export function PillPicker({ options, value, onChange }: { options: string[]; value: string; onChange: (v: string) => void }) {
+  return (
+    <View style={[tw`flex-row flex-wrap`, { gap: 8 }]}>
+      {options.map((x) => (
+        <Choice key={x} on={value === x} label={x} onPress={() => onChange(x)} s="rounded-full border px-3.5 py-2" onS="border-navy-900 bg-navy-900" offS="border-navy-200 bg-white" textS="text-sm font-medium" />
+      ))}
+    </View>
+  );
+}
+export const ExperiencePicker = (p: { value: string; onChange: (v: string) => void }) => <PillPicker options={experienceOptions} {...p} />;
+
+export function RadiusPicker({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  return (
+    <Grid cols={5} gap={8}>
+      {radiusOptions.map((km) => (
+        <Choice key={km} on={value === km} label={`${km} km`} onPress={() => onChange(km)} s="items-center rounded-xl border-2 py-2.5" onS="border-brand-500 bg-brand-500" offS="border-navy-100 bg-white" textS="text-sm font-bold" />
+      ))}
+    </Grid>
+  );
+}
+
+/** Starting / visiting charge in ₹ — blank means "on inspection". */
+export function ChargeInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <View>
+      <View style={tw`justify-center`}>
+        <Input keyboardType="number-pad" value={value} onChangeText={(v) => onChange(v.replace(/\D/g, "").slice(0, 6))} placeholder="e.g. 200" style={{ paddingLeft: 36 }} />
+        <Ic i={IndianRupee} c="navy-400" style={{ position: "absolute", left: 14 }} />
+      </View>
+      <T s="mt-1 text-xs text-navy-400">Shown to customers as your starting / visiting charge. Leave blank for “on inspection”.</T>
+    </View>
+  );
+}
