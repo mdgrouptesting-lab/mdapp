@@ -21,6 +21,12 @@ They share one domain, one codebase and one Firebase project, but the use case a
 - In the main admin, everything that edits the website itself is in the sidebar group "Website Settings".
 - A design change asked for one side must not change the other.
 
+## Payments (app only)
+- A customer pays a worker's job only through the app: when a booking is `completed`, a Pay button with the booked amount shows in that booking. The amount is saved on the server from the worker's charge (`src/lib/payments.ts`), never taken from the customer's phone.
+- Every payment in the app (bookings and both ₹50 memberships) opens the same QR window (`QrCheckout`, web and `mobile/`) with the amount inside the QR code. Any new payment must use it.
+- The QR code (UPI ID + name, `appSettings/paymentQr`) is changed only in the app admin → Payments, never in the main admin.
+- Until Razorpay is added (`paymentMode: "demo"`), Pass / Failure test buttons sit under the QR code.
+
 ## Services
 - `src/lib/trades.ts`: home trades. Shown to customers AND offered as worker skills.
 - MD Group's own services with sub-services (Surveying, Planning, Construction, Soil Testing, Interior): customers only, never in worker screens.

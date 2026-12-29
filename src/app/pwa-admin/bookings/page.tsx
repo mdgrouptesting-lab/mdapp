@@ -55,6 +55,10 @@ export default function BookingsPage() {
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0" /> {[b.address, b.area?.label].filter(Boolean).join(" · ")}
               </p>
               <p className="mt-3 whitespace-pre-line text-sm text-navy-700">{b.problem}</p>
+              <p className="mt-2 text-sm font-semibold text-navy-900">
+                {b.amount ? `₹${b.amount}` : "Amount not set"}
+                {b.paid ? <span className="text-emerald-700"> · Paid in the app{b.paymentTest && " (test)"}</span> : b.status === "completed" && <span className="text-amber-700"> · Not paid yet</span>}
+              </p>
               {b.suggestions && <p className="mt-1 text-sm text-navy-500">Notes: {b.suggestions}</p>}
               {b.workerNote && <p className="mt-1 text-sm text-navy-500">Worker: {b.workerNote}</p>}
               <Photos urls={b.photos} />

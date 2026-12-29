@@ -34,7 +34,7 @@ export function WorkProfileCard({ profile }: { profile: UserProfile }) {
         </Notice>
       )}
       <T s="mt-3 text-sm text-navy-600">
-        Starting charge: <B>{profile.visitCharge ? `₹${profile.visitCharge}` : "on inspection"}</B>
+        Your charge: <B>{profile.visitCharge ? `₹${profile.visitCharge}` : "on inspection"}</B>
       </T>
       {skills.length > 0 && (
         <View style={[tw`mt-4 flex-row flex-wrap`, { gap: 8 }]}>
@@ -94,7 +94,7 @@ function WorkProfileEditor({ profile, onClose }: { profile: UserProfile; onClose
         <Field label="Work experience">
           <ExperiencePicker value={experience} onChange={setExperience} />
         </Field>
-        <Field label="Starting / visiting charge (₹)">
+        <Field label="Your charge for a job (₹)">
           <ChargeInput value={visitCharge} onChange={setVisitCharge} />
         </Field>
         <Field label="Work area">

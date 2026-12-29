@@ -1,6 +1,6 @@
-import { Building2, Check, ChevronRight, CreditCard, Lock, ShieldCheck, Smartphone, Wallet, X } from "@/lib/icons";
-import { useState } from "react";
-import { KeyboardAvoidingView, Linking, Modal, ScrollView, View } from "react-native";
+import { Check, CreditCard, RefreshCw, X } from "@/lib/icons";
+import { useCallback, useEffect, useState } from "react";
+import { Image, Linking, Modal, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { SITE_URL } from "@/lib/api";
@@ -8,46 +8,59 @@ import { paymentMode, pricing } from "@/lib/config";
 import { authedApi } from "@/lib/firebase";
 import { tw } from "@/lib/tw";
 import { useAuth } from "./AuthProvider";
-import { Btn, errorText, Gradient, Ic, Input, LogoMark, Row, Spinner, T, Tap } from "./ui";
+import { B, Btn, errorText, Gradient, Ic, LogoMark, Row, Spinner, T, Tap } from "./ui";
 
 const PAID = "Payment successful! Your membership is now active.";
 type Order = { orderId: string; amount: number; currency: string; keyId: string; name: string; email: string; phone: string; description: string };
 
-const methods = [
-  { key: "upi", label: "UPI", hint: "Google Pay, PhonePe, Paytm & more", Icon: Smartphone },
-  { key: "card", label: "Card", hint: "Visa, Mastercard, RuPay", Icon: CreditCard },
-  { key: "netbanking", label: "Netbanking", hint: "All Indian banks", Icon: Building2 },
-  { key: "wallet", label: "Wallet", hint: "Paytm, Mobikwik & more", Icon: Wallet },
-] as const;
+type Due = { amount: number; description: string; qr: string; upiId: string; payeeName: string; sample: boolean; test: boolean };
 
 /**
- * TEMPORARY test checkout (paymentMode "demo" in lib/config.ts): charges nothing and activates
- * the membership on the server — the same behaviour as the web app.
+ * The payment window for every payment in the app: a QR code with the amount already inside, made by the
+ * server from the UPI ID set in the app admin → Payments. While paymentMode is "demo" (lib/config.ts)
+ * Pass / Failure buttons under it decide the result — the same behaviour as the web app.
  */
-function DemoCheckout({ amount, description, name, contact, onClose, onSuccess }: { amount: number; description: string; name?: string; contact?: string; onClose: () => void; onSuccess: () => void }) {
+export function QrCheckout({ bookingId, amount, description, doneLabel, onClose, onSuccess }: {
+  /** pays this finished booking; without it, the signed-in user's own membership */
+  bookingId?: string;
+  /** shown until the server answers with the exact payment */
+  amount: number; description: string; doneLabel: string; onClose: () => void; onSuccess: () => void;
+}) {
   const insets = useSafeAreaInsets();
-  const [method, setMethod] = useState<(typeof methods)[number]["key"]>("upi");
-  const [upi, setUpi] = useState("");
-  const [step, setStep] = useState<"choose" | "processing" | "success">("choose");
+  const [due, setDue] = useState<Due | null>(null);
+  const [step, setStep] = useState<"scan" | "processing" | "success" | "failed">("scan");
   const [paymentId, setPaymentId] = useState("");
   const [error, setError] = useState("");
+  const total = due?.amount ?? amount;
 
-  async function pay() {
+  const load = useCallback(async () => {
+    setError("");
+    try {
+      setDue(await authedApi<Due>(`/api/payment/qr${bookingId ? `?bookingId=${encodeURIComponent(bookingId)}` : ""}`));
+    } catch (e) {
+      setError(errorText(e, "Could not load the QR code"));
+    }
+  }, [bookingId]);
+  useEffect(() => void load(), [load]);
+
+  async function pass() {
     setError("");
     setStep("processing");
     try {
-      const [res] = await Promise.all([authedApi("/api/payment/demo", { method: "POST", body: {} }), new Promise((r) => setTimeout(r, 1600))]);
+      const [res] = await Promise.all([authedApi("/api/payment/demo", { method: "POST", body: bookingId ? { bookingId, amount: total } : {} }), new Promise((r) => setTimeout(r, 1200))]);
       setPaymentId(String(res.paymentId || ""));
       setStep("success");
     } catch (e) {
       setError(errorText(e, "Payment failed"));
-      setStep("choose");
+      setStep("failed");
     }
   }
 
+  const back = () => (step === "success" ? onSuccess() : step === "processing" ? undefined : onClose());
+
   return (
-    <Modal transparent visible statusBarTranslucent navigationBarTranslucent animationType="slide" onRequestClose={() => (step === "choose" ? onClose() : step === "success" ? onSuccess() : undefined)}>
-      <KeyboardAvoidingView behavior="padding" style={tw`flex-1 items-center justify-end bg-navy-950/70`}>
+    <Modal transparent visible statusBarTranslucent navigationBarTranslucent animationType="slide" onRequestClose={back}>
+      <View style={[tw`flex-1 items-center justify-end bg-navy-950/70`, { paddingTop: insets.top }]}>
         <View style={[tw`w-full overflow-hidden rounded-t-3xl bg-white`, { maxWidth: 384, flexShrink: 1 }]}>
           <View style={tw`px-5 pb-5 pt-4`}>
             <Gradient c="from-navy-800 to-navy-950" />
@@ -56,11 +69,11 @@ function DemoCheckout({ amount, description, name, contact, onClose, onSuccess }
               <View style={{ flex: 1 }}>
                 <T s="font-semibold text-white">MD Group</T>
                 <T numberOfLines={1} s="text-xs text-navy-200">
-                  {description}
+                  {due?.description ?? description}
                 </T>
               </View>
-              {step === "choose" && (
-                <Tap onPress={onClose} accessibilityLabel="Close" hitSlop={8} s="h-8 w-8 items-center justify-center rounded-full bg-white/10">
+              {(step === "scan" || step === "failed") && (
+                <Tap onPress={onClose} accessibilityLabel="Close" hitSlop={8} s="h-9 w-9 items-center justify-center rounded-full bg-white/10">
                   <Ic i={X} c="#fff" />
                 </Tap>
               )}
@@ -68,18 +81,13 @@ function DemoCheckout({ amount, description, name, contact, onClose, onSuccess }
             <Row s="mt-4 items-end justify-between" style={{ gap: 12 }}>
               <View>
                 <T s="text-xs text-navy-300">Amount to pay</T>
-                <T s="font-display text-3xl text-white">₹{amount}.00</T>
+                <T s="font-display text-3xl text-white">₹{total}</T>
               </View>
-              <View style={{ flexShrink: 1, alignItems: "flex-end", gap: 4 }}>
+              {due?.test && (
                 <View style={tw`rounded-full bg-amber-400 px-2 py-0.5`}>
                   <T s="text-[10px] leading-4 font-bold uppercase tracking-wider text-navy-950">Test mode</T>
                 </View>
-                {!!(name || contact) && (
-                  <T numberOfLines={2} s="text-right text-xs text-navy-300">
-                    {[name, contact].filter(Boolean).join("\n")}
-                  </T>
-                )}
-              </View>
+              )}
             </Row>
           </View>
 
@@ -89,9 +97,29 @@ function DemoCheckout({ amount, description, name, contact, onClose, onSuccess }
                 <Ic i={Check} size={40} c="#fff" w={3} />
               </View>
               <T s="mt-5 text-xl font-bold">Payment successful</T>
-              <T s="mt-1 text-sm text-navy-500">₹{amount} paid to MD Group</T>
+              <T s="mt-1 text-sm text-navy-500">₹{total} paid to MD Group</T>
               {!!paymentId && <T s="mt-3 font-mono text-xs text-navy-400">Payment ID: {paymentId}</T>}
-              <Btn label="Continue to dashboard" onPress={onSuccess} s="mt-6 w-full" />
+              <Btn label={doneLabel} onPress={onSuccess} s="mt-6 w-full" />
+            </View>
+          ) : step === "failed" ? (
+            <View style={[tw`items-center px-6 pt-8`, { paddingBottom: 24 + insets.bottom }]}>
+              <View style={tw`h-20 w-20 items-center justify-center rounded-full bg-rose-500`}>
+                <Ic i={X} size={40} c="#fff" w={3} />
+              </View>
+              <T s="mt-5 text-xl font-bold">Payment failed</T>
+              <T s="mt-1 text-center text-sm text-navy-500">{error || `₹${total} is still to be paid.`}</T>
+              <Btn
+                label="Try again"
+                icon={RefreshCw}
+                onPress={() => {
+                  setStep("scan");
+                  void load();
+                }}
+                s="mt-6 w-full"
+              />
+              <Tap onPress={onClose} s="mt-2 rounded-lg px-4 py-2">
+                <T s="text-sm font-semibold text-navy-500">Close</T>
+              </Tap>
             </View>
           ) : step === "processing" ? (
             <View style={[tw`items-center px-6 pt-14`, { paddingBottom: 56 + insets.bottom }]}>
@@ -100,35 +128,48 @@ function DemoCheckout({ amount, description, name, contact, onClose, onSuccess }
               <T s="mt-1 text-sm text-navy-500">Please don't close this window</T>
             </View>
           ) : (
-            <ScrollView style={{ flexShrink: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={[tw`p-4`, { paddingBottom: 16 + insets.bottom }]}>
-              <T s="px-1 pb-2 text-xs font-bold uppercase tracking-wider text-navy-400">Payment options</T>
-              <View style={{ gap: 8 }}>
-                {methods.map(({ key, label, hint, Icon }) => (
-                  <Tap key={key} onPress={() => setMethod(key)} accessibilityState={{ selected: method === key }} s={`flex-row items-center rounded-2xl border-2 px-3 py-3 ${method === key ? "border-brand-500 bg-brand-50" : "border-navy-100"}`} style={{ gap: 12 }}>
-                    <View style={tw`h-10 w-10 items-center justify-center rounded-xl bg-navy-50`}>
-                      <Ic i={Icon} size={20} c="navy-700" />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <T s="text-sm font-semibold">{label}</T>
-                      <T numberOfLines={1} s="text-xs text-navy-500">
-                        {hint}
-                      </T>
-                    </View>
-                    <Ic i={ChevronRight} c="navy-300" />
-                  </Tap>
-                ))}
+            <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={[tw`items-center p-5`, { paddingBottom: 20 + insets.bottom }]}>
+              <T s="text-center font-semibold">Scan with any UPI app to pay ₹{total}</T>
+              <View style={[tw`mt-3 items-center justify-center rounded-3xl border border-navy-100 bg-white p-3`, { width: 240, height: 240 }]}>
+                {due ? (
+                  <Image source={{ uri: due.qr }} accessibilityLabel={`QR code to pay ₹${total}`} style={{ width: 214, height: 214 }} />
+                ) : error ? (
+                  <View style={{ alignItems: "center", gap: 12 }}>
+                    <T s="text-center text-sm text-rose-700">{error}</T>
+                    <Btn v="outline" size="sm" icon={RefreshCw} label="Try again" onPress={load} />
+                  </View>
+                ) : (
+                  <Spinner />
+                )}
               </View>
-              {method === "upi" && <Input s="mt-3" value={upi} onChangeText={setUpi} autoCapitalize="none" placeholder="UPI ID (e.g. name@upi) — optional in test mode" />}
-              {!!error && <T s="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</T>}
-              <Btn size="lg" label={`Pay ₹${amount}`} icon={Lock} onPress={pay} s="mt-4" />
-              <Row s="mt-3 justify-center" style={{ gap: 6 }}>
-                <Ic i={ShieldCheck} size={14} c="navy-400" />
-                <T s="text-[11px] leading-4 text-navy-400">Test payment — no money is charged</T>
-              </Row>
+              {due &&
+                (due.sample ? (
+                  <T s="mt-3 text-center text-sm text-navy-500">Sample QR code. MD Group has not added its payment QR yet.</T>
+                ) : (
+                  <>
+                    <T s="mt-3 text-center text-sm text-navy-500">
+                      Paying to <B>{due.payeeName}</B>
+                    </T>
+                    <T s="text-center text-xs text-navy-500">{due.upiId}</T>
+                  </>
+                ))}
+              {due?.test && (
+                <View style={tw`mt-4 w-full border-t border-navy-100 pt-4`}>
+                  <T s="text-center text-xs text-navy-500">Test mode: choose the payment result</T>
+                  <Row s="mt-2" style={{ gap: 12 }}>
+                    <Tap onPress={pass} s="items-center rounded-xl bg-emerald-600 py-3.5" style={{ flex: 1 }} ripple="rgba(255,255,255,.25)">
+                      <T s="font-semibold text-white">Pass</T>
+                    </Tap>
+                    <Tap onPress={() => setStep("failed")} s="items-center rounded-xl bg-rose-600 py-3.5" style={{ flex: 1 }} ripple="rgba(255,255,255,.25)">
+                      <T s="font-semibold text-white">Failure</T>
+                    </Tap>
+                  </Row>
+                </View>
+              )}
             </ScrollView>
           )}
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }
@@ -208,11 +249,10 @@ export function PayButton({ label, s, onDone, onOpen, onClose }: {
     <>
       <Btn size="lg" label={label} icon={CreditCard} busy={busy} onPress={pay} s={s} />
       {demo && (
-        <DemoCheckout
+        <QrCheckout
           amount={plan.amount}
           description={plan.label}
-          name={profile?.name}
-          contact={profile?.phone}
+          doneLabel="Continue to dashboard"
           onClose={() => {
             setDemo(false);
             onClose?.();

@@ -11,6 +11,7 @@ import {
   Clock,
   Hand,
   Inbox,
+  IndianRupee,
   Lightbulb,
   MapPin,
   MessageCircle,
@@ -25,13 +26,13 @@ import { Alert } from "@/components/ui/Alert";
 import { Spinner } from "@/components/ui/Spinner";
 import { authedFetch } from "@/lib/firebase";
 import { addDays, dayLabel, todayYmd } from "@/lib/availability";
-import { timeSlots, tradeBySlug, type Booking, type OpenRequest } from "@/lib/trades";
+import { timeSlots, tradeBySlug, workerPayText, type Booking, type OpenRequest } from "@/lib/trades";
 import { cn, formatDate } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ data */
 
 export type WorkerJobsData = { locked: boolean; bookings: Booking[]; open: OpenRequest[] };
-type Action = "accept" | "decline" | "complete" | "postpone";
+type Action = "accept" | "decline" | "complete" | "postpone" | "amount";
 
 /** The worker's own requests + open requests in their area & trades. Refreshes when the app comes back. */
 export function useWorkerJobs() {
@@ -322,10 +323,45 @@ function PostponePanel({ b, onSave, onCancel }: { b: Booking; onSave: (extra: Re
   );
 }
 
+/** For workers without a fixed charge: what the customer has to pay in the app. */
+function AmountPanel({ b, onSave, onCancel }: { b: Booking; onSave: (amount: number) => Promise<void>; onCancel: () => void }) {
+  const [value, setValue] = useState(b.amount ? String(b.amount) : "");
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        await onSave(Number(value));
+        setBusy(false);
+      }}
+      className="space-y-3 rounded-2xl bg-emerald-50 p-4"
+    >
+      <label className="block font-semibold text-emerald-900" htmlFor={`amount-${b.id}`}>
+        How much does {b.customerName.split(/\s+/)[0]} have to pay?
+      </label>
+      <div className="relative">
+        <IndianRupee className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-navy-400" />
+        <input id={`amount-${b.id}`} className="input pl-9" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="e.g. 300" />
+      </div>
+      <div className="flex gap-2">
+        <button disabled={busy || !Number(value)} className="btn-primary btn-sm flex-1">
+          {busy ? <Spinner /> : <Check className="h-4 w-4" />} {isUpcoming(b) ? "Work done" : "Save amount"}
+        </button>
+        <button type="button" onClick={onCancel} className="btn-outline btn-sm">
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
 function BookingCard({ b, jobs, locked, defaultOpen }: { b: Booking; jobs: WorkerJobs; locked: boolean; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(Boolean(defaultOpen));
   const [busy, setBusy] = useState("");
   const [moving, setMoving] = useState(false);
+  const [pricing, setPricing] = useState(false);
+  const pay = workerPayText(b);
   const t = tradeBySlug(b.trade);
   const today = todayYmd();
   const phone = (b.customerPhone || "").replace(/[^\d+]/g, "");
@@ -334,7 +370,10 @@ function BookingCard({ b, jobs, locked, defaultOpen }: { b: Booking; jobs: Worke
     setBusy(action);
     const ok = await jobs.act(b, action, extra);
     setBusy("");
-    if (ok) setMoving(false);
+    if (ok) {
+      setMoving(false);
+      setPricing(false);
+    }
   };
 
   return (
@@ -355,6 +394,11 @@ function BookingCard({ b, jobs, locked, defaultOpen }: { b: Booking; jobs: Worke
           </span>
           <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-navy-400">
             <Badge value={b.status} />
+            {b.status === "completed" && b.amount ? (
+              <span className={cn("rounded-full px-2 py-0.5 font-semibold", b.paid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800")}>
+                ₹{b.amount} {b.paid ? "paid" : "not paid yet"}
+              </span>
+            ) : null}
             {b.postponed && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">Moved</span>}
             {visit(b, today) ? <span className="font-medium text-navy-600">{visit(b, today)}</span> : ago(b.createdAt)}
           </span>
@@ -377,9 +421,12 @@ function BookingCard({ b, jobs, locked, defaultOpen }: { b: Booking; jobs: Worke
               )}
             </Detail>
           )}
+          {pay && <Detail icon={IndianRupee}>{pay}</Detail>}
           {b.workerNote && <p className="rounded-xl bg-navy-50 px-3 py-2 text-sm text-navy-600">Your note: “{b.workerNote}”</p>}
           {moving ? (
             <PostponePanel b={b} onSave={(extra) => run("postpone", extra)} onCancel={() => setMoving(false)} />
+          ) : pricing ? (
+            <AmountPanel b={b} onSave={(amount) => run(isUpcoming(b) ? "complete" : "amount", { amount })} onCancel={() => setPricing(false)} />
           ) : (
             <div className="flex flex-wrap gap-2 pt-1">
               {phone && (
@@ -398,8 +445,13 @@ function BookingCard({ b, jobs, locked, defaultOpen }: { b: Booking; jobs: Worke
                 </button>
               )}
               {isUpcoming(b) && (
-                <button disabled={!!busy} onClick={() => run("complete")} className="btn-primary btn-sm">
+                <button disabled={!!busy} onClick={() => (b.amount || !b.customerId ? run("complete") : setPricing(true))} className="btn-primary btn-sm">
                   {busy === "complete" ? <Spinner /> : <Check className="h-4 w-4" />} Work done
+                </button>
+              )}
+              {b.status === "completed" && !b.paid && !b.amountFixed && b.customerId && (
+                <button onClick={() => setPricing(true)} className={cn(b.amount ? "btn-outline" : "btn-primary", "btn-sm")}>
+                  <IndianRupee className="h-4 w-4" /> {b.amount ? "Change amount" : "Enter amount"}
                 </button>
               )}
               {(isNew(b) || isUpcoming(b)) && (

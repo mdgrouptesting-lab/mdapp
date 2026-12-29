@@ -67,7 +67,7 @@ export function WorkerPayGate({ onPayOpen, onPayClose }: { onPayOpen?: () => voi
             </li>
           </ul>
           <PayButton label={`Pay ₹${plan.amount}`} className="w-full py-4 text-base" onDone={(ok, text) => setMsg({ ok, text })} onOpen={onPayOpen} onClose={onPayClose} />
-          <p className="-mt-2 text-center text-xs text-navy-400">{plan.label} · {plan.period} · secure payment by Razorpay</p>
+          <p className="-mt-2 text-center text-xs text-navy-400">{plan.label} · {plan.period} · pay by QR code</p>
           {msg && <Alert type={msg.ok ? "success" : "error"}>{msg.text}</Alert>}
           <div className="flex items-center justify-between border-t border-navy-100 pt-4 text-sm">
             {info.phoneHref ? (

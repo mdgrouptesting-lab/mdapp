@@ -7,7 +7,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/utils";
 import { paymentMode, pricing } from "@/lib/config";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { DemoCheckout } from "./DemoCheckout";
+import { QrCheckout } from "./QrCheckout";
 
 type RazorpayResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 type RazorpayInstance = { open: () => void; on: (ev: string, cb: (r: { error?: { description?: string } }) => void) => void };
@@ -38,7 +38,7 @@ export function PayButton({
   label: string;
   className?: string;
   onDone?: (ok: boolean, msg: string) => void;
-  /** test checkout opened / closed — lets parents keep this button mounted while it shows */
+  /** QR window opened / closed — lets parents keep this button mounted while it shows */
   onOpen?: () => void;
   onClose?: () => void;
 }) {
@@ -48,7 +48,7 @@ export function PayButton({
   const plan = pricing[profile?.role === "worker" ? "worker" : "client"];
 
   async function pay() {
-    // temporary test checkout until Razorpay is integrated (lib/config.ts → paymentMode)
+    // QR code with test buttons until Razorpay is integrated (lib/config.ts → paymentMode)
     if (paymentMode === "demo") {
       onOpen?.();
       return setDemo(true);
@@ -97,11 +97,10 @@ export function PayButton({
         {loading ? <Spinner /> : <CreditCard className="h-5 w-5" />} {label}
       </button>
       {demo && (
-        <DemoCheckout
+        <QrCheckout
           amount={plan.amount}
           description={plan.label}
-          name={profile?.name}
-          contact={profile?.phone}
+          doneLabel="Continue to dashboard"
           onClose={() => {
             setDemo(false);
             onClose?.();

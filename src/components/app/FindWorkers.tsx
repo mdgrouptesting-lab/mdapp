@@ -118,7 +118,7 @@ function WorkerCard({ w, trade, area, today }: { w: PublicWorker; trade: Trade; 
       )}
       <div className="mt-4 flex items-center gap-3 border-t border-navy-50 px-4 py-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-navy-400">Starting charge</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-navy-400">Charge</p>
           <p className="flex items-center text-lg font-bold text-navy-900">
             {w.visitCharge ? (
               <>

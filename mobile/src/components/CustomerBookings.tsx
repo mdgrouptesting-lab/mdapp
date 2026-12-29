@@ -1,4 +1,4 @@
-import { CalendarClock, ClipboardList, Phone, RefreshCw, X } from "@/lib/icons";
+import { CalendarClock, CircleCheck, ClipboardList, IndianRupee, Phone, QrCode, RefreshCw, X } from "@/lib/icons";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { authedApi } from "@/lib/firebase";
@@ -7,6 +7,7 @@ import { tradeBySlug, type Booking } from "@/lib/trades";
 import { tw } from "@/lib/tw";
 import { usePolling } from "@/lib/usePolling";
 import { formatDate } from "@/lib/utils";
+import { QrCheckout } from "./Payment";
 import { PhotoGrid } from "./Photos";
 import { TradeBadge } from "./TradeArt";
 import { B, Badge, Btn, Card, confirm, errorText, Ic, Loading, Notice, openUrl, Row, T, Tap } from "./ui";
@@ -21,10 +22,48 @@ const statusText: Record<string, (b: Booking) => string> = {
   cancelled: () => "You cancelled this request",
 };
 
+/** The money part of a booking: its price, then a Pay button once the work is done, then the receipt. */
+function BookingPay({ b, onPay }: { b: Booking; onPay: () => void }) {
+  if (b.paid)
+    return (
+      <Row s="mt-3 rounded-xl bg-emerald-50 px-3 py-2.5" style={{ gap: 8 }}>
+        <Ic i={CircleCheck} c="emerald-800" />
+        <T s="flex-1 text-sm font-semibold text-emerald-800">
+          Paid ₹{b.amount} in the app{b.paidAt ? ` · ${formatDate(new Date(b.paidAt))}` : ""}
+          {b.paymentTest ? " · test" : ""}
+        </T>
+      </Row>
+    );
+  if (b.status === "completed" && b.amount)
+    return (
+      <View style={tw`mt-3 rounded-2xl bg-brand-50 p-4`}>
+        <T s="text-sm text-navy-700">{b.workerName} finished the work. Please pay here in the app, not by cash or to a personal UPI.</T>
+        <Btn size="lg" icon={QrCode} label={`Pay ₹${b.amount}`} onPress={onPay} s="mt-3" />
+      </View>
+    );
+  if (b.status === "completed") return <T s="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">{b.workerName} still has to enter the amount. The Pay button appears here after that.</T>;
+  if (b.status !== "pending" && b.status !== "accepted") return null;
+  return (
+    <Row s="mt-3" style={{ gap: 8 }}>
+      <Ic i={IndianRupee} c="brand-500" />
+      <T s="flex-1 text-sm text-navy-700">
+        {b.amount ? (
+          <>
+            <B>₹{b.amount}</B>, pay here in the app after the work is done
+          </>
+        ) : (
+          "Price after inspection, pay here in the app after the work is done"
+        )}
+      </T>
+    </Row>
+  );
+}
+
 /** Customer dashboard: booking requests sent to workers. */
 export function CustomerBookings() {
   const [items, setItems] = useState<Booking[] | null>(null);
   const [error, setError] = useState("");
+  const [paying, setPaying] = useState<Booking | null>(null);
   const load = useCallback(async () => {
     try {
       setItems((await authedApi<{ items?: Booking[] }>("/api/bookings?as=customer")).items ?? []);
@@ -34,7 +73,12 @@ export function CustomerBookings() {
       setItems((d) => d ?? []);
     }
   }, []);
-  usePolling(load);
+  // with an accepted job, check often so Pay shows up as soon as the work is marked done
+  usePolling(load, items?.some((b) => b.status === "accepted") ? 10000 : 60000);
+  const closePay = () => {
+    setPaying(null);
+    void load();
+  };
 
   async function cancel(b: Booking) {
     if (!(await confirm(`Cancel your ${b.tradeTitle} request to ${b.workerName}?`))) return;
@@ -115,6 +159,7 @@ export function CustomerBookings() {
                     “{b.workerNote}” — {b.workerName}
                   </T>
                 )}
+                <BookingPay b={b} onPay={() => setPaying(b)} />
                 {(!!b.workerPhone || live) && (
                   <View style={[tw`mt-3 flex-row flex-wrap`, { gap: 8 }]}>
                     {!!b.workerPhone && <Btn size="sm" icon={Phone} label={`Call ${b.workerName.split(/\s+/)[0]}`} onPress={() => openUrl(`tel:${b.workerPhone!.replace(/[^\d+]/g, "")}`)} />}
@@ -126,6 +171,7 @@ export function CustomerBookings() {
           })}
         </View>
       )}
+      {paying && <QrCheckout bookingId={paying.id} amount={paying.amount ?? 0} description={`${paying.tradeTitle} · ${paying.workerName}`} doneLabel="Back to my bookings" onClose={closePay} onSuccess={closePay} />}
     </Card>
   );
 }

@@ -155,7 +155,7 @@ function WorkProfileCard({ profile, editable }: { profile: UserProfile; editable
       )}
       {editing && <WorkProfileEditor profile={profile} open onClose={() => setEditing(false)} />}
       <p className="mt-3 flex items-center gap-1 text-sm text-navy-600">
-        Starting charge:{" "}
+        Your charge:{" "}
         <b className="inline-flex items-center">
           {profile.visitCharge ? (
             <>

@@ -69,7 +69,7 @@ export function RadiusPicker({ value, onChange }: { value: number; onChange: (v:
   );
 }
 
-/** Starting / visiting charge in ₹ — blank means "on inspection". */
+/** Worker's charge in ₹, what customers pay for a booking — blank means "on inspection". */
 export function ChargeInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <div>
@@ -83,7 +83,7 @@ export function ChargeInput({ value, onChange }: { value: string; onChange: (v: 
           placeholder="e.g. 200"
         />
       </div>
-      <p className="mt-1 text-xs text-navy-400">Shown to customers as your starting / visiting charge. Leave blank for “on inspection”.</p>
+      <p className="mt-1 text-xs text-navy-400">Customers see this and pay it in the app after the job. Leave blank for “on inspection” and enter the amount when the work is done.</p>
     </div>
   );
 }

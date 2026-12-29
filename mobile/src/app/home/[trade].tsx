@@ -85,7 +85,7 @@ function WorkerCard({ w, trade, area, today }: { w: PublicWorker; trade: Trade; 
       )}
       <Row s="mt-4 border-t border-navy-50 px-4 py-3" style={{ gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <T s="text-[11px] leading-4 font-semibold uppercase tracking-wider text-navy-400">Starting charge</T>
+          <T s="text-[11px] leading-4 font-semibold uppercase tracking-wider text-navy-400">Charge</T>
           {w.visitCharge ? <T s="text-lg font-bold">₹{w.visitCharge}</T> : <T s="text-sm font-semibold text-navy-600">On inspection</T>}
         </View>
         <Btn

@@ -101,7 +101,7 @@ export default function RegisterWorker() {
             <Field label="Work experience *">
               <ExperiencePicker value={f.experience} onChange={set("experience")} />
             </Field>
-            <Field label="Starting / visiting charge (₹)">
+            <Field label="Your charge for a job (₹)">
               <ChargeInput value={visitCharge} onChange={setVisitCharge} />
             </Field>
             <Field label="About your work">

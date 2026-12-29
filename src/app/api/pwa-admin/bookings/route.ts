@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   try {
     await requirePwaAdmin(req);
     const snap = await adminDb().collection("bookings").orderBy("createdAt", "desc").limit(300).get();
-    return Response.json({ items: snap.docs.map((d) => ({ ...(plain(d.data()) as object), id: d.id })) });
+    return Response.json({ items: snap.docs.map((d) => ({ ...(plain(d.data()) as object), id: d.id, paid: d.data().paymentStatus === "paid" })) });
   } catch (e) {
     return errorResponse(e);
   }

@@ -147,7 +147,7 @@ export function WorkerRegisterForm() {
             <ExperiencePicker value={f.experience} onChange={(experience) => setF((s) => ({ ...s, experience }))} />
           </div>
           <div className="sm:col-span-2">
-            <label className="label">Starting / visiting charge (₹)</label>
+            <label className="label">Your charge for a job (₹)</label>
             <ChargeInput value={visitCharge} onChange={setVisitCharge} />
           </div>
           <div className="sm:col-span-2">

@@ -146,9 +146,27 @@ export type Booking = {
   postponed?: boolean;
   /** "home-request" when a worker took an open request from the area */
   source?: string;
+  /** ₹ the customer pays in the app once the work is done; null until the worker enters it */
+  amount?: number | null;
+  /** the amount is the worker's own charge from when they were booked, so nobody can change it */
+  amountFixed?: boolean;
+  paid?: boolean;
+  paidAt?: number | null;
+  /** paid with the test buttons under the QR code: no real money */
+  paymentTest?: boolean;
   createdAt: number | null;
   updatedAt: number | null;
 };
+
+/** The worker's payment line on a booking. */
+export function workerPayText(b: Booking) {
+  const customer = b.customerName.split(/\s+/)[0];
+  if (b.paid) return `${customer} paid ₹${b.amount} in the app${b.paymentTest ? " (test payment)" : ""}`;
+  if (b.status === "declined" || b.status === "cancelled") return "";
+  if (!b.customerId) return b.status === "pending" ? "" : "This customer booked without an account, so they can't pay in the app";
+  if (b.status === "completed") return b.amount ? `Waiting for ${customer} to pay ₹${b.amount} in the app` : `Enter the amount so ${customer} can pay in the app`;
+  return b.amount ? `₹${b.amount}, paid in the app after you tap Work done` : "You enter the amount when the work is done. The customer pays in the app";
+}
 
 /** An open "find me a worker" request in a worker's area and trade (details only after the ₹50 is paid). */
 export type OpenRequest = {

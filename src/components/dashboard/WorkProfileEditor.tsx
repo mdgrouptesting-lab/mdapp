@@ -56,7 +56,7 @@ export function WorkProfileEditor({ profile, open, onClose }: { profile: UserPro
           <ExperiencePicker value={experience} onChange={setExperience} />
         </div>
         <div>
-          <p className="label">Starting / visiting charge (₹)</p>
+          <p className="label">Your charge for a job (₹)</p>
           <ChargeInput value={visitCharge} onChange={setVisitCharge} />
         </div>
         <div>

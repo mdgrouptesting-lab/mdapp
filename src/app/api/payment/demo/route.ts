@@ -2,6 +2,7 @@ import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { paymentMode, pricing } from "@/lib/config";
 import { adminDb } from "@/lib/firebase-admin";
 import { postOrigin } from "@/lib/origin";
+import { payBookingTest } from "@/lib/payments";
 import { errorResponse, HttpError, requireUser } from "@/lib/server-auth";
 
 export const runtime = "nodejs";
@@ -9,13 +10,16 @@ export const runtime = "nodejs";
 const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
 /**
- * TEMPORARY test payment: activates the signed-in user's membership without charging anything.
+ * TEMPORARY test payment, sent by the "Pass" button under the QR code. Nothing is charged or checked.
+ * { bookingId, amount } pays a finished booking; an empty body activates the signed-in user's membership.
  * Only works while paymentMode is "demo" in lib/config.ts — set it to "razorpay" to switch it off.
  */
 export async function POST(req: Request) {
   try {
     if (paymentMode !== "demo") throw new HttpError(403, "Test payments are switched off");
     const decoded = await requireUser(req);
+    const body = await req.json().catch(() => ({}));
+    if (body.bookingId) return Response.json(await payBookingTest(req, decoded.uid, String(body.bookingId).slice(0, 128), body.amount));
     const db = adminDb();
     const userRef = db.collection("users").doc(decoded.uid);
     const snap = await userRef.get();

@@ -83,7 +83,7 @@ export function BookWorkerForm({ trade, workerId, area }: { trade: Trade; worker
               <span className="inline-flex items-center">
                 {worker.visitCharge ? (
                   <>
-                    from <IndianRupee className="ml-1 h-3 w-3" />
+                    <IndianRupee className="h-3 w-3" />
                     {worker.visitCharge}
                   </>
                 ) : (
@@ -207,7 +207,9 @@ export function BookWorkerForm({ trade, workerId, area }: { trade: Trade; worker
           <button disabled={!!busy || !worker} className="btn-primary w-full py-4 text-base">
             {busy ? <Spinner /> : <Send className="h-5 w-5" />} {busy || "Send booking request"}
           </button>
-          <p className="text-center text-xs text-navy-400">The worker sees your name, area, phone and these details.</p>
+          <p className="text-center text-xs text-navy-500">
+            {worker?.visitCharge ? `You pay ₹${worker.visitCharge} in the app after the work is done.` : "The worker sets the price after seeing the work. You pay in the app when it is done."} The worker sees your name, area, phone and these details.
+          </p>
         </form>
       )}
     </div>

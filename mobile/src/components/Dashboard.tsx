@@ -188,7 +188,7 @@ function WorkerPayGate({ onPayOpen, onPayClose }: { onPayOpen: () => void; onPay
               </View>
               <PayButton label={`Pay ₹${plan.amount}`} onDone={(ok, text) => setMsg({ ok, text })} onOpen={onPayOpen} onClose={onPayClose} />
               <T s="-mt-2 text-center text-xs text-navy-400">
-                {plan.label} · {plan.period} · secure payment by Razorpay
+                {plan.label} · {plan.period} · pay by QR code
               </T>
               {msg && <Notice type={msg.ok ? "success" : "error"}>{msg.text}</Notice>}
               <Row s="justify-between border-t border-navy-100 pt-2">

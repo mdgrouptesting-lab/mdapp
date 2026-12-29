@@ -3,6 +3,7 @@ import { adminDb } from "@/lib/firebase-admin";
 import { addDays, todayYmd } from "@/lib/availability";
 import { notifyCompany } from "@/lib/mail";
 import { postOrigin } from "@/lib/origin";
+import { rupees } from "@/lib/payments";
 import { errorResponse, getProfile, HttpError, requireUser } from "@/lib/server-auth";
 import { distanceKm, isValidPoint, placeFromAddress, timeSlots, type BookingStatus, type GeoPoint, type OpenRequest } from "@/lib/trades";
 import { isSubscriptionActive } from "@/lib/utils";
@@ -77,6 +78,7 @@ export async function POST(req: Request) {
     const reqRef = db.collection("homeRequests").doc(id);
     const bookingRef = db.collection("bookings").doc();
     const workerName = String(profile.name || "Worker");
+    const charge = rupees(profile.visitCharge);
 
     const r = await db.runTransaction(async (tx) => {
       const snap = await tx.get(reqRef);
@@ -101,6 +103,8 @@ export async function POST(req: Request) {
         preferredDate: r.when === "Today" ? today : r.when === "Tomorrow" ? addDays(today, 1) : "",
         timeSlot: timeSlots[timeSlots.length - 1],
         photos: Array.isArray(r.photos) ? r.photos : [],
+        amount: charge,
+        amountFixed: charge !== null,
         status: "accepted" as BookingStatus,
         source: "home-request",
         ...postOrigin(req, "pwa"),

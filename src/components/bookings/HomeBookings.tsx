@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { CalendarClock, Check, ChevronDown, ClipboardList, Inbox, Lightbulb, MapPin, MessageCircle, Phone, RefreshCw, X } from "lucide-react";
+import { CalendarClock, Check, ChevronDown, CircleCheck, ClipboardList, Inbox, IndianRupee, Lightbulb, MapPin, MessageCircle, Phone, QrCode, RefreshCw, X } from "lucide-react";
+import { QrCheckout } from "@/components/dashboard/QrCheckout";
 import { TradeBadge } from "@/components/trades/TradeArt";
 import { Badge } from "@/components/ui/Badge";
 import { Alert } from "@/components/ui/Alert";
@@ -26,16 +27,18 @@ function useBookings(as: "customer" | "worker") {
         setData((d) => d ?? { items: [] });
       });
   }, [as]);
+  useEffect(load, [load]);
+  // a customer with an accepted job is checked often, so Pay shows up as soon as the work is marked done
+  const every = as === "customer" && data?.items.some((b) => b.status === "accepted") ? 10000 : 60000;
   useEffect(() => {
-    load();
     const onFocus = () => document.visibilityState === "visible" && load();
     document.addEventListener("visibilitychange", onFocus);
-    const t = window.setInterval(onFocus, 60000);
+    const t = window.setInterval(onFocus, every);
     return () => {
       document.removeEventListener("visibilitychange", onFocus);
       window.clearInterval(t);
     };
-  }, [load]);
+  }, [load, every]);
   return { data, error, setError, load };
 }
 
@@ -75,9 +78,38 @@ const customerText: Record<string, (b: Booking) => string> = {
   cancelled: () => "You cancelled this request",
 };
 
+/** The money part of a booking: its price, then a Pay button once the work is done, then the receipt. */
+function BookingPay({ b, onPay }: { b: Booking; onPay: () => void }) {
+  if (b.paid)
+    return (
+      <p className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-sm font-semibold text-emerald-800">
+        <CircleCheck className="h-4 w-4 shrink-0" /> Paid ₹{b.amount} in the app{b.paidAt ? ` · ${formatDate(new Date(b.paidAt))}` : ""}
+        {b.paymentTest && " · test"}
+      </p>
+    );
+  if (b.status === "completed" && b.amount)
+    return (
+      <div className="mt-3 rounded-2xl bg-brand-50 p-4">
+        <p className="text-sm text-navy-700">{b.workerName} finished the work. Please pay here in the app, not by cash or to a personal UPI.</p>
+        <button onClick={onPay} className="btn-primary mt-3 w-full py-3.5 text-base">
+          <QrCode className="h-5 w-5" /> Pay ₹{b.amount}
+        </button>
+      </div>
+    );
+  if (b.status === "completed") return <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">{b.workerName} still has to enter the amount. The Pay button appears here after that.</p>;
+  if (b.status !== "pending" && b.status !== "accepted") return null;
+  return (
+    <p className="mt-3 flex items-center gap-2 text-sm text-navy-700">
+      <IndianRupee className="h-4 w-4 shrink-0 text-brand-500" />
+      <span>{b.amount ? <><b>₹{b.amount}</b>, pay here in the app after the work is done</> : "Price after inspection, pay here in the app after the work is done"}</span>
+    </p>
+  );
+}
+
 /** Customer dashboard (web app): booking requests sent to workers. */
 export function CustomerBookings() {
   const { data, error, setError, load } = useBookings("customer");
+  const [paying, setPaying] = useState<Booking | null>(null);
 
   async function cancel(b: Booking) {
     if (!confirm(`Cancel your ${b.tradeTitle} request to ${b.workerName}?`)) return;
@@ -143,6 +175,7 @@ export function CustomerBookings() {
                   </div>
                 )}
                 {b.workerNote && <p className="mt-2 rounded-xl bg-navy-50 px-3 py-2 text-sm text-navy-700">“{b.workerNote}” — {b.workerName}</p>}
+                <BookingPay b={b} onPay={() => setPaying(b)} />
                 <div className="mt-3 flex flex-wrap gap-2">
                   {b.workerPhone && (
                     <a href={`tel:${b.workerPhone}`} className="btn-primary btn-sm">
@@ -159,6 +192,22 @@ export function CustomerBookings() {
             );
           })}
         </ul>
+      )}
+      {paying && (
+        <QrCheckout
+          bookingId={paying.id}
+          amount={paying.amount ?? 0}
+          description={`${paying.tradeTitle} · ${paying.workerName}`}
+          doneLabel="Back to my bookings"
+          onClose={() => {
+            setPaying(null);
+            load();
+          }}
+          onSuccess={() => {
+            setPaying(null);
+            load();
+          }}
+        />
       )}
     </section>
   );

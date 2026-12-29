@@ -29,7 +29,7 @@ export type UserProfile = {
   skills?: string[];
   /** where the worker takes jobs: centre point + radius */
   workArea?: { lat: number; lng: number; label: string; radiusKm: number };
-  /** worker's starting / visiting charge in ₹ (null = on inspection) */
+  /** worker's charge in ₹, what a customer pays for a booking (null = on inspection) */
   visitCharge?: number | null;
   /** working days, hours per day and calendar exceptions — see lib/availability */
   availability?: { days: number[]; hours: number; dates: Record<string, number> };
@@ -87,7 +87,12 @@ export type Payment = {
   uid: string;
   name?: string;
   email?: string;
-  plan: "client" | "worker";
+  /** "client" / "worker" = membership, "booking" = a customer paying for a worker's job */
+  plan: "client" | "worker" | "booking";
+  bookingId?: string;
+  tradeTitle?: string;
+  workerId?: string;
+  workerName?: string;
   amount: number;
   orderId: string;
   paymentId: string;

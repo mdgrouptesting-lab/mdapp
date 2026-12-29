@@ -1,5 +1,6 @@
 "use client";
 
+import { PaymentQrCard } from "@/components/pwa-admin/PaymentQrCard";
 import { Empty, PageTitle, useItems } from "@/components/pwa-admin/ui";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
@@ -8,13 +9,14 @@ import { formatDate } from "@/lib/utils";
 
 type Item = Omit<Payment, "createdAt"> & { createdAt?: number };
 
-/** Membership payments of people who registered in the app. */
+/** The QR code used for every app payment, and all payments: bookings and memberships. */
 export default function AppPaymentsPage() {
   const { items, error } = useItems<Item>("/api/pwa-admin/payments");
   const total = (plan?: Payment["plan"]) => (items ?? []).filter((p) => !plan || p.plan === plan).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
   return (
     <>
-      <PageTitle title="Payments" subtitle="Membership payments from app members." />
+      <PageTitle title="Payments" subtitle="Your payment QR code, and what people paid in the app." />
+      <PaymentQrCard />
       {error && <Alert type="error" className="mb-4">{error}</Alert>}
       {!items ? (
         <Empty text="Loading…" />
@@ -22,11 +24,12 @@ export default function AppPaymentsPage() {
         !error && <Empty text="No payments yet." />
       ) : (
         <>
-          <div className="mb-4 grid grid-cols-3 gap-3">
+          <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
               { label: "Total", value: total() },
-              { label: "Customers", value: total("client") },
-              { label: "Workers", value: total("worker") },
+              { label: "Worker bookings", value: total("booking") },
+              { label: "Customer memberships", value: total("client") },
+              { label: "Worker memberships", value: total("worker") },
             ].map((c) => (
               <div key={c.label} className="rounded-3xl bg-white p-4">
                 <p className="text-xs text-navy-500">{c.label}</p>
@@ -40,7 +43,7 @@ export default function AppPaymentsPage() {
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{p.name || "—"}</p>
                   <p className="truncate text-xs text-navy-500">
-                    {p.plan === "worker" ? "Worker" : "Customer"} · {p.createdAt ? formatDate(new Date(p.createdAt), true) : "—"}
+                    {p.plan === "booking" ? `${p.tradeTitle} by ${p.workerName}` : p.plan === "worker" ? "Worker membership" : "Customer membership"} · {p.createdAt ? formatDate(new Date(p.createdAt), true) : "—"}
                   </p>
                   <p className="truncate font-mono text-[11px] text-navy-400">{p.paymentId}</p>
                 </div>

@@ -2,6 +2,7 @@ import { FieldValue, type DocumentData, type Timestamp } from "firebase-admin/fi
 import { adminDb } from "@/lib/firebase-admin";
 import { notifyCompany } from "@/lib/mail";
 import { postOrigin } from "@/lib/origin";
+import { bookingAmount, rupees } from "@/lib/payments";
 import { errorResponse, getProfile, HttpError, requireUser } from "@/lib/server-auth";
 import { isValidPoint, timeSlots, tradeBySlug, type Booking, type BookingStatus } from "@/lib/trades";
 import { isSubscriptionActive, isValidIndianPhone } from "@/lib/utils";
@@ -15,7 +16,9 @@ const millis = (t: unknown) => (t as Timestamp | undefined)?.toMillis?.() ?? nul
 const isStorageUrl = (u: unknown): u is string =>
   typeof u === "string" && /^https:\/\/(firebasestorage\.googleapis\.com|[a-z0-9.-]+\.firebasestorage\.app)\//.test(u) && u.length < 1200;
 
-function serialize(id: string, d: DocumentData): Booking {
+/** workerCharge: only needed for bookings from before amounts were saved */
+function serialize(id: string, d: DocumentData, workerCharge?: unknown): Booking {
+  const amount = bookingAmount(d, workerCharge);
   return {
     id,
     trade: d.trade,
@@ -36,6 +39,11 @@ function serialize(id: string, d: DocumentData): Booking {
     workerNote: d.workerNote,
     postponed: Boolean(d.postponed),
     source: d.source,
+    amount,
+    amountFixed: d.amountFixed ?? (d.amount === undefined && amount !== null),
+    paid: d.paymentStatus === "paid",
+    paidAt: millis(d.paidAt),
+    paymentTest: Boolean(d.paymentTest),
     createdAt: millis(d.createdAt),
     updatedAt: millis(d.updatedAt),
   };
@@ -55,14 +63,21 @@ export async function GET(req: Request) {
 
     if (as === "customer") {
       const snap = await db.collection("bookings").where("customerId", "==", user.uid).limit(200).get();
-      const items = snap.docs.map((d) => serialize(d.id, d.data())).sort(newestFirst);
+      const rows = snap.docs.map((d) => ({ id: d.id, d: d.data() }));
       // reveal the worker's phone number only after they accepted
-      const accepted = [...new Set(items.filter((b) => b.status === "accepted" || b.status === "completed").map((b) => b.workerId))];
+      const accepted = new Set(rows.filter(({ d }) => d.status === "accepted" || d.status === "completed").map(({ d }) => String(d.workerId)));
+      const needed = [...new Set([...accepted, ...rows.filter(({ d }) => d.amount === undefined).map(({ d }) => String(d.workerId))])];
       const phones = new Map<string, string>();
-      if (accepted.length) {
-        const docs = await db.getAll(...accepted.map((id) => db.collection("users").doc(id)));
-        docs.forEach((doc) => doc.exists && phones.set(doc.id, String(doc.data()?.phone || "")));
+      const charges = new Map<string, unknown>();
+      if (needed.length) {
+        const docs = await db.getAll(...needed.map((id) => db.collection("users").doc(id)));
+        docs.forEach((doc) => {
+          if (!doc.exists) return;
+          charges.set(doc.id, doc.data()?.visitCharge);
+          if (accepted.has(doc.id)) phones.set(doc.id, String(doc.data()?.phone || ""));
+        });
       }
+      const items = rows.map(({ id, d }) => serialize(id, d, charges.get(d.workerId))).sort(newestFirst);
       return Response.json({
         items: items.map((b) => ({ ...b, workerPhone: phones.get(b.workerId) || undefined, customerPhone: undefined })),
       });
@@ -71,7 +86,7 @@ export async function GET(req: Request) {
     const profile = await getProfile(user.uid);
     if (profile?.role !== "worker") throw new HttpError(403, "Workers only");
     const snap = await db.collection("bookings").where("workerId", "==", user.uid).limit(200).get();
-    const items = snap.docs.map((d) => serialize(d.id, d.data())).sort(newestFirst);
+    const items = snap.docs.map((d) => serialize(d.id, d.data(), profile.visitCharge)).sort(newestFirst);
     if (!isSubscriptionActive(profile.subscription)) {
       // preview only: who and where — details unlock after paying
       return Response.json({
@@ -113,6 +128,7 @@ export async function POST(req: Request) {
     if (!problem) throw new HttpError(400, "Please describe the problem");
     if (!address) throw new HttpError(400, "Please enter the work address");
 
+    const charge = rupees(worker.visitCharge); // the price is the worker's own, never sent by the browser
     const area = body.area || {};
     const date = clip(body.preferredDate, 10);
     const data = {
@@ -130,6 +146,8 @@ export async function POST(req: Request) {
       preferredDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "",
       timeSlot: timeSlots.includes(body.timeSlot) ? body.timeSlot : timeSlots[timeSlots.length - 1],
       photos: (Array.isArray(body.photos) ? body.photos : []).filter(isStorageUrl).slice(0, 4),
+      amount: charge,
+      amountFixed: charge !== null,
       status: "pending" as BookingStatus,
       ...postOrigin(req, "pwa"),
       createdAt: FieldValue.serverTimestamp(),
@@ -150,6 +168,7 @@ export async function POST(req: Request) {
       Address: address,
       Problem: problem,
       Suggestions: data.suggestions || "—",
+      Charge: charge ? `₹${charge}` : "On inspection",
       "Preferred time": [data.preferredDate, data.timeSlot].filter(Boolean).join(" · "),
     }, data.photos, "/pwa-admin");
     return Response.json({ ok: true, id: ref.id });
@@ -164,7 +183,10 @@ const workerMoves: Record<string, { from: BookingStatus[]; to: BookingStatus }> 
   complete: { from: ["accepted"], to: "completed" },
 };
 
-/** { id, action: accept | decline | complete | postpone (worker) | cancel (customer), note?, date?, timeSlot? } */
+/**
+ * { id, action: accept | decline | complete | postpone | amount (worker) | cancel (customer), note?, date?, timeSlot?, amount? }
+ * amount (₹) is only taken from the worker when they have no fixed charge.
+ */
 export async function PATCH(req: Request) {
   try {
     const user = await requireUser(req);
@@ -193,6 +215,17 @@ export async function PATCH(req: Request) {
       patch.postponed = true;
       patch.status = b.status;
       if (body.note !== undefined) patch.workerNote = clip(body.note, 500);
+    } else if (action === "amount") {
+      // a worker without a fixed charge enters (or corrects) the amount after the job
+      if (b.workerId !== user.uid) throw new HttpError(403, "Not your request");
+      const profile = await getProfile(user.uid);
+      if (b.status !== "completed") throw new HttpError(400, "Mark the work as done first");
+      if (b.paymentStatus === "paid") throw new HttpError(400, "The customer has already paid");
+      if (b.amountFixed || (b.amount === undefined && rupees(profile?.visitCharge))) throw new HttpError(400, "The amount was fixed when the customer booked you");
+      const amount = rupees(body.amount);
+      if (!amount) throw new HttpError(400, "Enter the amount in rupees");
+      patch.amount = amount;
+      patch.amountFixed = false;
     } else if (workerMoves[action]) {
       if (b.workerId !== user.uid) throw new HttpError(403, "Not your request");
       const profile = await getProfile(user.uid);
@@ -200,12 +233,23 @@ export async function PATCH(req: Request) {
       const move = workerMoves[action];
       if (!move.from.includes(b.status)) throw new HttpError(400, `This request is already ${b.status}`);
       patch.status = move.to;
+      if (action === "complete") {
+        // freeze what the customer pays: the booked amount, or what the worker enters when it was "on inspection"
+        const booked = bookingAmount(b, profile?.visitCharge);
+        const entered = booked ? null : rupees(body.amount);
+        if (!booked && body.amount !== undefined && !entered) throw new HttpError(400, "Enter the amount in rupees");
+        patch.amount = booked ?? entered;
+        patch.amountFixed = b.amountFixed ?? booked !== null;
+      }
       if (body.note !== undefined) patch.workerNote = clip(body.note, 500);
     } else {
       throw new HttpError(400, "Unknown action");
     }
-    await ref.update(patch);
-    return Response.json({ ok: true, status: patch.status });
+    // only if nobody changed (or paid) the booking in the meantime
+    await ref.update(patch, { lastUpdateTime: snap.updateTime! }).catch((e: { code?: number }) => {
+      throw e.code === 9 ? new HttpError(409, "This booking has just changed. Refresh and try again.") : e;
+    });
+    return Response.json({ ok: true, status: patch.status ?? b.status });
   } catch (e) {
     return errorResponse(e);
   }

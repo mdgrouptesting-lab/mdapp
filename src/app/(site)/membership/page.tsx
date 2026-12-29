@@ -77,7 +77,7 @@ export default function MembershipPage() {
           ))}
         </div>
         <p className="container mt-10 max-w-3xl text-center text-sm text-navy-500">
-          Already registered? <Link href="/login" className="font-semibold text-brand-600">Log in</Link> to pay or renew from your dashboard. Payments are processed securely by Razorpay (UPI, cards, net banking).
+          Already registered? <Link href="/login" className="font-semibold text-brand-600">Log in</Link> to pay or renew from your dashboard. You pay by scanning a QR code with any UPI app.
         </p>
       </section>
     </>

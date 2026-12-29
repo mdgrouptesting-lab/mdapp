@@ -103,7 +103,7 @@ export const pricing = {
 export type PlanKey = keyof typeof pricing;
 
 /**
- * "demo": the Pay button opens a test checkout that always succeeds and activates the membership
+ * "demo": every Pay button opens the QR code (set in the app admin) with test Pass / Failure buttons
  * (temporary, until Razorpay is integrated). "razorpay": the real Razorpay checkout.
  */
 export const paymentMode: "demo" | "razorpay" = "demo";

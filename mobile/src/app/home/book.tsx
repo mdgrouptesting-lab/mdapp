@@ -111,7 +111,7 @@ export default function BookWorker() {
                 </T>
                 {worker.verified && <Ic i={BadgeCheck} size={20} c="emerald-500" />}
               </Row>
-              <T s="text-xs text-navy-500">{[worker.experience, worker.visitCharge ? `from ₹${worker.visitCharge}` : "Charge on inspection"].filter(Boolean).join("   ")}</T>
+              <T s="text-xs text-navy-500">{[worker.experience, worker.visitCharge ? `₹${worker.visitCharge}` : "Charge on inspection"].filter(Boolean).join("   ")}</T>
             </>
           ) : loadError ? (
             <T s="text-sm font-semibold text-rose-600">{loadError}</T>
@@ -182,7 +182,9 @@ export default function BookWorker() {
 
           {!!error && <Notice type="error">{error}</Notice>}
           <Btn size="lg" icon={Send} label={busy || "Send booking request"} busy={!!busy} disabled={!worker} onPress={submit} />
-          <T s="text-center text-xs text-navy-400">The worker sees your name, area, phone and these details.</T>
+          <T s="text-center text-xs text-navy-500">
+            {worker?.visitCharge ? `You pay ₹${worker.visitCharge} in the app after the work is done.` : "The worker sets the price after seeing the work. You pay in the app when it is done."} The worker sees your name, area, phone and these details.
+          </T>
         </>
       )}
     </Screen>
