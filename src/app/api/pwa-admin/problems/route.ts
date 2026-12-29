@@ -35,7 +35,7 @@ export async function PATCH(req: Request) {
     if (body.adminNote !== undefined) patch.adminNote = String(body.adminNote).slice(0, 1000);
     if (body.workerId) {
       const w = await getProfile(String(body.workerId));
-      if (w?.role !== "worker" || w.verification?.status !== "verified" || !isSubscriptionActive(w.subscription)) throw new HttpError(400, "Choose a verified worker with an active membership");
+      if (w?.role !== "worker" || w.source !== "pwa" || w.verification?.status !== "verified" || !isSubscriptionActive(w.subscription)) throw new HttpError(400, "Choose a verified app worker with an active membership");
       Object.assign(patch, { assignedWorkerId: String(body.workerId), assignedWorkerName: `${w.name} (${w.workType || "worker"})`, status: "assigned" });
     } else if (body.workerId === "") {
       Object.assign(patch, { assignedWorkerId: null, assignedWorkerName: null, status: current.status === "assigned" ? "contacted" : current.status });

@@ -1,24 +1,32 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { collection } from "firebase/firestore";
+import { collection, query, where } from "firebase/firestore";
 import { IndianRupee } from "lucide-react";
 import { Empty, PageTitle } from "@/components/admin/AdminShell";
 import { Badge } from "@/components/ui/Badge";
 import { fbDb } from "@/lib/firebase";
 import { useLive } from "@/lib/useLive";
-import type { Payment } from "@/lib/types";
+import type { Payment, UserProfile } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 
 export default function PaymentsPage() {
-  const { data } = useLive<Payment>(() => collection(fbDb(), "payments"));
+  const { data: all, error } = useLive<Payment>(() => collection(fbDb(), "payments"));
+  // payments of app members are shown in the app admin only
+  const { data: appUsers, error: usersError } = useLive<UserProfile & { id: string }>(() => query(collection(fbDb(), "users"), where("source", "==", "pwa")));
+  const data = useMemo(() => {
+    if (!all || !appUsers) return null;
+    const app = new Set(appUsers.map((u) => u.id));
+    return all.filter((p) => !app.has(p.uid));
+  }, [all, appUsers]);
   const [plan, setPlan] = useState("all");
   const list = useMemo(() => (data || []).filter((p) => plan === "all" || p.plan === plan), [data, plan]);
   const total = (arr: Payment[]) => arr.reduce((s, p) => s + (Number(p.amount) || 0), 0);
 
   return (
     <div>
-      <PageTitle title="Payments" subtitle="Membership payments received (online via Razorpay and manual cash entries)." />
+      <PageTitle title="Payments" subtitle="Membership payments from website members (online via Razorpay and manual cash entries)." />
+      {(error || usersError) && <p className="mb-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error || usersError}</p>}
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         {[
           { label: "Total collected", value: total(data || []) },

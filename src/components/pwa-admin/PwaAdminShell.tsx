@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
-import { ArrowLeft, CalendarCheck, HardHat, Inbox, KeyRound, LayoutGrid, LogOut, Smartphone, TriangleAlert, Users } from "lucide-react";
+import { ArrowLeft, CalendarCheck, CreditCard, HardHat, Inbox, KeyRound, LayoutGrid, LogOut, Smartphone, TriangleAlert, Users } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Spinner } from "@/components/ui/Spinner";
 import { AdminShell } from "@/components/admin/AdminShell";
@@ -26,6 +26,7 @@ const nav = [
   { href: "/pwa-admin/problems", label: "Problems", Icon: TriangleAlert },
   { href: "/pwa-admin/workers", label: "Workers", Icon: HardHat },
   { href: "/pwa-admin/customers", label: "Customers", Icon: Users },
+  { href: "/pwa-admin/payments", label: "Payments", Icon: CreditCard },
 ];
 const mainAdminNav = [...nav, { href: "/pwa-admin/logins", label: "Logins", Icon: KeyRound }];
 
@@ -128,7 +129,7 @@ export function PwaAdminShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         {/* bottom bar on phones, pill tabs on larger screens */}
-        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-teal-100 bg-white pb-[var(--safe-bottom,0px)] md:static md:mx-auto md:flex md:max-w-6xl md:gap-2 md:border-0 md:bg-transparent md:px-4 md:pt-5">
+        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-7 border-t border-teal-100 bg-white pb-[var(--safe-bottom,0px)] md:static md:mx-auto md:flex md:max-w-6xl md:gap-2 md:border-0 md:bg-transparent md:px-4 md:pt-5">
           {nav.map(({ href, label, Icon }) => {
             const on = href === "/pwa-admin" ? pathname === href : pathname.startsWith(href);
             return (

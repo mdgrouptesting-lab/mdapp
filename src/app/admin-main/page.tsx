@@ -23,13 +23,19 @@ export default function AdminHome() {
   useEffect(() => {
     const db = fbDb();
     const count = (q: Query) => getCountFromServer(q).then((s) => s.data().count);
+    // everything from the app is counted in the app admin only
+    const website = (name: string, field: string, value: string) =>
+      Promise.all([count(query(collection(db, name), where(field, "==", value))), count(query(collection(db, name), where(field, "==", value), where("source", "==", "pwa")))]).then(([all, pwa]) => all - pwa);
     Promise.all([
       count(query(collection(db, "enquiries"), where("status", "==", "new"))),
-      Promise.all([count(query(collection(db, "serviceRequests"), where("status", "==", "new"))), count(query(collection(db, "serviceRequests"), where("status", "==", "new"), where("source", "==", "pwa")))]).then(([all, pwa]) => all - pwa),
-      count(query(collection(db, "users"), where("role", "==", "client"))),
-      count(query(collection(db, "users"), where("role", "==", "worker"))),
-      count(query(collection(db, "users"), where("verification.status", "==", "pending"))),
-      getDocs(collection(db, "payments")).then((s) => s.docs.reduce((sum, d) => sum + (Number(d.data().amount) || 0), 0)),
+      website("serviceRequests", "status", "new"),
+      website("users", "role", "client"),
+      website("users", "role", "worker"),
+      website("users", "verification.status", "pending"),
+      Promise.all([getDocs(collection(db, "payments")), getDocs(query(collection(db, "users"), where("source", "==", "pwa")))]).then(([payments, appUsers]) => {
+        const app = new Set(appUsers.docs.map((d) => d.id));
+        return payments.docs.reduce((sum, d) => sum + (app.has(d.data().uid) ? 0 : Number(d.data().amount) || 0), 0);
+      }),
     ])
       .then(([enquiries, requests, clients, workers, pendingVerify, revenue]) => setStats({ enquiries, requests, clients, workers, pendingVerify, revenue }))
       .catch((e) => setErr(e.message));
@@ -52,7 +58,7 @@ export default function AdminHome() {
 
   return (
     <div>
-      <PageTitle title={`Hello, ${profile?.name?.split(" ")[0] || "Admin"}`} subtitle="Here is what is happening at MD Group today." />
+      <PageTitle title={`Hello, ${profile?.name?.split(" ")[0] || "Admin"}`} subtitle="Here is what is happening on the website today." />
       {err && <p className="mb-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{err}</p>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map(({ label, value, Icon, href, tone }) => (

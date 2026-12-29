@@ -3,12 +3,15 @@
 import { useEffect, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { fbDb, firebaseConfigured } from "./firebase";
+import { isAppMode } from "./appMode";
+import { trades } from "./trades";
 import { defaultWorkTypes } from "./workTypes";
 
-/** Active work types from Firestore (Admin > Work Types), falling back to the default list. */
+/** Website: active work types from Firestore (Admin > Work Types), falling back to the default list. App: its own trades. */
 export function useWorkTypes() {
   const [types, setTypes] = useState<string[]>(defaultWorkTypes);
   useEffect(() => {
+    if (isAppMode()) return setTypes(trades.map((t) => t.title));
     if (!firebaseConfigured) return;
     getDocs(collection(fbDb(), "workTypes"))
       .then((snap) => {

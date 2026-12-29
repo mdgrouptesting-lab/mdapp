@@ -8,10 +8,12 @@ import { Eye, EyeOff } from "lucide-react";
 import { authedFetch, fbAuth, firebaseConfigured } from "@/lib/firebase";
 import { useAuth } from "./AuthProvider";
 import { useWorkTypes } from "@/lib/useWorkTypes";
+import { isAppMode } from "@/lib/appMode";
 import { pricing } from "@/lib/config";
 import { isValidIndianPhone } from "@/lib/utils";
 import { Alert } from "@/components/ui/Alert";
 import { Spinner } from "@/components/ui/Spinner";
+
 
 const FIREBASE_ERRORS: Record<string, string> = {
   "auth/email-already-in-use": "This email is already registered. Please log in.",
@@ -44,7 +46,7 @@ export function RegisterForm({ role }: { role: "client" | "worker" }) {
         const cred = await createUserWithEmailAndPassword(fbAuth(), f.email.trim(), f.password);
         await updateProfile(cred.user, { displayName: f.name });
       }
-      await authedFetch("/api/auth/register", { method: "POST", body: JSON.stringify({ ...f, password: undefined, role }) });
+      await authedFetch("/api/auth/register", { method: "POST", body: JSON.stringify({ ...f, password: undefined, role, source: isAppMode() ? "pwa" : "web" }) });
       // e.g. back to the booking a customer started in the web app
       const next = new URLSearchParams(window.location.search).get("next");
       router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");

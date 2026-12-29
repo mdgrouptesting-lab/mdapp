@@ -18,6 +18,8 @@ export type Verification = {
 
 export type UserProfile = {
   uid: string;
+  /** which admin manages this account: "pwa" = app admin only, anything else = main website admin only */
+  source?: "web" | "pwa";
   role: Role;
   name: string;
   email: string;

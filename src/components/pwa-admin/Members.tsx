@@ -9,6 +9,7 @@ import { pricing } from "@/lib/config";
 import { tradeBySlug } from "@/lib/trades";
 import type { UserProfile } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
+import { usePwaAdmin } from "./PwaAdminShell";
 import { Empty, PageTitle, Photos, useItems } from "./ui";
 
 type Member = Omit<UserProfile, "createdAt"> & { id: string; active: boolean; createdAt?: number };
@@ -16,6 +17,7 @@ type Member = Omit<UserProfile, "createdAt"> & { id: string; active: boolean; cr
 /** Workers (with verification) or customers of the app. */
 export function Members({ role }: { role: "worker" | "client" }) {
   const { items, error, change } = useItems<Member>(`/api/pwa-admin/users?role=${role}`);
+  const { me } = usePwaAdmin();
   const [q, setQ] = useState("");
   const worker = role === "worker";
   const shown = (items ?? []).filter((u) => `${u.name} ${u.phone} ${u.email} ${u.city ?? ""} ${u.workType ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
@@ -30,7 +32,7 @@ export function Members({ role }: { role: "worker" | "client" }) {
 
   return (
     <>
-      <PageTitle title={worker ? "Workers" : "Customers"} subtitle={worker ? "Check their documents, verify them and manage the membership." : "People who registered to get help at home."} />
+      <PageTitle title={worker ? "Workers" : "Customers"} subtitle={worker ? "Workers who registered in the app. Check their documents, verify them and manage the membership." : "People who registered in the app to get help at home."} />
       <div className="relative mb-4">
         <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-navy-400" />
         <input className="input pl-10" placeholder="Search name, phone, town or work…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -98,6 +100,14 @@ export function Members({ role }: { role: "worker" | "client" }) {
                   <button onClick={() => membership(u)} className="btn-outline btn-sm">
                     {u.active ? "Stop membership" : "Activate (cash)"}
                   </button>
+                  {me.main && (
+                    <button
+                      onClick={() => confirm(`Move ${u.name} to the Website admin? The account and its payments will no longer show here.`) && void change({ id: u.id, action: "move" })}
+                      className="btn-outline btn-sm"
+                    >
+                      Move to Website
+                    </button>
+                  )}
                 </div>
               </li>
             );

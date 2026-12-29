@@ -28,7 +28,7 @@ export default function RegisterClient() {
     try {
       if (!finishing) await createAccount(f.name, f.email, f.password);
       const { password: _, ...details } = f;
-      await authedApi("/api/auth/register", { method: "POST", body: { ...details, role: "client" } });
+      await authedApi("/api/auth/register", { method: "POST", body: { ...details, role: "client", source: "pwa" } });
       // e.g. back to the booking the customer started
       returnTo(next || "/home");
     } catch (e) {

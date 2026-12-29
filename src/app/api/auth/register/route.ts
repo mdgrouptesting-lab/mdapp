@@ -32,6 +32,8 @@ export async function POST(req: Request) {
 
     const profile: Record<string, unknown> = {
       uid: decoded.uid,
+      // decides which admin manages the account; Android builds older than this field send no source and no Origin header
+      source: body.source === "pwa" || (!body.source && !req.headers.get("origin")) ? "pwa" : "web",
       role,
       name,
       email,

@@ -8,6 +8,7 @@ import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { Eye, EyeOff } from "lucide-react";
 import { authedFetch, fbAuth, firebaseConfigured } from "@/lib/firebase";
 import { useAuth } from "./AuthProvider";
+import { isAppMode } from "@/lib/appMode";
 import { pricing } from "@/lib/config";
 import type { GeoPoint } from "@/lib/trades";
 import { isValidIndianPhone } from "@/lib/utils";
@@ -80,6 +81,7 @@ export function WorkerRegisterForm() {
         method: "POST",
         body: JSON.stringify({
           role: "worker",
+          source: isAppMode() ? "pwa" : "web",
           name: f.name,
           phone: f.phone,
           experience: f.experience,

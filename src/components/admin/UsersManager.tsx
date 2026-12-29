@@ -20,11 +20,12 @@ export function UsersManager({ role }: { role: "client" | "worker" }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selected = data?.find((u) => u.id === selectedId) || null;
+  const selected = data?.find((u) => u.id === selectedId && u.source !== "pwa") || null;
 
   const list = useMemo(
     () =>
       (data || []).filter((u) => {
+        if (u.source === "pwa") return false; // managed in the app admin
         const active = isSubscriptionActive(u.subscription);
         const okF =
           filter === "all" ||
@@ -161,6 +162,12 @@ function UserDetail({ u }: { u: U }) {
       await updateDoc(ref, { "subscription.status": "inactive", updatedAt: serverTimestamp() });
     });
 
+  const moveToApp = () =>
+    run(async () => {
+      if (!confirm(`Move ${u.name} to the App admin? The account and its payments will no longer show here.`)) return;
+      await updateDoc(ref, { source: "pwa", updatedAt: serverTimestamp() });
+    });
+
   const setVerification = (status: "verified" | "rejected") =>
     run(() => updateDoc(ref, { "verification.status": status, "verification.note": note.slice(0, 300), updatedAt: serverTimestamp() }));
 
@@ -206,6 +213,9 @@ function UserDetail({ u }: { u: U }) {
                 Deactivate
               </button>
             )}
+            <button onClick={moveToApp} disabled={busy} className="btn-outline btn-sm">
+              Move to App
+            </button>
           </div>
         </div>
       </div>

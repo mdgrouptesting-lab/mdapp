@@ -111,7 +111,7 @@ function RequestDetail({ r, workers, onDeleted }: { r: ServiceRequest; workers: 
   const [workerId, setWorkerId] = useState(r.assignedWorkerId || "");
   const [saving, setSaving] = useState(false);
   const ref = doc(fbDb(), "serviceRequests", r.id);
-  const eligible = workers.filter((w) => w.verification?.status === "verified" && isSubscriptionActive(w.subscription));
+  const eligible = workers.filter((w) => w.source !== "pwa" && w.verification?.status === "verified" && isSubscriptionActive(w.subscription));
 
   const update = async (data: Record<string, unknown>) => {
     setSaving(true);

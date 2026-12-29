@@ -12,7 +12,7 @@ export async function GET(req: Request) {
     if (me.main && new URL(req.url).searchParams.has("own")) throw new HttpError(403, "Main admins open this from the website: Admin → App. In the app, use a PWA admin login.");
     const db = adminDb();
     const count = (q: Query) => q.count().get().then((s) => s.data().count);
-    const users = db.collection("users");
+    const users = db.collection("users").where("source", "==", "pwa");
     const [requests, bookings, problems, workers, pendingWorkers, customers] = await Promise.all([
       count(db.collection("homeRequests").where("status", "==", "new")),
       count(db.collection("bookings").where("status", "==", "pending")),
